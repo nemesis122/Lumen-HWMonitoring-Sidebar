@@ -9,14 +9,12 @@ namespace Lumen.App;
 /// <summary>
 /// Liquid Glass (5.9.0, draft A-02): a glass tube filled up to the reading. The surface waves and bubbles rise through the
 /// liquid; a new reading lets the level glide there instead of jumping. The tube carries no number: the value above it does.
-/// All tubes share one clock that runs only while a tube is on screen, and they stand still when motion is switched off.
+/// All animated designs share one clock (<see cref="MotionClock"/>) that runs only while a drawing is on screen and rests
+/// in full-screen programs, on battery and when motion is switched off.
 /// </summary>
-public sealed class ArtLiquidTube : ArtDecoration
+public sealed class ArtLiquidTube : ArtDecoration, IMotionArt
 {
-    public const int FramesPerSecond = 30;
-    private static readonly List<ArtLiquidTube> shown = new();
-    private static DispatcherTimer? clock;
-    private static DateTime last = DateTime.MinValue;
+    public const int FramesPerSecond = MotionClock.FramesPerSecond;
 
     private sealed class Bubble { public double X, Y, Speed, Radius; }
     private readonly Bubble[] bubbles;
@@ -31,8 +29,8 @@ public sealed class ArtLiquidTube : ArtDecoration
         random = new Random(seed * 31 + 7); phase = random.NextDouble() * Math.PI * 2; speed = 2.2 + random.NextDouble() * 1.4;
         bubbles = new Bubble[6];
         for (int i = 0; i < bubbles.Length; i++) bubbles[i] = new Bubble { X = .2 + .6 * random.NextDouble(), Y = random.NextDouble(), Speed = .5 + random.NextDouble() * .7, Radius = 1.4 + random.NextDouble() * 1.8 };
-        AttachedToVisualTree += (_, _) => Join(this);
-        DetachedFromVisualTree += (_, _) => Leave(this);
+        AttachedToVisualTree += (_, _) => MotionClock.Join(this);
+        DetachedFromVisualTree += (_, _) => MotionClock.Leave(this);
     }
 
     /// <summary>The level the liquid shows now (0..1), for tests.</summary>
@@ -48,29 +46,15 @@ public sealed class ArtLiquidTube : ArtDecoration
         InvalidateVisual();
     }
 
-    private static void Join(ArtLiquidTube tube)
-    {
-        if (!shown.Contains(tube)) shown.Add(tube);
-        clock ??= new DispatcherTimer(TimeSpan.FromMilliseconds(1000.0 / FramesPerSecond), DispatcherPriority.Render, (_, _) => Tick());
-        if (!clock.IsEnabled) { last = DateTime.MinValue; clock.Start(); }
-    }
-    private static void Leave(ArtLiquidTube tube)
-    {
-        shown.Remove(tube);
-        if (shown.Count == 0) clock?.Stop();
-    }
-    private static void Tick()
-    {
-        var now = DateTime.UtcNow; double dt = last == DateTime.MinValue ? 0 : Math.Min(.25, (now - last).TotalSeconds); last = now;
-        if (!Motion.Enabled) return;
-        foreach (var tube in shown.ToArray()) if (tube.IsEffectivelyVisible) tube.Advance(dt);
-    }
-
     /// <summary>Moves the liquid on by <paramref name="dt"/> seconds (the clock calls it; tests call it directly).</summary>
-    public void Advance(double dt)
+    public void Advance(double dt) => Advance(dt, true);
+
+    /// <summary>One frame: the level glides; with full motion the surface waves and the bubbles rise.</summary>
+    public void Advance(double dt, bool full)
     {
         if (!(dt > 0)) return;
         level += (target - level) * Math.Min(1, dt * 2.5);
+        if (!full) { InvalidateVisual(); return; }
         phase += dt * speed;
         foreach (var b in bubbles)
         {

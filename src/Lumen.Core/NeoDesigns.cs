@@ -17,6 +17,24 @@ public static class NeoDesigns
         Metal, Flow, Holo, Loadout, Ambi, Cover, Lava,
         /// <summary>5.9.0: Liquid Glass, animated (draft A-02).</summary>
         Liquid,
+        /// <summary>6.0: animated glass designs: Glass Spheres, Potion Bottles, Coolant Loop, Hologram Towers, Isometric Flow.</summary>
+        Spheres, Bottles, Loop, Towers, Rig,
+        /// <summary>6.0: Isometric Rig Red scenes: Exploded Stack, Board Map, Hardware Bay, Component Orbit, Dual Bank.</summary>
+        RedStack, RedBoard, RedBay, RedOrbit, RedBank,
+        /// <summary>6.0: Glass Cylinders (animated): Tall Rack, Staggered, Horizontal, Dual Wall, Cross Section.</summary>
+        CylRack, CylStaggered, CylHorizontal, CylDual, CylCross,
+        /// <summary>6.0: Reactor Core (animated): Rings, Twin Core, Arc Stack, Satellites, Column.</summary>
+        RxRings, RxTwin, RxArc, RxSatellites, RxColumn,
+        /// <summary>6.0: Energy Cells (animated): Vertical, Horizontal, Dual, Pack, Round.</summary>
+        CellVertical, CellHorizontal, CellDual, CellPack, CellRound,
+        /// <summary>6.0: Tachometer Shift Lights (animated).</summary>
+        TachShift,
+        /// <summary>6.0: light designs (animated): Edison Bulbs, Neon Tubes, RGB Strip.</summary>
+        LightBulbs, LightNeon, LightStrip,
+        /// <summary>6.0: New AIO designs (animated): Reactor, Cockpit, Power Cells, Glass Cylinders, Nixie, Thermometer, Lava Tower, Solar System, Energy Cans, Coffee.</summary>
+        AioRx, AioCockpit, AioPower, AioCyl, AioNixie, AioThermo, AioLava, AioSolar, AioCans, AioCoffee,
+        /// <summary>6.0: Clear designs (animated, very clear with large values): Numbers, Tiles, Duo, Arcs, Bars.</summary>
+        ClearNumbers, ClearTiles, ClearDuo, ClearArcs, ClearBars,
         /// <summary>5.8.0: full-screen desktop designs; every value in a scene that fills the screen (see AioDesigns.Desktop).</summary>
         Desk }
     /// <summary>Cyber: Stack (one panel per part) or Split (processor and graphics side by side).
@@ -108,6 +126,52 @@ public static class NeoDesigns
         new(WidgetStyle.AioCoverStory, "Cover Story", Family.Cover, Arrangement.Dials, new[] { "#FF3B3B", "#F2F2F2", "#FF3B3B", "#F2F2F2" }, "#000000"),
         new(WidgetStyle.AioLavaLamp, "Lava Lamp", Family.Lava, Arrangement.Dials, new[] { "#FF8A3C", "#FF4FD8", "#B57CFF", "#40DCC8" }, "#05050A"),
         new(WidgetStyle.AioLiquidGlass, "Liquid Glass", Family.Liquid, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#FFAA3C", "#5AA9FF" }, "#000000"),
+        // 6.0: animated designs in the style of the glass designs. Accents: processor, graphics, memory, drives.
+        new(WidgetStyle.AioGlassSpheres, "Glass Spheres", Family.Spheres, Arrangement.Dials, new[] { "#FF7A45", "#3DA5FF", "#3DDC97", "#FFC233" }, "#000000"),
+        new(WidgetStyle.AioPotionBottles, "Potion Bottles", Family.Bottles, Arrangement.Dials, new[] { "#FF7A45", "#3DA5FF", "#3DDC97", "#FFC233" }, "#000000"),
+        new(WidgetStyle.AioCoolantLoop, "Coolant Loop", Family.Loop, Arrangement.Dials, new[] { "#2FD6E0", "#3DA5FF", "#3DDC97", "#FFC233" }, "#000000"),
+        new(WidgetStyle.AioHologramTowers, "Hologram Towers", Family.Towers, Arrangement.Dials, new[] { "#FF7A45", "#3DA5FF", "#3DDC97", "#FFC233" }, "#03060B"),
+        new(WidgetStyle.AioIsometricFlow, "Isometric Flow", Family.Rig, Arrangement.Dials, new[] { "#FF7A45", "#3DA5FF", "#3DDC97", "#FFC233" }, "#05070A"),
+        // 6.0: Isometric Rig Red, five scenes in the one red.
+        new(WidgetStyle.AioRigRedStack, "Rig Red Exploded Stack", Family.RedStack, Arrangement.Dials, new[] { "#FF2238", "#FF2238", "#FF2238", "#FF2238" }, "#070203", RedParts: true),
+        new(WidgetStyle.AioRigRedBoard, "Rig Red Board Map", Family.RedBoard, Arrangement.Dials, new[] { "#FF2238", "#FF2238", "#FF2238", "#FF2238" }, "#070203", RedParts: true),
+        new(WidgetStyle.AioRigRedBay, "Rig Red Hardware Bay", Family.RedBay, Arrangement.Dials, new[] { "#FF2238", "#FF2238", "#FF2238", "#FF2238" }, "#070203", RedParts: true),
+        new(WidgetStyle.AioRigRedOrbit, "Rig Red Component Orbit", Family.RedOrbit, Arrangement.Dials, new[] { "#FF2238", "#FF2238", "#FF2238", "#FF2238" }, "#070203", RedParts: true),
+        new(WidgetStyle.AioRigRedBank, "Rig Red Dual Bank", Family.RedBank, Arrangement.Dials, new[] { "#FF2238", "#FF2238", "#FF2238", "#FF2238" }, "#070203", RedParts: true),
+        new(WidgetStyle.AioCylindersRack, "Glass Cylinders Tall Rack", Family.CylRack, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCylindersStaggered, "Glass Cylinders Staggered", Family.CylStaggered, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCylindersHorizontal, "Glass Cylinders Horizontal", Family.CylHorizontal, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCylindersDualWall, "Glass Cylinders Dual Wall", Family.CylDual, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCylindersCrossSection, "Glass Cylinders Cross Section", Family.CylCross, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioReactorRings, "Reactor Rings", Family.RxRings, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioReactorTwinCore, "Reactor Twin Core", Family.RxTwin, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioReactorArcStack, "Reactor Arc Stack", Family.RxArc, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioReactorSatellites, "Reactor Satellites", Family.RxSatellites, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioReactorColumn, "Reactor Column", Family.RxColumn, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCellsVertical, "Energy Cells Vertical", Family.CellVertical, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCellsHorizontal, "Energy Cells Horizontal", Family.CellHorizontal, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCellsDual, "Energy Cells Dual", Family.CellDual, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCellsPack, "Energy Cells Pack", Family.CellPack, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioCellsRound, "Energy Cells Round", Family.CellRound, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#080A0F"),
+        new(WidgetStyle.AioTachShiftLights, "Tachometer Shift Lights", Family.TachShift, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#07080B"),
+        new(WidgetStyle.AioEdisonBulbs, "Edison Bulbs", Family.LightBulbs, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#08080A"),
+        new(WidgetStyle.AioNeonTubes, "Neon Tubes", Family.LightNeon, Arrangement.Dials, new[] { "#FF4FA8", "#3DB8FF", "#3DFF9A", "#C27CFF" }, "#060609"),
+        new(WidgetStyle.AioRgbStrip, "RGB Strip", Family.LightStrip, Arrangement.Dials, new[] { "#FF3B4B", "#FF3B4B", "#FF4FD8", "#FFB02E" }, "#07080B"),
+        new(WidgetStyle.AioNewReactor, "AIO Reactor", Family.AioRx, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A1220"),
+        new(WidgetStyle.AioCockpit, "AIO Cockpit", Family.AioCockpit, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0B0C0F"),
+        new(WidgetStyle.AioPowerCells, "AIO Power Cells", Family.AioPower, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0B0F"),
+        new(WidgetStyle.AioGlassCylindersDuo, "AIO Glass Cylinders", Family.AioCyl, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0B0F"),
+        new(WidgetStyle.AioNixie, "AIO Nixie", Family.AioNixie, Arrangement.Dials, new[] { "#FF8A2A", "#FF8A2A", "#FF8A2A", "#FF8A2A" }, "#120A05"),
+        new(WidgetStyle.AioThermometer, "AIO Thermometer", Family.AioThermo, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0B10"),
+        new(WidgetStyle.AioLavaTower, "AIO Lava Tower", Family.AioLava, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#140818"),
+        new(WidgetStyle.AioSolarSystem, "AIO Solar System", Family.AioSolar, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#070A16"),
+        new(WidgetStyle.AioEnergyCans, "AIO Energy Cans", Family.AioCans, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#07130E"),
+        new(WidgetStyle.AioCoffee, "AIO Coffee", Family.AioCoffee, Arrangement.Dials, new[] { "#E04848", "#E04848", "#2FBF6B", "#9B6BE8" }, "#140D08"),
+        new(WidgetStyle.AioClearNumbers, "Clear Numbers", Family.ClearNumbers, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
+        new(WidgetStyle.AioClearTiles, "Clear Tiles", Family.ClearTiles, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
+        new(WidgetStyle.AioClearDuo, "Clear Duo", Family.ClearDuo, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
+        new(WidgetStyle.AioClearArcs, "Clear Arcs", Family.ClearArcs, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
+        new(WidgetStyle.AioClearBars, "Clear Bars", Family.ClearBars, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
         // 5.8.0: full-screen desktop designs. Accents: processor, graphics, memory, drives.
         new(WidgetStyle.AioDeskBoard, "Desktop Mainboard", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#40DCC8", "#5AA9FF" }, "#05080B"),
         new(WidgetStyle.AioDeskBoardLeft, "Desktop Mainboard Left", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#40DCC8", "#5AA9FF" }, "#05080B"),

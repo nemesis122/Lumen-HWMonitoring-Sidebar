@@ -21,7 +21,7 @@ public sealed partial class AioTile
     }
     private void BuildIsometricCard()
     {
-        if(Math.Max(settings.ActiveWidget?.Labels??1,Math.Max(settings.ActiveWidget?.Hero??1,settings.ActiveWidget?.Values??1))>1.15)
+        if(settings.ActiveWidget?.LargeText==true)
         {
             // At large text sizes, put the callouts into normal document flow.
             RefSection(Fit(new AioIsometricArtwork(IsometricPicture){Width=334,Height=500,FanCount=0,ShowCpu=Rs("CPU").Length>0,ShowGpu=Rs("GPU").Length>0,ShowRam=R("ram","System")!=null,ShowDisk=Rs("System").Any(r=>!r.Key.EndsWith("ram"))}),Cyan);
@@ -76,7 +76,7 @@ public sealed partial class AioTile
             var value=V(fan,15,ink);value.FontWeight=FontWeight.Bold;value.TextAlignment=TextAlignment.Center;
             formats[value]=r=>r.Number?.ToString("N0",L.Language=="de"?CultureInfo.GetCultureInfo("de-DE"):L.Culture)??"—";value.Text=formats[value](fan);
             var unit=Text("rpm",12,muted);unit.TextAlignment=TextAlignment.Center;
-            var label=Stack(3,name,value,unit);label.Width=66;Place(label,x,y);
+            value.TextWrapping=TextWrapping.NoWrap;var label=Stack(3,name,Fit(value),unit);label.Width=66;Place(label,x,y);
         }
         RefSection(Fit(canvas),Cyan);
         IsometricRails();

@@ -14,24 +14,20 @@ namespace Lumen.App;
 /// to orange as it gets hot. Every change glides, so the picture never jumps. Draws nothing the cards need; it only paints
 /// under them and never takes clicks.
 /// </summary>
-public sealed class LiveBackdrop : Control
+public sealed class LiveBackdrop : Control, IMotionArt
 {
 	private sealed class Bubble
 	{
 		public double X, Y, Speed, Radius;
 	}
 
-	public const int FramesPerSecond = 30;
+	public const int FramesPerSecond = MotionClock.FramesPerSecond;
 
 	private readonly string kind;
-
-	private readonly DispatcherTimer timer;
 
 	private readonly Bubble[] bubbles;
 
 	private readonly Random random = new Random(7);
-
-	private DateTime lastTick = DateTime.MinValue;
 
 	private double level = 0.3, levelTarget = 0.3, energy, energyTarget, heat, heatTarget, phase;
 
@@ -41,15 +37,9 @@ public sealed class LiveBackdrop : Control
 		IsHitTestVisible = false;
 		ClipToBounds = true;
 		bubbles = Enumerable.Range(0, 60).Select(_ => new Bubble { X = random.NextDouble(), Y = random.NextDouble(), Speed = 0.5 + random.NextDouble(), Radius = 1.0 + random.NextDouble() * 2.6 }).ToArray();
-		timer = new DispatcherTimer(TimeSpan.FromMilliseconds(1000.0 / FramesPerSecond), DispatcherPriority.Render, delegate
-		{
-			DateTime now = DateTime.UtcNow;
-			double dt = lastTick == DateTime.MinValue ? 0.0 : (now - lastTick).TotalSeconds;
-			lastTick = now;
-			if (IsEffectivelyVisible) Advance(Math.Min(dt, 0.25));
-		});
-		AttachedToVisualTree += delegate { lastTick = DateTime.MinValue; timer.Start(); };
-		DetachedFromVisualTree += delegate { timer.Stop(); };
+		// One clock for every moving drawing (6.0): it rests in full-screen programs, on battery and with motion off.
+		AttachedToVisualTree += delegate { MotionClock.Join(this); };
+		DetachedFromVisualTree += delegate { MotionClock.Leave(this); };
 	}
 
 	public string Kind => kind;
@@ -72,7 +62,17 @@ public sealed class LiveBackdrop : Control
 		levelTarget = 0.22 + 0.5 * heatTarget;
 	}
 
-	/// <summary>Moves the picture on by <paramref name="dt"/> seconds (the timer calls it; tests call it directly).</summary>
+	/// <summary>With subtle motion only the water level and colour glide; the waves and bubbles stand.</summary>
+	public void Advance(double dt, bool full)
+	{
+		if (full) { Advance(dt); return; }
+		if (!(dt > 0.0)) return;
+		double ease = Math.Min(1.0, dt * 1.4);
+		level += (levelTarget - level) * ease; heat += (heatTarget - heat) * ease;
+		InvalidateVisual();
+	}
+
+	/// <summary>Moves the picture on by <paramref name="dt"/> seconds (the clock calls it; tests call it directly).</summary>
 	public void Advance(double dt)
 	{
 		if (!(dt > 0.0)) { InvalidateVisual(); return; }

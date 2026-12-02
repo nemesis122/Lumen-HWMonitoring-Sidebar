@@ -520,7 +520,60 @@ public enum WidgetStyle
     AioDeskBigType,
     AioDeskStation,
     // 5.9.0: the first animated sidebar design (draft A-02).
-    AioLiquidGlass
+    AioLiquidGlass,
+    // 6.0: animated designs in the style of the glass designs.
+    AioGlassSpheres,
+    AioPotionBottles,
+    AioCoolantLoop,
+    AioHologramTowers,
+    AioIsometricFlow,
+    // 6.0: Isometric Rig Red scenes.
+    AioRigRedStack,
+    AioRigRedBoard,
+    AioRigRedBay,
+    AioRigRedOrbit,
+    AioRigRedBank,
+    // 6.0: Glass Cylinders.
+    AioCylindersRack,
+    AioCylindersStaggered,
+    AioCylindersHorizontal,
+    AioCylindersDualWall,
+    AioCylindersCrossSection,
+    // 6.0: Reactor Core.
+    AioReactorRings,
+    AioReactorTwinCore,
+    AioReactorArcStack,
+    AioReactorSatellites,
+    AioReactorColumn,
+    // 6.0: Energy Cells.
+    AioCellsVertical,
+    AioCellsHorizontal,
+    AioCellsDual,
+    AioCellsPack,
+    AioCellsRound,
+    // 6.0: Tachometer Shift Lights.
+    AioTachShiftLights,
+    // 6.0: light designs.
+    AioEdisonBulbs,
+    AioNeonTubes,
+    AioRgbStrip,
+    // 6.0: New AIO designs.
+    AioNewReactor,
+    AioCockpit,
+    AioPowerCells,
+    AioGlassCylindersDuo,
+    AioNixie,
+    AioThermometer,
+    AioLavaTower,
+    AioSolarSystem,
+    AioEnergyCans,
+    AioCoffee,
+    // 6.0: Clear designs (very clear, large values).
+    AioClearNumbers,
+    AioClearTiles,
+    AioClearDuo,
+    AioClearArcs,
+    AioClearBars
 }
 
 

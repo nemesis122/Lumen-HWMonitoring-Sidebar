@@ -22,13 +22,19 @@ public sealed class WidgetSlot
     public double WidgetScale { get; set; } = 1.0;
 
     // The sizes in effect: each one times the size of the whole widget.
+    /// <summary>6.0: Essentials for this widget: null follows Appearance, true or false sets it for this widget only.</summary>
+    public bool? Essentials { get; set; }
+    /// <summary>Runtime size boost while Essentials is on (set when the widget is drawn).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public double Boost { get; set; } = 1.0;
     [System.Text.Json.Serialization.JsonIgnore] public double Graphics => GraphicScale * WidgetScale;
+    /// <summary>Text chosen larger than 115 % by the user (the Essentials boost does not count: it must not switch layouts).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool LargeText => Math.Max(LabelScale, Math.Max(HeroScale, ValueScale)) * WidgetScale > 1.15;
 
-    [System.Text.Json.Serialization.JsonIgnore] public double Values => ValueScale * WidgetScale;
+    [System.Text.Json.Serialization.JsonIgnore] public double Values => ValueScale * WidgetScale * Boost;
 
-    [System.Text.Json.Serialization.JsonIgnore] public double Hero => HeroScale * WidgetScale;
+    [System.Text.Json.Serialization.JsonIgnore] public double Hero => HeroScale * WidgetScale * Boost;
 
-    [System.Text.Json.Serialization.JsonIgnore] public double Labels => LabelScale * WidgetScale;
+    [System.Text.Json.Serialization.JsonIgnore] public double Labels => LabelScale * WidgetScale * (Boost > 1 ? Lumen.Core.Essentials.LabelBoost : 1);
 
     public List<string> HiddenSensors { get; set; } = new();
     public List<string> AioEnabledSensors { get; set; } = new();

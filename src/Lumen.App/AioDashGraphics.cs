@@ -329,21 +329,21 @@ public sealed class ArtTimingTag : ArtDecoration
 }
 
 /// <summary>Glass tube (5.7.0): a clear tube with a bright highlight, filled with glowing liquid along a reading.</summary>
-public sealed class ArtGlassTube : ArtDecoration
+public sealed class ArtGlassTube : ArtMotion
 {
-    private double? level;
-    public ArtGlassTube(Color color) : base(color) { }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    // 6.0: the liquid glides to its reading, its surface bobs and small bubbles rise (Appearance → Motion).
+    public ArtGlassTube(Color color, int seed = 0) : base(color, seed, 5) { }
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 16 || h < 40) return;
         double r = w / 2;
         var glass = BlackDraw.H(Color.FromArgb(46, 255, 255, 255), Color.FromArgb(10, 255, 255, 255));
         c.DrawRectangle(glass, new Pen(BlackDraw.B(Color.FromArgb(76, 255, 255, 255)), 1), new Rect(.5, .5, w - 1, h - 1), r, r);
-        double f = Math.Clamp(level ?? 0, 0, 1), inner = w - 10, fill = Math.Max(inner, (h - 10) * f);
+        double f = Level, inner = w - 10, fill = Math.Max(inner, (h - 10) * f);
         if (f > 0)
         {
-            var rect = new Rect(5, h - 5 - fill, inner, fill);
+            double bob = Math.Sin(Phase) * Math.Min(1.6, fill * .02);
+            var rect = new Rect(5, h - 5 - fill + bob, inner, fill - bob);
             c.DrawRectangle(BlackDraw.B(BlackDraw.A(Color, .3)), null, rect.Inflate(4), inner / 2 + 4, inner / 2 + 4);
             var liquid = new LinearGradientBrush
             {
@@ -351,17 +351,32 @@ public sealed class ArtGlassTube : ArtDecoration
                 GradientStops = { new(Palette.Mix(Color, Colors.White, .25), 0), new(Color, .3), new(BlackDraw.A(Color, .6), 1) }
             };
             c.DrawRectangle(liquid, null, rect, inner / 2, inner / 2);
+            if (rect.Height > inner * 1.6)
+                using (c.PushClip(new RoundedRect(rect, inner / 2)))
+                    foreach (var bubble in Bubbles)
+                    {
+                        double y = rect.Bottom - inner * .4 - (rect.Height - inner) * bubble.Y;
+                        c.DrawEllipse(BlackDraw.B(Color.FromArgb(95, 255, 255, 255)), null, new Point(rect.X + inner * bubble.X, y), bubble.Radius * .8, bubble.Radius * .8);
+                    }
         }
         c.DrawRectangle(BlackDraw.B(Color.FromArgb(110, 255, 255, 255)), null, new Rect(w * .2, h * .05, Math.Max(2, w * .13), h * .62), w * .07, w * .07);
     }
 }
 
-/// <summary>Glass dial (5.7.0): a glass disc with a sheen, two rings inside one another, each closed along its reading.</summary>
-public sealed class ArtGlassDial : ArtDecoration
+/// <summary>Glass dial (5.7.0): a glass disc with a sheen, two rings inside one another, each closed along its reading.
+/// 6.0: the rings glide, the sheen turns slowly and the ring ends pulse.</summary>
+public sealed class ArtGlassDial : ArtMotion
 {
-    private readonly Color inner; private double? outerLevel, innerLevel;
-    public ArtGlassDial(Color outer, Color inner) : base(outer) { this.inner = inner; }
-    public void Set(int ring, double? value) { if (ring == 0) outerLevel = value; else innerLevel = value; InvalidateVisual(); }
+    private readonly Color inner; private double innerLevel, innerTarget; private bool innerFirst = true;
+    public ArtGlassDial(Color outer, Color inner) : base(outer, 3, 0) { this.inner = inner; }
+    public void Set(int ring, double? value)
+    {
+        if (ring == 0) { Set(value); return; }
+        innerTarget = Math.Clamp(value is double v && double.IsFinite(v) ? v : 0, 0, 1);
+        if (innerFirst || !Motion.Enabled) { innerLevel = innerTarget; innerFirst = false; }
+        InvalidateVisual();
+    }
+    protected override void Glide(double dt) => innerLevel = Toward(innerLevel, innerTarget, dt);
     public override void Render(DrawingContext c)
     {
         double s = Math.Min(Bounds.Width, Bounds.Height); if (s < 60) return;
@@ -372,24 +387,27 @@ public sealed class ArtGlassDial : ArtDecoration
             GradientStops = { new(Color.FromArgb(80, 255, 255, 255), 0), new(Color.FromArgb(14, 255, 255, 255), .5), new(Color.FromArgb(30, 255, 255, 255), 1) }
         };
         c.DrawEllipse(disc, new Pen(BlackDraw.B(Color.FromArgb(90, 255, 255, 255)), 1), centre, R, R);
-        void Ring(double r, double t, Color colour, double? level)
+        double pulse = .5 + .5 * Math.Sin(Phase * 1.3);
+        void Ring(double r, double t, Color colour, double level)
         {
             c.DrawEllipse(null, new Pen(BlackDraw.B(Color.FromArgb(30, 255, 255, 255)), t), centre, r, r);
-            double f = Math.Clamp(level ?? 0, 0, 1); if (f <= .005) return;
+            double f = Math.Clamp(level, 0, 1); if (f <= .005) return;
             c.DrawGeometry(null, new Pen(BlackDraw.B(BlackDraw.A(colour, .3)), t + 6) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, r, -Math.PI / 2, Math.PI * 2 * f));
             c.DrawGeometry(null, new Pen(BlackDraw.B(colour), t) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, r, -Math.PI / 2, Math.PI * 2 * f));
+            double a = -Math.PI / 2 + Math.PI * 2 * f;
+            var tip = new Point(centre.X + r * Math.Cos(a), centre.Y + r * Math.Sin(a));
+            c.DrawEllipse(BlackDraw.B(Color.FromArgb((byte)(120 + 100 * pulse), 255, 255, 255)), null, tip, t * .32, t * .32);
         }
-        Ring(R * .84, R * .085, Color, outerLevel); Ring(R * .68, R * .07, inner, innerLevel);
-        c.DrawGeometry(null, new Pen(BlackDraw.B(Color.FromArgb(100, 255, 255, 255)), 2.5) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, R * .92, Math.PI * 1.15, Math.PI * .5));
+        Ring(R * .84, R * .085, Color, Level); Ring(R * .68, R * .07, inner, innerLevel);
+        c.DrawGeometry(null, new Pen(BlackDraw.B(Color.FromArgb(100, 255, 255, 255)), 2.5) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, R * .92, Math.PI * 1.15 + Phase * .12, Math.PI * .5));
     }
 }
 
-/// <summary>Chrome bezel (5.7.0): a polished chrome ring round a black face with a glass sheen and an arc along a reading.</summary>
-public sealed class ArtChromeBezel : ArtDecoration
+/// <summary>Chrome bezel (5.7.0): a polished chrome ring round a black face with a glass sheen and an arc along a reading.
+/// 6.0: the arc glides, a reflection runs round the chrome and the end of the arc pulses.</summary>
+public sealed class ArtChromeBezel : ArtMotion
 {
-    private double? level;
-    public ArtChromeBezel(Color color) : base(color) { }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public ArtChromeBezel(Color color, int seed = 0) : base(color, seed, 0) { }
     public override void Render(DrawingContext c)
     {
         double s = Math.Min(Bounds.Width, Bounds.Height); if (s < 50) return;
@@ -400,10 +418,17 @@ public sealed class ArtChromeBezel : ArtDecoration
             GradientStops = { new(Color.Parse("#F4F4F4"), 0), new(Color.Parse("#7A7A7A"), .45), new(Color.Parse("#2A2A2A"), .55), new(Color.Parse("#CFCFCF"), 1) }
         };
         c.DrawEllipse(chrome, null, centre, R, R);
+        // A reflection running round the chrome.
+        c.DrawGeometry(null, new Pen(BlackDraw.B(Color.FromArgb(120, 255, 255, 255)), R * .1) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, R * .925, Phase * .35, Math.PI * .22));
         c.DrawEllipse(BlackDraw.B(Color.Parse("#050608")), null, centre, R * .85, R * .85);
-        double f = Math.Clamp(level ?? 0, 0, 1), r = R * .7, t = Math.Max(4, R * .075);
+        double f = Level, r = R * .7, t = Math.Max(4, R * .075);
         c.DrawGeometry(null, new Pen(BlackDraw.B(Color.FromArgb(30, 255, 255, 255)), t) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, r, Math.PI * .75, Math.PI * 1.5));
-        if (f > .005) c.DrawGeometry(null, new Pen(BlackDraw.B(Color), t) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, r, Math.PI * .75, Math.PI * 1.5 * f));
+        if (f > .005)
+        {
+            c.DrawGeometry(null, new Pen(BlackDraw.B(Color), t) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, r, Math.PI * .75, Math.PI * 1.5 * f));
+            double a = Math.PI * .75 + Math.PI * 1.5 * f, pulse = .5 + .5 * Math.Sin(Phase * 1.3);
+            c.DrawEllipse(BlackDraw.B(Color.FromArgb((byte)(110 + 110 * pulse), 255, 255, 255)), null, new Point(centre.X + r * Math.Cos(a), centre.Y + r * Math.Sin(a)), t * .32, t * .32);
+        }
         var sheen = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),

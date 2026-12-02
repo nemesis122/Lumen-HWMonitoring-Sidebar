@@ -37,6 +37,82 @@ void Save(Control content,string name,double width,double? height=null,Palette? 
     using var image=window.CaptureRenderedFrame()??throw new InvalidOperationException("No rendered frame: "+name);
     image.Save(Path.Combine(output,name+".png"));window.Close();
 }
+if(args.Contains("--motion-video")) {
+    // Frames of the animated designs as the app draws them: readings climb from idle to full load and back once per second,
+    // every frame advances the motion clock by 1/30 s.
+    L.Use("en");Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;Motion.Enabled=true;MotionClock.Animate=true;
+    var dark=Palette.For(true,false);var list=Environment.GetEnvironmentVariable("LUMEN_ANIM")!.Split(',');int frames=int.Parse(Environment.GetEnvironmentVariable("LUMEN_FRAMES")??"360");
+    Snapshot Heat(Snapshot b,double h,int i){
+        var r=new Random(i*31+7);var cores=b.Cpu!.CoreLoads.Select((c,k)=>Math.Clamp(h*100*(0.75+0.5*r.NextDouble())+(k%5==0?8:0),1,100)).ToArray();
+        var cpu=b.Cpu with{Temperature=34+61*h,Load=4+94*h,CoreLoads=cores,ClockMhz=3700+1100*h,PowerW=35+110*h,FanRpm=700+1500*h};
+        var g=b.Gpus.ToArray();g[0]=g[0] with{Temperature=36+50*h,HotSpot=46+58*h,Load=3+96*h,PowerW=30+290*h,FanRpm=h>0.15?900+1900*h:0,ClockMhz=1500+500*h};
+        var fans=b.Fans?.Select(f=>f with{Rpm=f.Rpm<=0?0:f.Rpm*(0.6+1.6*h)}).ToArray();
+        return b with{Cpu=cpu,Gpus=g,Fans=fans!,Memory=b.Memory! with{UsedGb=9+19*h},Network=b.Network! with{DownloadBytesPerSecond=3e6+110e6*h*r.NextDouble()+20e6*h}};
+    }
+    double HeatAt(double t,int i){t-=i*0.3;if(t<1)return 0;if(t<6.5){var x=(t-1)/5.5;return x*x*(3-2*x);}if(t<9)return 1;var y=Math.Min((t-9)/3,1);return 1-0.8*y*y*(3-2*y);}
+    var src=new DemoSource();var hist=new History();Snapshot cur=src.Read();for(int i=0;i<120;i++){cur=Heat(src.Read(),0,i);hist.Record(cur);}
+    var row=new StackPanel{Orientation=Orientation.Horizontal,Spacing=20,Margin=new Thickness(20,0)};var cards=new List<Control>();
+    foreach(var name in list){var vs=new Settings{Language="en",Glass=false,ShowNames=true};var card=Cards.Create(WidgetKind.Overview,Enum.Parse<WidgetStyle>(name),0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(cur,hist);
+        cards.Add(card);row.Children.Add(new Border{Width=360,Padding=new Thickness(10),Background=Palette.Brush(dark.Surface),CornerRadius=new CornerRadius(16),Child=card,VerticalAlignment=VerticalAlignment.Top});}
+    var window=new Window{Content=new Border{Background=Brushes.Black,Child=row},Width=list.Length*380+20,Height=1500};window.Show();
+    for(int j=0;j<frames;j++){
+        double t=j/30.0;
+        if(j%15==0){for(int k=0;k<cards.Count;k++){var snap=Heat(src.Read(),HeatAt(t,k),j+k);hist.Record(snap);((IWidget)cards[k]).Update(snap,hist);}}
+        MotionClock.BatteryProbe=()=>false;MotionClock.Step(1.0/30);
+        Motion.Pump();Dispatcher.UIThread.RunJobs();
+        using var frame=window.CaptureRenderedFrame()!;frame.Save(Path.Combine(output,$"f{j:0000}.png"));
+    }
+    window.Close();return;
+}
+if(args.Contains("--anim")) {
+    L.Use("en");Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;
+    var dark=Palette.For(true,false);var list=Environment.GetEnvironmentVariable("LUMEN_ANIM")!.Split(',');int states=int.Parse(Environment.GetEnvironmentVariable("LUMEN_STATES")??"8");
+    Snapshot Heat(Snapshot b,double h,int i){
+        var r=new Random(i*31+7);var cores=b.Cpu!.CoreLoads.Select((c,k)=>Math.Clamp(h*100*(0.75+0.5*r.NextDouble())+(k%5==0?8:0),1,100)).ToArray();
+        var cpu=b.Cpu with{Temperature=34+61*h,Load=4+94*h,CoreLoads=cores,ClockMhz=3700+1100*h,PowerW=35+110*h,FanRpm=700+1500*h};
+        var g=b.Gpus.ToArray();g[0]=g[0] with{Temperature=36+50*h,HotSpot=46+58*h,Load=3+96*h,PowerW=30+290*h,FanRpm=h>0.15?900+1900*h:0,ClockMhz=1500+500*h};
+        var fans=b.Fans?.Select(f=>f with{Rpm=f.Rpm<=0?0:f.Rpm*(0.6+1.6*h)}).ToArray();
+        return b with{Cpu=cpu,Gpus=g,Fans=fans!,Memory=b.Memory! with{UsedGb=9+19*h},Network=b.Network! with{DownloadBytesPerSecond=3e6+110e6*h*r.NextDouble()+20e6*h}};
+    }
+    foreach(var name in list){
+        var style=Enum.Parse<WidgetStyle>(name);
+        for(int st=0;st<states;st++){
+            double h=st/(double)(states-1);var hist=new History();var src=new DemoSource();Snapshot cur=src.Read();
+            for(int i=0;i<160;i++){cur=Heat(src.Read(),Math.Max(0,h-0.5+i/320.0)*1.0,i);hist.Record(cur);}
+            cur=Heat(src.Read(),h,999);hist.Record(cur);
+            var vs0=new Settings{Language="en",Glass=false,ShowNames=true,Essentials=Environment.GetEnvironmentVariable("LUMEN_ESSENTIALS")=="1"};
+            var vs=vs0.ForSlot(new WidgetSlot{Kind=WidgetKind.Overview,Style=style});
+            var card=Cards.Create(WidgetKind.Overview,style,0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(cur,hist);
+            Save(new LayoutTransformControl{LayoutTransform=new ScaleTransform(2.5,2.5),Child=new Border{Padding=new Thickness(10),Child=card}},$"{name}_{st}",950,Environment.GetEnvironmentVariable("LUMEN_H") is string hs?double.Parse(hs):null,dark);
+        }
+        Console.WriteLine(name);
+    }
+    return;
+}
+if(args.Contains("--video-all")) {
+    L.Use("en");Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;
+    var dark=Palette.For(true,false);int n=0;var names=new List<string>();
+    foreach(var style in Settings.Selectable) {
+        n++;var vs=new Settings{Language="en",Glass=false,ShowNames=true};
+        string file=$"{n:000}";
+        try {
+            if(AioDesigns.Contains(style)) {
+                var card=Cards.Create(WidgetKind.Overview,style,0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(snapshot,history);
+                if(AioDesigns.Desktop(style)) Save(new Border{Child=card},file,1920,1080,dark);
+                else Save(new Border{Padding=new Thickness(10),Child=card},file,380,null,dark);
+            } else {
+                var stack=new StackPanel{Spacing=8};
+                foreach(var kind in new[]{WidgetKind.Cpu,WidgetKind.Gpu,WidgetKind.Memory,WidgetKind.Drives,WidgetKind.Network,WidgetKind.Cooling,WidgetKind.Power}) {
+                    var card=Cards.Create(kind,style,0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(snapshot,history);stack.Children.Add(card);
+                }
+                Save(new Border{Padding=new Thickness(10),Child=stack},file,380,null,dark);
+            }
+            names.Add($"{file}\t{style}");
+        } catch(Exception e){Console.WriteLine($"{style}: {e.Message}");}
+    }
+    File.WriteAllLines(Path.Combine(output,"names.tsv"),names);
+    Console.WriteLine($"Rendered {names.Count} designs.");return;
+}
 if(args.Contains("--horizontal-check")) {
     L.Use("de");Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;
     foreach(var style in FavoriteTile.Styles.Concat(PureLoadIndicator.Styles).Concat(new[]{WidgetStyle.PureWidgets,WidgetStyle.PureWidgetsRight})) {
@@ -157,6 +233,17 @@ if(args.Contains("--favorites")) {
         Save(board,"favorites"+(dark?"-dark":"-light"),1125,theme:p);
     }
     Console.WriteLine("Rendered all three native favorite designs in dark and light.");return;
+}
+if(args.Contains("--sidebar-ess")) {
+    var p=Palette.For(true,false);
+    foreach(var style in Environment.GetEnvironmentVariable("LUMEN_ANIM")!.Split(','))
+    foreach(var e in new[]{false,true}){
+        var config=Settings.Starter();config.Language="en";config.Glass=false;config.Density=Density.Fit;config.Essentials=e;
+        DesignWidgetSelection.Apply(config,Enum.Parse<WidgetStyle>(style));AioDesigns.ShowAllParts(config);
+        var view=new SidebarView(config,p);view.Update(snapshot,history);
+        Save(view,$"{style}_{(e?1:0)}",340,1040,p);
+    }
+    return;
 }
 if(args.Contains("--autofit-verify")) {
     L.Use("de");var p=Palette.For(true,false);

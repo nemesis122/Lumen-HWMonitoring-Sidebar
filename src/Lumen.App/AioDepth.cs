@@ -77,7 +77,8 @@ public sealed partial class AioTile
                     var colour = NAcc(i.Colour); double depth = size * ArtCube.Depth;
                     var face = Stack(0, Centred(Fit(GValue(i.R, text))), Caption(i.Caption, colour));
                     face.VerticalAlignment = VerticalAlignment.Center; face.Margin = new Thickness(4, depth, depth + 4, 0);
-                    return Fit3D(new Grid { Width = size, Height = size, Children = { new ArtCube(colour), face } }, size);
+                    var cube = new ArtCube(colour, i.Colour + (int)size); Busy(i, a => cube.Activity = a);
+                    return Fit3D(new Grid { Width = size, Height = size, Children = { cube, face } }, size);
                 }
                 var body = Stack(8);
                 if (large.Count > 0) body.Children.Add(NGrid(large.Select(i => Cube(i, 120 * g, 30)), 2, 12));
@@ -144,7 +145,8 @@ public sealed partial class AioTile
                     var colour = NAcc(i.Colour); double height = width * 1.42;
                     var picture = Part(i.Art, width * .56, width * .42); picture.VerticalAlignment = VerticalAlignment.Top; picture.Margin = new Thickness(0, height * .42, 0, 0); picture.Opacity = .8;
                     var head = Stack(0, Caption(i.Caption, colour), Centred(Fit(GValue(i.R, text)))); head.VerticalAlignment = VerticalAlignment.Top;
-                    return Fit3D(new Grid { Width = width, Height = height, Children = { new ArtHoloPad(colour), picture, head } }, width);
+                    var pad = new ArtHoloPad(colour, i.Colour + (int)width); Busy(i, a => pad.Activity = a);
+                    return Fit3D(new Grid { Width = width, Height = height, Children = { pad, picture, head } }, width);
                 }
                 var body = Stack(4);
                 if (large.Count > 0) body.Children.Add(NGrid(large.Select(i => Pad(i, 140 * g, 34)), 2, 10));
@@ -178,6 +180,7 @@ public sealed partial class AioTile
                 var rightSide = Stack(16, items.Where(i => i.Art is not ("cpu" or "ssd")).Select(i => Tag3(i, false)).ToArray());
                 leftSide.VerticalAlignment = rightSide.VerticalAlignment = VerticalAlignment.Center;
                 var tower = new ArtTower(NAcc(0), NAcc(1), NAcc(2), NAcc(3)) { Width = 150 * g, Height = 230 * g };
+                if (items.FirstOrDefault(i => i.Art == "cpu") is { R: not null } busiest) Busy(busiest, a => tower.Activity = a);
                 var scene = Ui.Columns("*,Auto,*", leftSide, new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, MaxWidth = 150 * g, Child = tower }, rightSide);
                 scene.ColumnSpacing = 8;
                 content.Children.Add(new Border { Tag = "aio-section", Padding = new Thickness(0, 6), Child = scene });

@@ -161,7 +161,9 @@ public sealed class Controller
 		Diagnostics.SetLayout(settings, 1, "rebuild sidebar");
 		Palette palette = CurrentPalette();
 		Ui.UseFonts(settings);
-		Motion.Enabled = settings.SmoothTransitions;
+		string motion = Settings.MotionOf(settings);
+		Motion.Enabled = motion != "off";
+		MotionClock.Animate = motion == "full";
 		Motion.ScrollDuration = Math.Min(900.0, (double)settings.IntervalMs * 0.9);
 		Motion.Duration = Math.Min(450.0, (double)settings.IntervalMs * 0.6);
 		Application current = Application.Current;

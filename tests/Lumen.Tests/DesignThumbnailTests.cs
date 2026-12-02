@@ -27,6 +27,7 @@ public class DesignThumbnailTests
     public void Every_selectable_design_has_a_preview() => UiHost.Run(() =>
     {
         if (Environment.GetEnvironmentVariable("LUMEN_WRITE_THUMBS") == "1") WriteAll();
+        if (Environment.GetEnvironmentVariable("LUMEN_WRITE_THUMBS") == "missing") WriteAll(onlyMissing: true);
         var missing = Settings.Selectable.Where(s => !File.Exists(Path.Combine(Folder, s + ".png"))).ToArray();
         Assert.True(missing.Length == 0, "Missing previews: " + string.Join(", ", missing));
         return true;
@@ -41,10 +42,11 @@ public class DesignThumbnailTests
         return true;
     });
 
-    private static void WriteAll()
+    private static void WriteAll(bool onlyMissing = false)
     {
         Directory.CreateDirectory(Folder);
-        foreach (var style in Settings.Selectable) Write(style);
+        foreach (var style in Settings.Selectable)
+            if (!onlyMissing || !File.Exists(Path.Combine(Folder, style + ".png"))) Write(style);
     }
 
     private static void Write(WidgetStyle style)

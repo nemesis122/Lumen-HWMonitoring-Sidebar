@@ -180,6 +180,10 @@ public sealed class AioReferenceSurface : Decorator
 
 public sealed class AioIsometricConnections : Control
 {
+    // 6.0: with full motion a small light runs along every wire (data on its way to the part).
+    private readonly MotionTime clock;
+    private int wires;
+    public AioIsometricConnections() { clock = new MotionTime(this); }
     public int FanCount { get; init; } = 5;
     public bool ShowCpu { get; init; } = true;
     public bool ShowGpu { get; init; } = true;
@@ -190,6 +194,7 @@ public sealed class AioIsometricConnections : Control
     private Color Named(string hex)=>hex switch{"#24D5DD"=>cyan,"#AA79EE"=>violet,"#FA7E74"=>coral,"#F5B94D"=>amber,_=>Color.Parse(hex)};
     public override void Render(DrawingContext c)
     {
+        wires=0;
         foreach(var (show,path,color) in new[]{(ShowCpu,"M160,76 L178,53 L190,53","#24D5DD"),(ShowGpu,"M170,230 L182,213 L190,213","#AA79EE"),(ShowGpu,"M170,262 L188,260 L202,260","#FA7E74"),(ShowGpu,"M154,301 L183,301 L202,300","#AA79EE"),(ShowRam,"M135,376 L230,376 L258,372","#24D5DD"),(ShowDisk,"M235,456 L246,456 L258,438","#F5B94D"),(ShowCpu&&ShowGpu,"M35,159 L11,180 L11,275","#24D5DD"),(ShowGpu&&ShowRam,FanCount>0?"M49,332 L49,358 L12,375 L12,476 L45,495 L32,504":"M49,332 L49,358 L12,375 L12,420","#24D5DD")})
         {
             if(show)Wire(path,Named(color));
@@ -204,6 +209,7 @@ public sealed class AioIsometricConnections : Control
         void Wire(string path,Color tint)
         {
             var geometry=StreamGeometry.Parse(path);c.DrawGeometry(null,new Pen(Palette.Brush(Color.FromArgb(35,tint.R,tint.G,tint.B)),7),geometry);c.DrawGeometry(null,new Pen(Palette.Brush(tint),1.2),geometry);
+            if(MotionClock.Running)WirePulse.Draw(c,WirePulse.Points(path),tint,clock.Time,wires++*.37);
         }
         foreach(var (show,point) in new[]{(ShowCpu,new Point(178,53)),(ShowGpu,new Point(182,213)),(ShowGpu,new Point(202,260)),(ShowGpu,new Point(202,300)),(ShowRam,new Point(230,376)),(ShowDisk,new Point(246,456))})
             if(show)c.DrawEllipse(Palette.Brush(pin),null,point,2.2,2.2);

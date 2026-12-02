@@ -88,6 +88,21 @@ public sealed class Settings
 
 	public bool SmoothTransitions { get; set; }
 
+	/// <summary>6.0: "off" (nothing moves), "subtle" (numbers count, bars and levels glide) or "full" (also liquids, bubbles,
+	/// light and flow in the animated designs). Missing in older settings files: full.</summary>
+	public string MotionLevel { get; set; } = "full";
+
+	/// <summary>6.0: only the essential values, drawn larger, in every design (a widget can override it).</summary>
+	public bool Essentials { get; set; }
+
+	/// <summary>Whether Essentials applies to the widget being drawn.</summary>
+	[JsonIgnore] public bool EssentialsNow => ActiveWidget?.Essentials ?? Essentials;
+
+	private Settings Boosted() { if (ActiveWidget != null) ActiveWidget.Boost = EssentialsNow ? Lumen.Core.Essentials.ValueBoost : 1.0; return this; }
+
+	/// <summary>The motion level, "full" when the stored value is unknown.</summary>
+	public static string MotionOf(Settings s) => s.MotionLevel is "off" or "subtle" or "full" ? s.MotionLevel : "full";
+
 	/// <summary>Animated background behind the cards: "off" or "ocean" (water level = CPU temperature, waves = load).</summary>
 	public string LiveBackground { get; set; } = "off";
 
@@ -348,6 +363,7 @@ public sealed class Settings
 	public bool Shows(string value)
 	{
         if (Unreported?.Invoke(value) == true) return false;
+        if (EssentialsNow && Lumen.Core.Essentials.Detail(value)) return false;
         if (value.StartsWith("aio.") && ActiveWidget is WidgetSlot aio && AioDesigns.Contains(aio.Style)
             && !AioDesigns.SensorDefault(aio.Style,value) && !(aio.AioEnabledSensors?.Contains(value) ?? false)
             && !(value.StartsWith("aio.cpu.core.")&&(aio.AioEnabledSensors?.Contains("aio.cpu.cores")??false))
@@ -365,12 +381,12 @@ public sealed class Settings
         scoped.ActiveWidget = Widgets.FirstOrDefault(w => w.Kind == kind);
         // Keep the two layers separate so an explicit per-widget change is effective immediately.
         scoped.HiddenValues = HiddenValues;
-        return scoped;
+        return scoped.Boosted();
     }
 
     public Settings ForSlot(WidgetSlot slot)
     {
-        var scoped = (Settings)MemberwiseClone(); scoped.ActiveWidget = slot; return scoped;
+        var scoped = (Settings)MemberwiseClone(); scoped.ActiveWidget = slot; return scoped.Boosted();
     }
 
 	public string? Label(string key)

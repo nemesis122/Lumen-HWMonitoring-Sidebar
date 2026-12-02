@@ -54,16 +54,18 @@ public sealed class ArtSkyline : ArtDecoration
 }
 
 /// <summary>A glass cube in oblique view: front face, top and side, the front face left free for the value.</summary>
-public sealed class ArtCube : ArtDecoration
+public sealed class ArtCube : ArtMotion
 {
-    public ArtCube(Color color) : base(color) { }
+    // 6.0: a band of light sweeps across the glass and the edges breathe with the part's load (Appearance → Motion).
+    public ArtCube(Color color, int seed = 0) : base(color, seed, 0) { }
     /// <summary>Depth of top and side as a share of the size.</summary>
     public const double Depth = .26;
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 20 || h < 20) return;
         double d = Math.Min(w, h) * Depth, fw = w - d, fh = h - d;
-        var edge = new Pen(BlackDraw.B(BlackDraw.A(Color, .7)), 1.2);
+        double breathe = .08 * Math.Sin(Phase * .8) * (.5 + Activity);
+        var edge = new Pen(BlackDraw.B(BlackDraw.A(Color, Math.Clamp(.7 + breathe, 0, 1))), 1.2);
         var back = new Pen(BlackDraw.B(BlackDraw.A(Color, .25)), 1);
         // Hidden edges first, then the faces.
         c.DrawLine(back, new Point(d, 0), new Point(d, fh)); c.DrawLine(back, new Point(d, fh), new Point(w, fh)); c.DrawLine(back, new Point(0, h), new Point(d, fh));
@@ -75,6 +77,14 @@ public sealed class ArtCube : ArtDecoration
             GradientStops = { new(BlackDraw.A(Color, .24), 0), new(BlackDraw.A(Color, .05), 1) }
         };
         c.DrawRectangle(front, edge, new Rect(0, d, fw, fh));
+        // The sweeping light: a soft diagonal band across the front face.
+        double sweep = (Phase * .12 % 1.6 + 1.6) % 1.6 - .3;
+        using (c.PushClip(new Rect(0, d, fw, fh)))
+            c.DrawGeometry(new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                GradientStops = { new(Color.FromArgb(0, 255, 255, 255), 0), new(Color.FromArgb(34, 255, 255, 255), .5), new(Color.FromArgb(0, 255, 255, 255), 1) }
+            }, null, Iso.Poly(new(fw * sweep, d), new(fw * sweep + fw * .28, d), new(fw * sweep, h), new(fw * sweep - fw * .28, h)));
         c.DrawEllipse(BlackDraw.B(BlackDraw.A(Color, .18)), null, new Point(w / 2, h + 1), w * .4, 3);
     }
 }
@@ -136,9 +146,10 @@ public sealed class ArtSlab : ArtDecoration
 }
 
 /// <summary>A hologram emitter: a light cone rising from a glowing round pad.</summary>
-public sealed class ArtHoloPad : ArtDecoration
+public sealed class ArtHoloPad : ArtMotion
 {
-    public ArtHoloPad(Color color) : base(color) { }
+    // 6.0: rings of light rise through the cone and the pad's outer ring turns, faster under load (Appearance → Motion).
+    public ArtHoloPad(Color color, int seed = 0) : base(color, seed, 0) { }
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 20 || h < 30) return;
@@ -149,8 +160,14 @@ public sealed class ArtHoloPad : ArtDecoration
             GradientStops = { new(BlackDraw.A(Color, .42), 0), new(BlackDraw.A(Color, 0), 1) }
         };
         c.DrawGeometry(cone, null, Iso.Poly(new(w / 2 - rx, padY), new(w / 2 + rx, padY), new(w - 2, h * .18), new(2, h * .18)));
+        double topY = h * .18;
+        for (int k = 0; k < 2; k++)
+        {
+            double t = ((Phase * .11 + k * .5) % 1 + 1) % 1, y = padY - (padY - topY) * t, spread = rx + (w / 2 - 2 - rx) * t;
+            c.DrawEllipse(null, new Pen(BlackDraw.B(BlackDraw.A(Color, .45 * (1 - t))), 1.2), new Point(w / 2, y), spread, ry * (1 + t * .6));
+        }
         c.DrawEllipse(BlackDraw.B(BlackDraw.A(Color, .35)), new Pen(BlackDraw.B(Color), 2), new Point(w / 2, padY), rx, ry);
-        c.DrawEllipse(null, new Pen(BlackDraw.B(BlackDraw.A(Color, .6)), 1.5), new Point(w / 2, padY + 4), rx * 1.08, ry * 1.1);
+        c.DrawEllipse(null, new Pen(BlackDraw.B(BlackDraw.A(Color, .6)), 1.5) { DashStyle = new DashStyle(new double[] { 6, 3 }, Phase * 1.5) }, new Point(w / 2, padY + 4), rx * 1.08, ry * 1.1);
     }
 }
 
@@ -193,10 +210,11 @@ public sealed class ArtCylinder : ArtDecoration
 }
 
 /// <summary>Iso tower: a PC case with a side window; processor, graphics, memory and drive lit inside.</summary>
-public sealed class ArtTower : ArtDecoration
+public sealed class ArtTower : ArtMotion
 {
+    // 6.0: the case fans turn (faster under load) and the lit parts glow softly in and out (Appearance → Motion).
     private readonly Color cpu, gpu, ram, ssd;
-    public ArtTower(Color cpu, Color gpu, Color ram, Color ssd) : base(cpu) { this.cpu = cpu; this.gpu = gpu; this.ram = ram; this.ssd = ssd; }
+    public ArtTower(Color cpu, Color gpu, Color ram, Color ssd) : base(cpu, 5, 0) { this.cpu = cpu; this.gpu = gpu; this.ram = ram; this.ssd = ssd; }
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 60 || h < 80) return;
@@ -209,7 +227,8 @@ public sealed class ArtTower : ArtDecoration
         void Glow(Color col, double x0, double x1, double z0, double z1)
         {
             var shape = Iso.Poly(Q(x0, z0), Q(x1, z0), Q(x1, z1), Q(x0, z1));
-            c.DrawGeometry(BlackDraw.B(BlackDraw.A(col, .25)), new Pen(BlackDraw.B(BlackDraw.A(col, .35)), 6), shape);
+            double glow = .35 + .1 * Math.Sin(Phase * .7 + x0 * .05);
+            c.DrawGeometry(BlackDraw.B(BlackDraw.A(col, .25)), new Pen(BlackDraw.B(BlackDraw.A(col, glow)), 6), shape);
             c.DrawGeometry(BlackDraw.B(col), null, shape);
         }
         Glow(gpu, 20, 95, 90, 105);
@@ -217,11 +236,20 @@ public sealed class ArtTower : ArtDecoration
         for (int k = 0; k < 4; k++) Glow(ram, 68 + k * 6, 71 + k * 6, 140, 177);
         Glow(ssd, 20, 50, 40, 53);
         var fan = new Pen(BlackDraw.B(Color.FromArgb(120, 180, 186, 196)), 1);
+        double spin = Phase * (1.2 + 2 * Activity);
         for (int k = 0; k < 3; k++)
         {
             var at = Iso.P(110, 30, 55 + k * 55, o, s);
             using (c.PushTransform(Matrix.CreateTranslation(-at.X, -at.Y) * new Matrix(1, -.577, 0, 1, 0, 0) * Matrix.CreateTranslation(at.X, at.Y)))
+            {
                 c.DrawEllipse(null, fan, at, 13 * s, 18 * s);
+                // Blades in the fan ring, turning with the clock.
+                for (int b = 0; b < 3; b++)
+                {
+                    double a = spin + b * Math.PI * 2 / 3;
+                    c.DrawLine(fan, at, new Point(at.X + Math.Cos(a) * 11 * s, at.Y + Math.Sin(a) * 15 * s));
+                }
+            }
         }
     }
 }

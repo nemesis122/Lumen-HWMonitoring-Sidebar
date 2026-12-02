@@ -328,9 +328,9 @@ public sealed partial class AioTile
             case NeoDesigns.Family.GlassTubes:
             {
                 // Glass tubes: every part a clear tube filled with glowing liquid; the number below it.
-                var tubes = items.Select(i =>
+                var tubes = items.Select((i, k) =>
                 {
-                    var tube = new ArtGlassTube(NAcc(i.Colour)) { Width = 42 * g, Height = 190 * g, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
+                    var tube = new ArtGlassTube(NAcc(i.Colour), k) { Width = 42 * g, Height = 190 * g, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
                     tube.Set(i.R.Fraction); watchers.Add((i.R.Key, row => tube.Set(row?.Fraction)));
                     var holder = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Height = 190 * g, VerticalAlignment = VerticalAlignment.Bottom, Child = tube };
                     return (Control)Stack(6, holder, Centred(Fit(GValue(i.R, large.Contains(i) ? 20 : 17))), Caption(i.Caption, nLabel));
@@ -374,7 +374,7 @@ public sealed partial class AioTile
                 // Chrome bezels: processor and graphics on polished round gauges, every other part as a number underneath.
                 Control Gauge((AioReading R, string Caption, string Art, int Colour) i, double size)
                 {
-                    var bezel = new ArtChromeBezel(NAcc(i.Colour)) { Width = size, Height = size };
+                    var bezel = new ArtChromeBezel(NAcc(i.Colour), i.Colour + 1) { Width = size, Height = size };
                     bezel.Set(i.R.Fraction); watchers.Add((i.R.Key, row => bezel.Set(row?.Fraction)));
                     var face = Stack(0, Centred(Fit(GValue(i.R, 28))), Caption(i.Caption, nLabel, 10)); face.VerticalAlignment = VerticalAlignment.Center; face.Margin = new Thickness(size * .22, 0);
                     return Shrink(new Grid { Width = size, Height = size, Children = { bezel, face } }, size);

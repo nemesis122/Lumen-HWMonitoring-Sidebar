@@ -442,7 +442,9 @@ public class ReleaseSettingsUiTests
                     try { shown = rig.Shown().ToHashSet(); }
                     catch (Exception e) { problems.Add($"{name}: sidebar cannot be built ({e.GetType().Name}: {e.Message})"); rig.Restore(raw0); continue; }
                     // Hardware names may be switched off; moving a widget to another register takes it off this one.
-                    var lost = keys0.Except(shown.Select(i => i.Key)).Where(k => !k.EndsWith("model") && !k.EndsWith("name") && !name.Contains("'Register'")).ToList();
+                    var lost = keys0.Except(shown.Select(i => i.Key)).Where(k => !k.EndsWith("model") && !k.EndsWith("name") && !name.Contains("'Register'"))
+                        // Essentials (6.0) hides the details and the history charts on purpose.
+                        .Where(k => !(System.Text.RegularExpressions.Regex.IsMatch(changedJson, "\"Essentials\"\\s*:\\s*true") && (Lumen.Core.Essentials.Detail(k) || baseline.Where(i => i.Key == k).All(i => i.Kind == 'h')))).ToList();
                     if (lost.Count > 0) problems.Add($"{name}: values disappear: {string.Join(", ", lost.Take(5))}");
                     foreach (var o in rig.Outside().Except(outside0).Take(2)) problems.Add($"{name}: outside its card: {o}");
                     // Back: the same control set back where the control allows it, otherwise the saved settings.

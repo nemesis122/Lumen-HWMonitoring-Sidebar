@@ -181,8 +181,10 @@ public sealed class MainboardTraces : Control
     private readonly Color color;
     private readonly bool light;
     private readonly int sideTraces;
+    // 6.0: with full motion lights run down the middle rail and out along every branch to its module.
+    private readonly MotionTime clock;
     public MainboardTraces(IReadOnlyList<Control> anchors, Color color, bool light,int sideTraces=3)
-    { this.anchors = anchors; this.color = color; this.light = light;this.sideTraces=sideTraces; IsHitTestVisible = false; }
+    { this.anchors = anchors; this.color = color; this.light = light;this.sideTraces=sideTraces; IsHitTestVisible = false; clock = new MotionTime(this); }
     public IReadOnlyList<(Point Start,Point End)> RailSegments()
     {
         // These fields may be translucent. Leaving their area out of the drawing,
@@ -211,7 +213,14 @@ public sealed class MainboardTraces : Control
         var pen = new Pen(Palette.Brush(Color.FromArgb(light ? (byte)135 : (byte)175, color.R, color.G, color.B)), 1.4);
         var faint = new Pen(Palette.Brush(Color.FromArgb(24, color.R, color.G, color.B)), 1);
         double mid = Bounds.Width / 2;
-        foreach(var line in RailSegments())context.DrawLine(Math.Abs(line.Start.X-mid)<.1?pen:faint,line.Start,line.End);
+        bool moving = MotionClock.Running; int lights = 0;
+        foreach(var line in RailSegments())
+        {
+            bool main = Math.Abs(line.Start.X-mid)<.1;
+            context.DrawLine(main?pen:faint,line.Start,line.End);
+            if(moving&&main&&line.End.Y-line.Start.Y>40)
+                for(int k=0;k<2;k++)WirePulse.Draw(context,new[]{line.Start,line.End},color,clock.Time,k*.5+lights++*.21,.18);
+        }
         foreach (var anchor in anchors)
         {
             var point = anchor.TranslatePoint(default, this);
@@ -225,6 +234,7 @@ public sealed class MainboardTraces : Control
             }
             double edge = p.X < mid ? p.X + anchor.Bounds.Width : p.X;
             context.DrawLine(pen, new Point(mid, y), new Point(edge, y));
+            if (moving) WirePulse.Draw(context, new[] { new Point(mid, y), new Point(edge, y) }, color, clock.Time, lights++ * .29, .5);
             context.DrawEllipse(Palette.Brush(color), null, new Point(mid, y), 3, 3);
         }
     }

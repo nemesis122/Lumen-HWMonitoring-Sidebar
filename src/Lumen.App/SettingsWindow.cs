@@ -1766,7 +1766,10 @@ public sealed partial class SettingsWindow : Window
 			}), ShowBox(slot.ShowHardware, delegate(bool v)
 			{
 				slot.ShowHardware = v;
-			})));
+			})), Ui.Columns("120,*", Ui.Text(L.T("Essentials"), 12.5, p.Soft), Choice(new[] { L.T("Like Appearance"), L.T("On"), L.T("Off") }, slot.Essentials switch { true => 1, false => 2, _ => 0 }, i =>
+			{
+				slot.Essentials = i switch { 1 => true, 2 => false, _ => null };
+			}, rebuild: true, small: true)));
 			stackPanel2.Margin = new Thickness(28.0, 0.0, 0.0, 6.0);
 			stackPanel.Children.Add(stackPanel2);
 			WrapPanel wrapPanel = new WrapPanel
@@ -2279,10 +2282,14 @@ public sealed partial class SettingsWindow : Window
 			}, notify: true, rebuild: true), L.T("Translucent background with blur"), "Glass"), control, Row(L.T("Live background"), Choice(new[] { L.T("Off"), L.T("Ocean") }, s.LiveBackground == "ocean" ? 1 : 0, i => s.LiveBackground = i == 1 ? "ocean" : "off", rebuild: true), L.T("Animated water behind the cards: the water level follows the CPU temperature, waves and bubbles follow the load."), "LiveBackground"), Row(L.T("Modern look"), Toggle(s.Modern, delegate(bool v)
 			{
 				s.Modern = v;
-			}, notify: true, rebuild: true), L.T("Cards without borders, rounder corners, icons in tinted circles, bolder numbers."), "Modern"), Row(L.T("Smooth transitions"), Toggle(s.SmoothTransitions, delegate(bool v)
+			}, notify: true, rebuild: true), L.T("Cards without borders, rounder corners, icons in tinted circles, bolder numbers."), "Modern"), Row(L.T("Essentials"), Toggle(s.Essentials, delegate(bool v)
 			{
-				s.SmoothTransitions = v;
-			}, notify: true, rebuild: true), L.T("Numbers count, bars glide and charts scroll smoothly."), "SmoothTransitions")),
+				s.Essentials = v;
+			}, notify: true, rebuild: true), L.T("Every design shows only the key values, larger: temperatures, load, cores, RAM, drive temperatures, network and fans. Each widget can follow this or set it in its own options."), "Essentials"), Row(L.T("Motion"), Choice(new[] { L.T("Off"), L.T("Subtle"), L.T("Full") }, Settings.MotionOf(s) switch { "off" => 0, "subtle" => 1, _ => 2 }, i =>
+			{
+				s.MotionLevel = i switch { 0 => "off", 1 => "subtle", _ => "full" };
+				s.SmoothTransitions = i > 0;
+			}, rebuild: true), L.T("Subtle: numbers count, bars glide and charts scroll smoothly. Full: the animated designs also move (liquids, bubbles, light, flow). Animations pause in full-screen programs and on battery."), "SmoothTransitions")),
 			Section(L.T("Text"), Row(L.T("Text size"), Slide(0.5, 2.0, 0.05, s.TextScale, delegate(double v)
 			{
 				s.TextScale = v;

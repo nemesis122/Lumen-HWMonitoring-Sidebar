@@ -198,13 +198,14 @@ public sealed class ArtBarcode : ArtDecoration
 
 /// <summary>Lava Lamp (5.9.0): a lamp of glass between a metal cap and base; the lava rises with the reading and glows from
 /// violet (cool) through pink and orange to red (hot); a few drops float above it.</summary>
-public sealed class ArtLavaLamp : ArtDecoration
+public sealed class ArtLavaLamp : ArtMotion
 {
     private static readonly (double At, Color C)[] Stops =
         { (30, Color.FromRgb(138, 91, 255)), (48, Color.FromRgb(255, 79, 216)), (65, Color.FromRgb(255, 138, 60)), (85, Color.FromRgb(255, 59, 59)) };
-    private double? level; private Color lava = Glow(null); private readonly int seed;
-    public ArtLavaLamp(int seed) : base(Colors.White) { this.seed = seed; }
-    public void Set(double? fraction, double? celsius) { level = fraction; lava = Glow(celsius); InvalidateVisual(); }
+    // 6.0: the lava glides to its reading and the blobs rise and sink slowly (Appearance → Motion).
+    private Color lava = Glow(null); private readonly int seed;
+    public ArtLavaLamp(int seed) : base(Colors.White, seed, 0) { this.seed = seed; }
+    public void Set(double? fraction, double? celsius) { lava = Glow(celsius); Set(fraction); }
     public static Color Glow(double? celsius)
     {
         double t = Math.Clamp(celsius ?? 30, 30, 85);
@@ -227,7 +228,7 @@ public sealed class ArtLavaLamp : ArtDecoration
         // Glass with the lava inside.
         var glass = new Rect(gx, gy, gw, gh);
         c.DrawRectangle(BlackDraw.V(Color.Parse("#14121C"), Color.Parse("#0B0A10")), new Pen(BlackDraw.B(Color.Parse("#2E2A3A")), 1), glass, r * .7, r * .7);
-        double f = Math.Clamp(level ?? 0, 0, 1), top = gy + gh * (1 - Math.Max(.08, f));
+        double f = Level, top = gy + gh * (1 - Math.Max(.08, f)), slow = Phase * .22;
         var hot = BlackDraw.V(Palette.Mix(lava, Colors.White, .28), Palette.Mix(lava, Colors.Black, .2));
         using (c.PushClip(new RoundedRect(glass.Deflate(2), r * .7)))
         {
@@ -236,14 +237,17 @@ public sealed class ArtLavaLamp : ArtDecoration
             var rnd = new Random(seed);
             for (int k = 0; k < 3; k++)
             {
-                double bx = gx + gw * (.2 + .6 * rnd.NextDouble()), br = gw * (.2 + .1 * rnd.NextDouble());
-                c.DrawEllipse(hot, null, new Point(bx, top + 4), br, br * .9);
+                double bx = gx + gw * (.2 + .6 * rnd.NextDouble()), br = gw * (.2 + .1 * rnd.NextDouble()), wobble = 1 + .08 * Math.Sin(slow * 2.3 + k * 2.1);
+                c.DrawEllipse(hot, null, new Point(bx + Math.Sin(slow + k) * gw * .04, top + 4), br * wobble, br * .9 / wobble);
             }
             for (int k = 0; k < 3; k++)
             {
                 double room = top - gy - 12; if (room < 16) break;
-                double br = gw * (.12 + .1 * rnd.NextDouble()), by = gy + 6 + br + (room - br) * rnd.NextDouble(), bx = gx + gw * (.3 + .4 * rnd.NextDouble());
-                c.DrawEllipse(hot, null, new Point(bx, by), br, br * 1.25);
+                double br = gw * (.12 + .1 * rnd.NextDouble()), start = rnd.NextDouble(), bx = gx + gw * (.3 + .4 * rnd.NextDouble());
+                // Each blob drifts up and down its own slow path; at rest it stays where it was drawn before 6.0.
+                double at = Math.Clamp(start + .35 * Math.Sin(slow * (.7 + .25 * k) + k * 1.9), 0, 1);
+                double by = gy + 6 + br + (room - br) * at;
+                c.DrawEllipse(hot, null, new Point(bx + Math.Sin(slow * 1.3 + k) * gw * .05, by), br, br * 1.25);
             }
         }
         c.DrawRectangle(BlackDraw.B(Color.FromArgb(40, 255, 255, 255)), null, new Rect(gx + gw * .16, gy + gh * .06, Math.Max(2, gw * .1), gh * .6), gw * .05, gw * .05);

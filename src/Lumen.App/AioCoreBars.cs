@@ -53,6 +53,16 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
     public bool Fill { get; init; }
     /// <summary>3D bar chart (5.5.0): one isometric column per core on a floor grid, as tall as its load.</summary>
     public bool Iso { get; init; }
+    /// <summary>Glass Cylinders (6.0): one small glass cylinder per core, filled to its load (orange, red when busy).</summary>
+    public bool Cylinders { get; init; }
+    /// <summary>Reactor Core (6.0): one small ring per core, closed along its load (orange, red when busy).</summary>
+    public bool Rings { get; init; }
+    /// <summary>Energy Cells (6.0): one small cell per core, filled to its load (orange, red when busy).</summary>
+    public bool Cells { get; init; }
+    /// <summary>Tachometer (6.0): one small dial per core, its needle at the load.</summary>
+    public bool Needles { get; init; }
+    /// <summary>Light designs (6.0): per core a glowing bulb, a neon line or a stack of LEDs, by <see cref="LightStyle"/>.</summary>
+    public string? LightStyle { get; init; }
     private const double HeatCell = 32, HeatGap = 4;
     private readonly Color ink, muted, track;
     private IReadOnlyList<double> loads = Array.Empty<double>();
@@ -74,6 +84,28 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
     {
         double width = double.IsFinite(available.Width) ? available.Width : 260;
         if (Iso) return new Size(width, Math.Min(190, width * .62));
+        if (LightStyle != null)
+        {
+            if (loads.Count == 0) return new Size(width, 0);
+            int across = Math.Max(1, Math.Min(loads.Count, (int)Math.Floor((width + 5) / (16 + 5))));
+            int down = (int)Math.Ceiling(loads.Count / (double)across);
+            double cell = LightStyle == "bulbs" ? 24 : 46;
+            return new Size(width, down * cell + (down - 1) * 6);
+        }
+        if (Rings || Needles)
+        {
+            if (loads.Count == 0) return new Size(width, 0);
+            int across = Math.Max(1, Math.Min(loads.Count, (int)Math.Floor((width + 5) / (18 + 5))));
+            int down = (int)Math.Ceiling(loads.Count / (double)across);
+            return new Size(width, down * 24 + (down - 1) * 6);
+        }
+        if (Cylinders || Cells)
+        {
+            if (loads.Count == 0) return new Size(width, 0);
+            int across = Math.Max(1, Math.Min(loads.Count, (int)Math.Floor((width + 5) / (16 + 5))));
+            int down = (int)Math.Ceiling(loads.Count / (double)across);
+            return new Size(width, down * 46 + (down - 1) * 6);
+        }
         if (Heatmap && Fill)
         {
             if (loads.Count == 0) return new Size(width, 0);
@@ -102,6 +134,130 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
     /// <summary>Value and label colours chosen in Appearance (null: the design's own).</summary>
     public Color? ValueInk { get; set; }
     public Color? LabelInk { get; set; }
+    private void RenderRings(DrawingContext c, double w)
+    {
+        int n = loads.Count, across = Math.Max(1, Math.Min(n, (int)Math.Floor((w + 5) / (18 + 5))));
+        int down = (int)Math.Ceiling(n / (double)across); int per = (int)Math.Ceiling(n / (double)down);
+        double col = (w - 5 * (per - 1)) / per, r = Math.Min(col, 24) / 2 - 2;
+        var track = new Pen(Palette.Brush(Color.FromArgb(30, 255, 255, 255)), 2.6);
+        for (int i = 0; i < n; i++)
+        {
+            var centre = new Point((i % per) * (col + 5) + col / 2, (i / per) * 30 + 12);
+            double f = double.IsFinite(loads[i]) ? Math.Clamp(loads[i] / 100, 0, 1) : 0;
+            var colour = f >= .7 ? Color.Parse("#FF4D4D") : Color.Parse("#FF9A3D");
+            if (Tint is Color tint) colour = RedSkin.Tint(colour, tint, OneColour);
+            c.DrawEllipse(null, track, centre, r, r);
+            if (f > .01) c.DrawGeometry(null, new Pen(Palette.Brush(colour), 2.6) { LineCap = PenLineCap.Round }, BlackDraw.Arc(centre, r, -Math.PI / 2, Math.PI * 2 * f));
+        }
+    }
+
+    private void RenderLights(DrawingContext c, double w)
+    {
+        int n = loads.Count, across = Math.Max(1, Math.Min(n, (int)Math.Floor((w + 5) / (16 + 5))));
+        int down = (int)Math.Ceiling(n / (double)across); int per = (int)Math.Ceiling(n / (double)down);
+        double col = (w - 5 * (per - 1)) / per, cell = LightStyle == "bulbs" ? 24 : 46;
+        for (int i = 0; i < n; i++)
+        {
+            double x = (i % per) * (col + 5) + col / 2, top = (i / per) * (cell + 6);
+            double f = double.IsFinite(loads[i]) ? Math.Clamp(loads[i] / 100, 0, 1) : 0;
+            var colour = f >= .7 ? Color.Parse("#FF4D4D") : Color.Parse("#FF9A3D");
+            if (Tint is Color tint) colour = RedSkin.Tint(colour, tint, OneColour);
+            switch (LightStyle)
+            {
+                case "bulbs":
+                {
+                    var warm = Tint != null ? Palette.Mix(Palette.Mix(colour, Colors.Black, .5), colour, f) : Palette.Mix(Color.Parse("#7A5A2A"), Color.Parse("#FFC870"), f); double r = Math.Min(col, 22) / 2 - 1; var p = new Point(x, top + cell / 2);
+                    c.DrawEllipse(Palette.Brush(Color.FromArgb((byte)(40 + 120 * f), warm.R, warm.G, warm.B)), null, p, r * 1.4, r * 1.4);
+                    c.DrawEllipse(Palette.Brush(warm), new Pen(Palette.Brush(Color.FromArgb(90, 255, 255, 255)), 1), p, r, r);
+                    break;
+                }
+                case "neon":
+                {
+                    double bottom = top + cell, y = bottom - cell * Math.Max(.08, f);
+                    c.DrawLine(new Pen(Palette.Brush(Color.FromArgb(26, 255, 255, 255)), 3) { LineCap = PenLineCap.Round }, new Point(x, top + 2), new Point(x, bottom - 2));
+                    c.DrawLine(new Pen(Palette.Brush(Color.FromArgb(70, colour.R, colour.G, colour.B)), 7) { LineCap = PenLineCap.Round }, new Point(x, y + 2), new Point(x, bottom - 2));
+                    c.DrawLine(new Pen(Palette.Brush(Palette.Mix(colour, Colors.White, .45)), 3) { LineCap = PenLineCap.Round }, new Point(x, y + 2), new Point(x, bottom - 2));
+                    break;
+                }
+                default: // leds
+                {
+                    int leds = 7; double bw = Math.Min(col, 16), bh = (cell - (leds - 1) * 2) / leds; int lit = (int)Math.Round(f * leds);
+                    for (int k = 0; k < leds; k++)
+                        c.DrawRectangle(Palette.Brush(k < lit ? colour : Color.FromArgb(24, 255, 255, 255)), null, new Rect(x - bw / 2, top + cell - (k + 1) * bh - k * 2, bw, bh), 1.5, 1.5);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void RenderNeedles(DrawingContext c, double w)
+    {
+        int n = loads.Count, across = Math.Max(1, Math.Min(n, (int)Math.Floor((w + 5) / (18 + 5))));
+        int down = (int)Math.Ceiling(n / (double)across); int per = (int)Math.Ceiling(n / (double)down);
+        double col = (w - 5 * (per - 1)) / per, r = Math.Min(col, 24) / 2 - 1;
+        var rim = new Pen(Palette.Brush(Color.FromArgb(60, 255, 255, 255)), 1);
+        for (int i = 0; i < n; i++)
+        {
+            var centre = new Point((i % per) * (col + 5) + col / 2, (i / per) * 30 + 12);
+            double f = double.IsFinite(loads[i]) ? Math.Clamp(loads[i] / 100, 0, 1) : 0;
+            var colour = f >= .7 ? Color.Parse("#FF4D4D") : Color.Parse("#FF9A3D");
+            if (Tint is Color tint) colour = RedSkin.Tint(colour, tint, OneColour);
+            c.DrawEllipse(Palette.Brush(Color.FromArgb(200, 8, 9, 12)), rim, centre, r, r);
+            double a = Math.PI * .75 + Math.PI * 1.5 * f;
+            c.DrawLine(new Pen(Palette.Brush(colour), 2) { LineCap = PenLineCap.Round }, new Point(centre.X - Math.Cos(a) * r * .15, centre.Y - Math.Sin(a) * r * .15), new Point(centre.X + Math.Cos(a) * r * .75, centre.Y + Math.Sin(a) * r * .75));
+        }
+    }
+
+    private void RenderCells(DrawingContext c, double w)
+    {
+        int n = loads.Count, across = Math.Max(1, Math.Min(n, (int)Math.Floor((w + 5) / (16 + 5))));
+        int down = (int)Math.Ceiling(n / (double)across); int per = (int)Math.Ceiling(n / (double)down);
+        double col = (w - 5 * (per - 1)) / per, cw = Math.Min(col, 18);
+        var edge = new Pen(Palette.Brush(Color.FromArgb(110, 200, 206, 216)), 1);
+        for (int i = 0; i < n; i++)
+        {
+            double x = (i % per) * (col + 5) + (col - cw) / 2, top = (i / per) * 52 + 3, bottom = top + 43;
+            double f = double.IsFinite(loads[i]) ? Math.Clamp(loads[i] / 100, 0, 1) : 0;
+            var colour = f >= .7 ? Color.Parse("#FF4D4D") : Color.Parse("#FF9A3D");
+            if (Tint is Color tint) colour = RedSkin.Tint(colour, tint, OneColour);
+            c.DrawRectangle(Palette.Brush(Color.FromArgb(150, 90, 96, 108)), null, new Rect(x + cw * .3, top - 3, cw * .4, 3), 1, 1);
+            var shell = new Rect(x, top, cw, bottom - top);
+            c.DrawRectangle(Palette.Brush(Color.FromArgb(200, 10, 12, 16)), edge, shell, 3, 3);
+            var inner = shell.Deflate(2.5); double y = inner.Bottom - inner.Height * f;
+            if (f > 0) c.DrawRectangle(Palette.Brush(colour), null, new Rect(inner.X, y, inner.Width, inner.Bottom - y), 2, 2);
+        }
+    }
+
+    private void RenderCylinders(DrawingContext c, double w)
+    {
+        int n = loads.Count, across = Math.Max(1, Math.Min(n, (int)Math.Floor((w + 5) / (16 + 5))));
+        int down = (int)Math.Ceiling(n / (double)across); int per = (int)Math.Ceiling(n / (double)down);
+        double col = (w - 5 * (per - 1)) / per, cw = Math.Min(col, 22), ry = cw * .22;
+        var rim = new Pen(Palette.Brush(Color.FromArgb(110, 255, 255, 255)), 1);
+        for (int i = 0; i < n; i++)
+        {
+            double x = (i % per) * (col + 5) + (col - cw) / 2, top = (i / per) * 52 + ry + 1, bottom = top + 46 - 2 * ry - 2;
+            double f = double.IsFinite(loads[i]) ? Math.Clamp(loads[i] / 100, 0, 1) : 0;
+            var colour = f >= .7 ? Color.Parse("#FF4D4D") : Color.Parse("#FF9A3D");
+            if (Tint is Color tint) colour = RedSkin.Tint(colour, tint, OneColour);
+            c.DrawRectangle(Palette.Brush(Color.FromArgb(22, 255, 255, 255)), null, new Rect(x, top, cw, bottom - top));
+            if (f > 0)
+            {
+                double y = bottom - (bottom - top) * f;
+                var body = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                    GradientStops = { new(Palette.Mix(colour, Colors.Black, .4), 0), new(Palette.Mix(colour, Colors.White, .15), .35), new(Palette.Mix(colour, Colors.Black, .45), 1) }
+                };
+                c.DrawRectangle(body, null, new Rect(x, y, cw, bottom - y));
+                c.DrawEllipse(body, null, new Point(x + cw / 2, bottom), cw / 2, ry);
+                c.DrawEllipse(Palette.Brush(Palette.Mix(colour, Colors.White, .4)), null, new Point(x + cw / 2, y), cw / 2, ry);
+            }
+            c.DrawEllipse(null, rim, new Point(x + cw / 2, top), cw / 2, ry);
+            c.DrawLine(rim, new Point(x, top), new Point(x, bottom)); c.DrawLine(rim, new Point(x + cw, top), new Point(x + cw, bottom));
+        }
+    }
+
     private void RenderIso(DrawingContext c, double w, double h)
     {
         int n = loads.Count, columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(n))), rows = (int)Math.Ceiling(n / (double)columns);
@@ -127,6 +283,11 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
         double w = Bounds.Width; if (loads.Count == 0 || w < 10) return;
         if (Heatmap) { RenderHeatmap(c, w); return; }
         if (Iso) { RenderIso(c, w, Bounds.Height); return; }
+        if (Cylinders) { RenderCylinders(c, w); return; }
+        if (Rings) { RenderRings(c, w); return; }
+        if (Cells) { RenderCells(c, w); return; }
+        if (Needles) { RenderNeedles(c, w); return; }
+        if (LightStyle != null) { RenderLights(c, w); return; }
         int perRow = PerRow(w); double barHeight = BarHeight(w);
         double col = (w - Gap * (perRow - 1)) / perRow;
         double radius = Math.Min(5, col / 2);

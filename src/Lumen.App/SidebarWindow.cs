@@ -257,7 +257,10 @@ public sealed class SidebarWindow : Window
 		bool cover = false;
 		try
 		{
-			cover = enabled && FullscreenOnSameMonitor(own);
+			// A game or video filling this monitor: the animated designs rest even when the sidebar stays visible.
+			bool full = FullscreenOnSameMonitor(own);
+			MotionClock.Covered = full;
+			cover = enabled && full;
 		}
 		catch
 		{

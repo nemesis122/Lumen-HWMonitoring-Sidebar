@@ -111,7 +111,7 @@ public class RegisterTests
             Call<object?>(window, "Build");
             var content = Field<StackPanel>(window, "content");
             // (The other list chooses the register for "Style for all widgets".)
-            var choice = Within<ComboBox>(content).Single(c => !c.ItemsSource!.Cast<string>().Contains(L.T("All registers")));
+            var choice = Within<ComboBox>(content).Single(c => !c.ItemsSource!.Cast<string>().Contains(L.T("All registers")) && !c.ItemsSource!.Cast<string>().Contains(L.T("Like Appearance")));
             Assert.Equal(new[] { "Register 1: Same", "Register 2: Same" }, choice.ItemsSource!.Cast<string>());
             choice.SelectedIndex = 1;
             Dispatcher.UIThread.RunJobs();

@@ -533,8 +533,11 @@ public sealed partial class AioTile
                 var line = Ui.Columns("*,Auto", meter, NV(used, 11)); line.ColumnSpacing = 8; block.Children.Add(line);
             }
             if (d.Temp != null && NHistory(d.Temp) is { } plot) block.Children.Add(plot);
+            // Essentials: a drive whose values are all shown on top (or hidden) leaves no bare name behind.
+            if (settings.EssentialsNow && block.Children.Count == 1 && head == name) continue;
             blocks.Add(block);
         }
+        if (blocks.Count == 0) return;
         content.Children.Add(NPanel(T("STORAGE_ARRAY", "Storage"), Stack(12, blocks.ToArray()), null, 3));
     }
 

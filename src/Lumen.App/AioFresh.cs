@@ -13,7 +13,31 @@ namespace Lumen.App;
 /// </summary>
 public sealed partial class AioTile
 {
-    private bool Fresh => Fam >= NeoDesigns.Family.Metal && Fam <= NeoDesigns.Family.Liquid;
+    private bool Fresh => Fam >= NeoDesigns.Family.Metal && Fam <= NeoDesigns.Family.ClearBars;
+    private bool Clear => Fam >= NeoDesigns.Family.ClearNumbers && Fam <= NeoDesigns.Family.ClearBars;
+    private bool NewAio => Fam >= NeoDesigns.Family.AioRx && Fam <= NeoDesigns.Family.AioCoffee;
+    private bool Cylinders => Fam >= NeoDesigns.Family.CylRack && Fam <= NeoDesigns.Family.CylCross;
+    private bool Reactor => Fam >= NeoDesigns.Family.RxRings && Fam <= NeoDesigns.Family.RxColumn;
+    private bool Cells => Fam >= NeoDesigns.Family.CellVertical && Fam <= NeoDesigns.Family.CellRound;
+    /// <summary>6.0: the animated glass designs.</summary>
+    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.Rig;
+
+    /// <summary>How busy a part is (0..1) for the speed of an animated drawing: the processor's or graphics card's load, else its reading.</summary>
+    private double? Load((AioReading R, string Caption, string Art, int Colour) i) => i.Art switch
+    {
+        "cpu" => R("load")?.Fraction ?? i.R.Fraction,
+        "gpu" => R("load", "GPU", i.R.Device)?.Fraction ?? i.R.Fraction,
+        _ => i.R.Fraction
+    };
+
+    /// <summary>Keeps an animated drawing as busy as its part: set now and again with every new load reading.</summary>
+    private void Busy((AioReading R, string Caption, string Art, int Colour) i, Action<double> set)
+    {
+        var load = i.Art switch { "cpu" => R("load"), "gpu" => R("load", "GPU", i.R.Device), _ => null };
+        set(Load(i) ?? .5);
+        if (load != null) watchers.Add((load.Key, row => set(row?.Fraction ?? .5)));
+        else watchers.Add((i.R.Key, row => set(row?.Fraction ?? .5)));
+    }
 
     private (FontFamily Label, FontFamily Value, FontFamily Big) FreshFonts()
     {
@@ -23,6 +47,14 @@ public sealed partial class AioTile
             NeoDesigns.Family.Metal => (Ui.DesignFont(Ui.Orbitron), Ui.DesignFont(Ui.Orbitron), Ui.DesignFont(Ui.Orbitron)),
             NeoDesigns.Family.Flow or NeoDesigns.Family.Loadout => (F("rajdhani"), F("rajdhani"), F("rajdhani")),
             NeoDesigns.Family.Holo or NeoDesigns.Family.Lava or NeoDesigns.Family.Liquid => (F("exo-2"), F("exo-2"), F("exo-2")),
+            NeoDesigns.Family.TachShift => (F("barlow-condensed"), F("barlow-condensed"), F("barlow-condensed")),
+            NeoDesigns.Family.LightNeon => (F("share-tech-mono"), F("share-tech-mono"), F("share-tech-mono")),
+            NeoDesigns.Family.LightBulbs or NeoDesigns.Family.LightStrip => (F("exo-2"), F("exo-2"), F("exo-2")),
+            NeoDesigns.Family.AioNixie or NeoDesigns.Family.AioCockpit => (F("barlow-condensed"), F("barlow-condensed"), F("barlow-condensed")),
+            _ when NewAio => (F("exo-2"), F("exo-2"), F("exo-2")),
+            _ when Clear => (Ui.DesignFont(Ui.Inter), Ui.DesignFont(Ui.Inter), Ui.DesignFont(Ui.Inter)),
+            _ when Moving || Cylinders || Reactor || Cells => (F("exo-2"), F("exo-2"), F("exo-2")),
+            _ when RigRed => (Ui.DesignFont(Ui.Orbitron), Ui.DesignFont(Ui.Orbitron), Ui.DesignFont(Ui.Orbitron)),
             NeoDesigns.Family.Cover => (Ui.DesignFont(Ui.Inter), Ui.DesignFont(Ui.Inter), F("bebas-neue")),
             _ => (Ui.DesignFont(Ui.Inter), Ui.DesignFont(Ui.Inter), Ui.DesignFont(Ui.Inter))
         };
@@ -259,6 +291,138 @@ public sealed partial class AioTile
                 content.Children.Add(new Border { Tag = "aio-section", Padding = new Thickness(0, 6), Child = NGrid(tubes, Balanced(tubes.Length), 6) });
                 break;
             }
+            case NeoDesigns.Family.RedStack or NeoDesigns.Family.RedBoard or NeoDesigns.Family.RedBay or NeoDesigns.Family.RedOrbit or NeoDesigns.Family.RedBank:
+                RigTop(items, top);
+                break;
+            case NeoDesigns.Family.Spheres:
+            {
+                // Glass Spheres (6.0): processor and graphics in large glass balls, every other part in a small one beneath.
+                Control Ball((AioReading R, string Caption, string Art, int Colour) i, int k, bool big)
+                {
+                    var colour = NAcc(i.Colour);
+                    var ball = new ArtGlassSphere(colour, k) { Width = (big ? 138 : 84) * g, Height = (big ? 156 : 96) * g, HorizontalAlignment = HorizontalAlignment.Center };
+                    ball.Set(i.R.Fraction); Busy(i, a => ball.Activity = a); watchers.Add((i.R.Key, row => ball.Set(row?.Fraction)));
+                    var holder = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Height = (big ? 156 : 96) * g, Child = ball };
+                    return Stack(3, holder, Centred(Fit(GValue(i.R, big ? 26 : 18))), Centred(Caption(i.Caption, colour, 10, 1.4)));
+                }
+                var body = Stack(10);
+                if (large.Count > 0) body.Children.Add(NGrid(large.Select((i, k) => Ball(i, k, true)).ToArray(), large.Count, 8));
+                var small = items.Where(i => !large.Contains(i)).Select((i, k) => Ball(i, k + 2, false)).ToArray();
+                if (small.Length > 0) body.Children.Add(NGrid(small, Balanced(small.Length), 6));
+                content.Children.Add(new Border { Tag = "aio-section", Padding = new Thickness(0, 6), Child = body });
+                break;
+            }
+            case NeoDesigns.Family.Bottles:
+            {
+                // Potion Bottles (6.0): one bottle per part, three shapes in turn; value above, name below.
+                var bottles = items.Select((i, k) =>
+                {
+                    bool big = large.Contains(i); var colour = NAcc(i.Colour);
+                    var bottle = new ArtPotionBottle(colour, k, k) { Width = (big ? 58 : 52) * g, Height = (big ? 170 : 156) * g, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
+                    bottle.Set(i.R.Fraction); Busy(i, a => bottle.Activity = a); watchers.Add((i.R.Key, row => bottle.Set(row?.Fraction)));
+                    var holder = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Height = 170 * g, VerticalAlignment = VerticalAlignment.Bottom, Child = bottle };
+                    return (Control)Stack(5, Centred(Fit(GValue(i.R, big ? 20 : 17))), holder, Centred(Caption(i.Caption, colour, 10, 1.4)));
+                }).ToArray();
+                content.Children.Add(new Border { Tag = "aio-section", Padding = new Thickness(0, 6), Child = NGrid(bottles, Balanced(bottles.Length), 6) });
+                break;
+            }
+            case NeoDesigns.Family.Loop:
+            {
+                // Coolant Loop (6.0): the water loop on top, processor and graphics values in their blocks; every other part below.
+                var cpu = items.FirstOrDefault(i => i.Art == "cpu"); var gpu = items.FirstOrDefault(i => i.Art == "gpu");
+                var loop = new ArtCoolantLoop(NAcc(0)) { Width = ArtCoolantLoop.Space.Width, Height = ArtCoolantLoop.Space.Height };
+                var pumpRow = Rs("Cooling").FirstOrDefault(r => r.Label.Contains("Pump", StringComparison.OrdinalIgnoreCase)) ?? Rs("Cooling").FirstOrDefault();
+                void Pump(AioReading? row) => loop.Activity = row?.Number is double rpm && rpm > 0 ? Math.Clamp(rpm / 4000, .1, 1) : .35;
+                Pump(pumpRow); if (pumpRow != null) watchers.Add((pumpRow.Key, Pump));
+                void Coolant(double? c) => loop.Tint(c is double t && t >= 90 ? Color.Parse("#FF4D4D") : NAcc(0));
+                if (cpu.R != null) { loop.Set(cpu.R.Fraction); Coolant(Celsius(cpu.R)); watchers.Add((cpu.R.Key, row => { loop.Set(row?.Fraction); Coolant(Celsius(row)); })); }
+                var canvas = new Canvas { Width = ArtCoolantLoop.Space.Width, Height = ArtCoolantLoop.Space.Height, Children = { loop } };
+                void Block(int at, (AioReading R, string Caption, string Art, int Colour) i)
+                {
+                    if (i.R == null) return;
+                    var b = ArtCoolantLoop.Blocks[at];
+                    var text = Stack(0, Centred(Fit(GValue(i.R, 30))), Centred(Caption(i.Caption + (at == 0 ? " BLOCK" : " BLOCK"), NAcc(i.Colour), 10, 1.6)));
+                    text.VerticalAlignment = VerticalAlignment.Center;
+                    var frame = new Border { Width = b.Width - 16, Height = b.Height - 12, Child = text };
+                    Canvas.SetLeft(frame, b.X + 8); Canvas.SetTop(frame, b.Y + 6); canvas.Children.Add(frame);
+                }
+                Block(0, cpu); Block(1, gpu);
+                var scene = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both, MaxHeight = 250 * g, Child = canvas, Tag = "graphic" };
+                var body = Stack(8, scene);
+                var rest = items.Where(i => !ReferenceEquals(i.R, cpu.R) && !ReferenceEquals(i.R, gpu.R)).Select(i =>
+                    (Control)new Border
+                    {
+                        CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), BorderBrush = Palette.Brush(BlackDraw.A(NAcc(i.Colour), .45)),
+                        Background = Palette.Brush(SeeThrough(Color.Parse("#0E1116"))), Padding = new Thickness(6, 6),
+                        Child = Stack(0, Centred(Fit(GValue(i.R, 18))), Centred(Caption(i.Caption, NAcc(i.Colour), 10, 1.4)))
+                    }).ToArray();
+                if (rest.Length > 0) body.Children.Add(NGrid(rest, Balanced(rest.Length), 6));
+                content.Children.Add(new Border { Tag = "aio-section", Padding = new Thickness(0, 4), Child = body });
+                break;
+            }
+            case NeoDesigns.Family.Towers:
+            {
+                // Hologram Towers (6.0): a projector per part; the tower of light grows with the reading, value floating above.
+                var towers = items.Select((i, k) =>
+                {
+                    bool big = large.Contains(i); var colour = NAcc(i.Colour);
+                    var tower = new ArtHoloTower(colour, k) { Width = (big ? 62 : 56) * g, Height = 190 * g, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
+                    tower.Set(i.R.Fraction); Busy(i, a => tower.Activity = a); watchers.Add((i.R.Key, row => tower.Set(row?.Fraction)));
+                    var holder = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Height = 190 * g, VerticalAlignment = VerticalAlignment.Bottom, Child = tower };
+                    return (Control)Stack(4, Centred(Fit(GValue(i.R, big ? 20 : 17))), holder, Centred(Caption(i.Caption, colour, 10, 1.4)));
+                }).ToArray();
+                content.Children.Add(new Border { Tag = "aio-section", Padding = new Thickness(0, 6), Child = NGrid(towers, Balanced(towers.Length), 4) });
+                break;
+            }
+            case NeoDesigns.Family.Rig:
+            {
+                // Isometric Flow (6.0): every part as its isometric picture, a line of light running to a framed value.
+                var rows = items.Select((i, k) =>
+                {
+                    bool big = large.Contains(i); var colour = NAcc(i.Colour);
+                    var picture = new Border { Width = (big ? 112 : 92) * g, Height = (big ? 78 : 60) * g, Child = Part(i.Art, (big ? 112 : 92) * g, (big ? 78 : 60) * g), Tag = "graphic" };
+                    var line = new ArtFlowLine(colour, k) { Height = 18, VerticalAlignment = VerticalAlignment.Center, MinWidth = 18 };
+                    line.Set(i.R.Fraction); Busy(i, a => line.Activity = a);
+                    var box = new Border
+                    {
+                        Width = 116 * g, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1.5), BorderBrush = Palette.Brush(colour),
+                        Background = Palette.Brush(SeeThrough(Color.Parse("#0B0D10"))), Padding = new Thickness(10, 5, 10, 6), VerticalAlignment = VerticalAlignment.Center,
+                        Child = Stack(0, Caption(i.Caption, nInk, 11, 1.4), FitRight(GValue(i.R, big ? 24 : 20)))
+                    };
+                    var row = Ui.Columns("Auto,*,Auto", picture, line, box); row.ColumnSpacing = 4;
+                    return (Control)row;
+                }).ToArray();
+                content.Children.Add(new Border { Tag = "aio-section", Padding = new Thickness(0, 4), Child = Stack(10, rows) });
+                break;
+            }
+            case NeoDesigns.Family.CylRack or NeoDesigns.Family.CylStaggered or NeoDesigns.Family.CylHorizontal or NeoDesigns.Family.CylDual or NeoDesigns.Family.CylCross:
+                CylinderTop(items, top);
+                if (CylinderCores() is { } cylinderCores) content.Children.Add(Shell(cylinderCores));
+                return true;
+            case NeoDesigns.Family.RxRings or NeoDesigns.Family.RxTwin or NeoDesigns.Family.RxArc or NeoDesigns.Family.RxSatellites or NeoDesigns.Family.RxColumn:
+                ReactorTop(items, top);
+                if (ReactorCores() is { } reactorCores) content.Children.Add(Shell(reactorCores));
+                return true;
+            case NeoDesigns.Family.CellVertical or NeoDesigns.Family.CellHorizontal or NeoDesigns.Family.CellDual or NeoDesigns.Family.CellPack or NeoDesigns.Family.CellRound:
+                CellsTop(items, top);
+                if (CellCores() is { } cellCores) content.Children.Add(Shell(cellCores));
+                return true;
+            case NeoDesigns.Family.TachShift:
+                ShiftTop(items, top);
+                if (NeedleCores() is { } needleCores) content.Children.Add(Shell(needleCores));
+                return true;
+            case NeoDesigns.Family.LightBulbs or NeoDesigns.Family.LightNeon or NeoDesigns.Family.LightStrip:
+                LightTop(items, top);
+                if (LightCores() is { } lightCores) content.Children.Add(Shell(lightCores));
+                return true;
+            case >= NeoDesigns.Family.ClearNumbers and <= NeoDesigns.Family.ClearBars:
+                ClearTop(items, top);
+                if (CyberCores() is { } clearCores) content.Children.Add(Shell(clearCores));
+                return true;
+            case >= NeoDesigns.Family.AioRx and <= NeoDesigns.Family.AioCoffee:
+                NewAioTop(items, top);
+                if (NewAioCores() is { } aioCores) content.Children.Add(Shell(aioCores));
+                return true;
             default: return false;
         }
         if (CyberCores() is { } cores) content.Children.Add(Shell(cores));
@@ -268,6 +432,13 @@ public sealed partial class AioTile
     /// <summary>The part panels below the top, in the dress of the design.</summary>
     private void FreshPanel(Border panel, Color part)
     {
+        if (NewAio || Clear)
+        {
+            // The new AIO designs: panels in a lighter shade of the design's own background.
+            panel.CornerRadius = new CornerRadius(14); panel.Background = Palette.Brush(SeeThrough(Palette.Mix(nSurface, Colors.White, .045)));
+            panel.BorderBrush = Palette.Brush(Palette.Mix(nSurface, Colors.White, .12));
+            return;
+        }
         switch (Fam)
         {
             case NeoDesigns.Family.Metal:
@@ -296,6 +467,17 @@ public sealed partial class AioTile
             case NeoDesigns.Family.Lava:
                 panel.CornerRadius = new CornerRadius(16); panel.Background = Palette.Brush(SeeThrough(Color.Parse("#0A0B10"))); panel.BorderBrush = Palette.Brush(Color.Parse("#1C1E26"));
                 break;
+            case NeoDesigns.Family.RedStack or NeoDesigns.Family.RedBoard or NeoDesigns.Family.RedBay or NeoDesigns.Family.RedOrbit or NeoDesigns.Family.RedBank:
+                // One red: dark panels with a red frame.
+                panel.CornerRadius = new CornerRadius(10); panel.Background = Palette.Brush(SeeThrough(Color.Parse("#0B0506")));
+                panel.BorderBrush = Palette.Brush(BlackDraw.A(part, .55)); panel.BorderThickness = new Thickness(1.2);
+                break;
+            case NeoDesigns.Family.Spheres or NeoDesigns.Family.Bottles or NeoDesigns.Family.Loop or NeoDesigns.Family.Towers or NeoDesigns.Family.Rig:
+            case NeoDesigns.Family.CylRack or NeoDesigns.Family.CylStaggered or NeoDesigns.Family.CylHorizontal or NeoDesigns.Family.CylDual or NeoDesigns.Family.CylCross:
+            case NeoDesigns.Family.RxRings or NeoDesigns.Family.RxTwin or NeoDesigns.Family.RxArc or NeoDesigns.Family.RxSatellites or NeoDesigns.Family.RxColumn:
+            case NeoDesigns.Family.CellVertical or NeoDesigns.Family.CellHorizontal or NeoDesigns.Family.CellDual or NeoDesigns.Family.CellPack or NeoDesigns.Family.CellRound:
+            case NeoDesigns.Family.TachShift:
+            case NeoDesigns.Family.LightBulbs or NeoDesigns.Family.LightNeon or NeoDesigns.Family.LightStrip:
             case NeoDesigns.Family.Liquid:
                 // Dark glass: a faint light along the top edge.
                 panel.CornerRadius = new CornerRadius(18); panel.Background = BlackDraw.V(SeeThrough(Color.Parse("#0E1218")), SeeThrough(Color.Parse("#06080B")));

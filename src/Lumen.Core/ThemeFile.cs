@@ -103,6 +103,10 @@ public sealed class ThemeFile
 
 	public bool SmoothTransitions { get; set; }
 
+	public string? MotionLevel { get; set; }
+
+	public bool? Essentials { get; set; }
+
 	public bool Modern { get; set; } = true;
 
 	public static ThemeFile From(Settings s, string name = "")
@@ -122,6 +126,8 @@ public sealed class ThemeFile
             TitleColor=s.TitleColor,LabelColor=s.LabelColor,ValueColor=s.ValueColor,GraphColor=s.GraphColor,AutomaticWarningColors=s.AutomaticWarningColors,
             WidgetColourOverrides=s.Widgets.Select((w,index)=>new WidgetColourTheme { Kind=w.Kind,Index=s.Widgets.Take(index).Count(p=>p.Kind==w.Kind),Colours=w.Colours.Copy(),Sensors=w.SensorColours.ToDictionary(p=>p.Key,p=>p.Value.Copy()) }).Where(w=>!w.Colours.InheritGlobal || !w.Colours.Empty || w.Sensors.Count>0).ToList(),
 			SmoothTransitions = s.SmoothTransitions,
+			MotionLevel = Settings.MotionOf(s),
+			Essentials = s.Essentials,
 			Modern = s.Modern
 		};
 	}
@@ -147,6 +153,8 @@ public sealed class ThemeFile
                 target.SensorColours=(entry.Sensors??new()).Where(p=>p.Value!=null).ToDictionary(p=>p.Key,p=>p.Value.Copy());
             }
 		s.SmoothTransitions = SmoothTransitions;
+		if (MotionLevel != null) s.MotionLevel = MotionLevel;
+		if (Essentials != null) s.Essentials = Essentials.Value;
 		s.Modern = Modern;
 		Settings.Normalize(s);
 	}
