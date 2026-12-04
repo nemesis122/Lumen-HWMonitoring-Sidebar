@@ -479,3 +479,65 @@ public sealed class MotionTime : IMotionArt
         Time += dt; owner.InvalidateVisual();
     }
 }
+
+/// <summary>
+/// 6.1.0: keeps the illustration of a part alive. Its light breathes on the motion clock, faster and deeper the busier the
+/// part is (processor and graphics follow their own load, the other parts the processor's). Only the opacity changes, so no
+/// layout moves; with motion off, in full-screen programs and on battery the picture stands still.
+/// </summary>
+public sealed class PartPulse : IMotionArt
+{
+    private readonly Control picture; private readonly Func<double> load; private readonly double start;
+    private double phase, activity = .2, sinceRead = 9, strength = 1;
+    public PartPulse(Control picture, Func<double> load, double start = 0)
+    {
+        this.picture = picture; this.load = load; this.start = phase = start;
+        picture.AttachedToVisualTree += (_, _) => MotionClock.Join(this);
+        picture.DetachedFromVisualTree += (_, _) => MotionClock.Leave(this);
+    }
+    public bool IsEffectivelyVisible => picture.IsEffectivelyVisible;
+    /// <summary>How busy the part is (0..1), for tests.</summary>
+    public double Activity => activity;
+    public void Advance(double dt, bool full)
+    {
+        // Without the full motion the picture keeps the strength it has: nothing changes on screen any more.
+        if (!full || !(dt > 0)) return;
+        sinceRead += dt;
+        if (sinceRead >= 1) { sinceRead = 0; try { activity += (Math.Clamp(load(), 0, 1) - activity) * .6; } catch { } }
+        phase += dt * (.9 + 3.6 * activity);
+        double next = 1 - (.05 + .2 * activity) * (.5 - .5 * Math.Cos(phase));
+        if (Math.Abs(next - strength) < .008) return;
+        strength = next; picture.Opacity = next;
+    }
+}
+
+/// <summary>
+/// 6.1.0: the planets of the gallery Orbit designs travel slowly round their orbits with the full motion (inner orbit
+/// fastest); with less motion they stay where they are. The caption travels under its planet.
+/// </summary>
+public sealed class OrbitSpin : IMotionArt
+{
+    private readonly Control host; private readonly double cx, cy;
+    private readonly List<(Control Planet, Control Label, double Radius, double Angle, int Orbit)> planets = new();
+    private double turned;
+    public OrbitSpin(Control host, double cx, double cy)
+    {
+        this.host = host; this.cx = cx; this.cy = cy;
+        host.AttachedToVisualTree += (_, _) => MotionClock.Join(this);
+        host.DetachedFromVisualTree += (_, _) => MotionClock.Leave(this);
+    }
+    public void Add(Control planet, Control label, double radius, double angle, int orbit) => planets.Add((planet, label, radius, angle, orbit));
+    public bool IsEffectivelyVisible => host.IsEffectivelyVisible;
+    /// <summary>How far the orbits have turned so far (radians on the inner orbit), for tests.</summary>
+    public double Turned => turned;
+    public void Advance(double dt, bool full)
+    {
+        if (!full || !(dt > 0)) return;
+        turned += dt * .12;
+        foreach (var (planet, label, radius, angle, orbit) in planets)
+        {
+            double a = angle + turned / (1 + orbit * .6), x = cx + radius * Math.Cos(a), y = cy + radius * Math.Sin(a);
+            Canvas.SetLeft(planet, x - 25); Canvas.SetTop(planet, y - 25); Canvas.SetLeft(label, x - 30); Canvas.SetTop(label, y + 25);
+        }
+    }
+}

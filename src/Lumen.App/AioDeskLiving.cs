@@ -55,11 +55,11 @@ public sealed partial class AioTile
 
     private TextBlock? DeskUnder(DeskItem it) => it.Under ?? (it.Model.Length > 0 ? NText(it.Model, 12, nLabel) : null);
 
-    private Image DeskArt(string art) => new()
+    private Image DeskArt(string art) => Alive(new Image
     {
         // Stretched alignment: the picture fills its space (drawn centred and uniform); centred alignment would keep its measured size.
-        Source = isometricParts[RedParts ? art + "_red" : deskMetal ? art + "_metal" : art].Value, Stretch = Stretch.Uniform, Tag = "graphic"
-    };
+        Source = isometricParts[RedParts ? art + "_red" : GoldParts ? art + "_gold" : deskMetal ? art + "_metal" : art].Value, Stretch = Stretch.Uniform, Tag = "graphic"
+    }, art);
 
     private enum DeskStage { Glow, Podium, Plain }
 
@@ -221,6 +221,7 @@ public sealed partial class AioTile
         var items = DeskItems(top);
         if (DeskFx) return DeskEffects(top, items);
         if (DeskNext) return DeskNextDesigns(top, items);
+        if (DeskSix) return DeskSixDesigns(top, items);
         var big = items.Where(i => i.Kind is "cpu" or "gpu").ToList(); var small = items.Where(i => i.Kind is not ("cpu" or "gpu")).ToList();
         DeskGrid G(string columns, string rows, params string[] areas) => DeskGrid.Of(columns, rows, areas);
         switch (designStyle)

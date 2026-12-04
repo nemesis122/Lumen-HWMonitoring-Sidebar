@@ -8,8 +8,22 @@ namespace Lumen.App;
 /// Decorations of the art designs (5.2.0). They draw lines and shapes only (no text a reader could mistake for a value),
 /// take their colour from the design accent, so a colour chosen in Appearance reaches them too, and never catch the mouse.
 /// </summary>
+/// <summary>The base animation of the designs: a drawn level glides to its new reading instead of jumping (Appearance → Motion).
+/// The first reading is shown at once; with motion off every reading is.</summary>
+public static class Glide
+{
+    public static void To(Control owner, object key, double? from, double? to, Action<double?> apply)
+    {
+        if (from is double a && to is double b && Motion.Enabled && Math.Abs(a - b) > .002)
+            Motion.Run(key, Motion.Duration, t => { apply(a + (b - a) * t); owner.InvalidateVisual(); });
+        else { Motion.Stop(key); apply(to); owner.InvalidateVisual(); }
+    }
+}
+
 public abstract class ArtDecoration : Control
 {
+    /// <summary>Lets a level glide to its new reading.</summary>
+    protected void GlideTo(double? from, double? to, Action<double?> apply) => Glide.To(this, this, from, to, apply);
     protected ArtDecoration(Color color) { Color = color; IsHitTestVisible = false; Tag = "graphic"; }
     public Color Color { get; }
 }
@@ -183,7 +197,7 @@ public sealed class ArtGauge : ArtDecoration
 {
     private readonly Color track; private double? level;
     public ArtGauge(Color color, Color track) : base(color) { this.track = track; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 10 || h < 10) return;
@@ -209,7 +223,7 @@ public sealed class ArtColumn : ArtDecoration
 {
     private readonly Color track; private double? level;
     public ArtColumn(Color color, Color track) : base(color) { this.track = track; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 2 || h < 2) return;

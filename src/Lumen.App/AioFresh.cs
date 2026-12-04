@@ -13,7 +13,7 @@ namespace Lumen.App;
 /// </summary>
 public sealed partial class AioTile
 {
-    private bool Fresh => Fam >= NeoDesigns.Family.Metal && Fam <= NeoDesigns.Family.ClearBars;
+    private bool Fresh => Fam >= NeoDesigns.Family.Metal && Fam <= NeoDesigns.Family.Prism;
     private bool Clear => Fam >= NeoDesigns.Family.ClearNumbers && Fam <= NeoDesigns.Family.ClearBars;
     private bool NewAio => Fam >= NeoDesigns.Family.AioRx && Fam <= NeoDesigns.Family.AioCoffee;
     private bool Cylinders => Fam >= NeoDesigns.Family.CylRack && Fam <= NeoDesigns.Family.CylCross;
@@ -51,6 +51,7 @@ public sealed partial class AioTile
             NeoDesigns.Family.LightNeon => (F("share-tech-mono"), F("share-tech-mono"), F("share-tech-mono")),
             NeoDesigns.Family.LightBulbs or NeoDesigns.Family.LightStrip => (F("exo-2"), F("exo-2"), F("exo-2")),
             NeoDesigns.Family.AioNixie or NeoDesigns.Family.AioCockpit => (F("barlow-condensed"), F("barlow-condensed"), F("barlow-condensed")),
+            NeoDesigns.Family.Prism => (F("oxanium"), F("oxanium"), F("oxanium")),
             _ when NewAio => (F("exo-2"), F("exo-2"), F("exo-2")),
             _ when Clear => (Ui.DesignFont(Ui.Inter), Ui.DesignFont(Ui.Inter), Ui.DesignFont(Ui.Inter)),
             _ when Moving || Cylinders || Reactor || Cells => (F("exo-2"), F("exo-2"), F("exo-2")),
@@ -419,6 +420,10 @@ public sealed partial class AioTile
                 ClearTop(items, top);
                 if (CyberCores() is { } clearCores) content.Children.Add(Shell(clearCores));
                 return true;
+            case NeoDesigns.Family.Prism:
+                PrismTop(items, top);
+                if (CyberCores() is { } prismCores) content.Children.Add(Shell(prismCores));
+                return true;
             case >= NeoDesigns.Family.AioRx and <= NeoDesigns.Family.AioCoffee:
                 NewAioTop(items, top);
                 if (NewAioCores() is { } aioCores) content.Children.Add(Shell(aioCores));
@@ -432,6 +437,7 @@ public sealed partial class AioTile
     /// <summary>The part panels below the top, in the dress of the design.</summary>
     private void FreshPanel(Border panel, Color part)
     {
+        if (Fam == NeoDesigns.Family.Prism) { PrismDress(panel, NAcc(0)); return; }
         if (NewAio || Clear)
         {
             // The new AIO designs: panels in a lighter shade of the design's own background.

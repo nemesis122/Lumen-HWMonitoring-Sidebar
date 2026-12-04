@@ -8,7 +8,7 @@ public sealed class ArtMetalTube : ArtDecoration
 {
     private double? level;
     public ArtMetalTube() : base(Colors.White) { Height = 12; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 20 || h < 4) return;
@@ -92,7 +92,7 @@ public sealed class ArtHoloBar : ArtDecoration
 {
     private double? level;
     public ArtHoloBar() : base(Colors.White) { Height = 6; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 10) return;

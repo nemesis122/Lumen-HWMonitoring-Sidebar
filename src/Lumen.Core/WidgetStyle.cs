@@ -573,7 +573,31 @@ public enum WidgetStyle
     AioClearTiles,
     AioClearDuo,
     AioClearArcs,
-    AioClearBars
+    AioClearBars,
+    // 6.1.0: twenty animated full-screen desktop designs; keep them together with Prism Gold (AioTile.DeskSix is a range).
+    AioDesk6GlassWall,
+    AioDesk6RedCommand,
+    AioDesk6HoloArena,
+    AioDesk6ReactorHall,
+    AioDesk6Cockpit,
+    AioDesk6LavaLounge,
+    AioDesk6LabBench,
+    AioDesk6NeonCity,
+    AioDesk6Mission,
+    AioDesk6LedRack,
+    AioDesk6CylFactory,
+    AioDesk6EnergyGrid,
+    AioDesk6Circuit,
+    AioDesk6Aquarium,
+    AioDesk6Synthwave,
+    AioDesk6Chrome,
+    AioDesk6Nixie,
+    AioDesk6Solar,
+    AioDesk6RaceTower,
+    AioDesk6Crystal,
+    // 6.1.0: Prism Gold: glowing gold cells with the gold parts; as a full-screen desktop design and as a sidebar design.
+    AioDeskPrismGold,
+    AioPrismGold
 }
 
 

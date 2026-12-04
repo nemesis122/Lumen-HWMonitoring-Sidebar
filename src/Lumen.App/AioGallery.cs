@@ -100,6 +100,15 @@ public sealed partial class AioTile
         return true;
     }
 
+    /// <summary>
+    /// 6.1.0: the designs without a drawing that moves (the gallery tickers, tiles and orbits, the instrument and pill
+    /// designs, Radar, Hex Grid, Skyline, Live Timing, Thermal): their numbers count to a new reading instead of jumping.
+    /// With motion off they jump as before (Motion.Text).
+    /// </summary>
+    private bool CountingNumbers => gal?.Arrangement is GalleryDesigns.Layout.Ticker or GalleryDesigns.Layout.Tiles or GalleryDesigns.Layout.Orbit
+        || designStyle is WidgetStyle.AioTealInstruments or WidgetStyle.AioAmberInstruments or WidgetStyle.AioArtThermal or WidgetStyle.AioOrbitNetworkRed
+            or WidgetStyle.AioRadar or WidgetStyle.AioHexGrid or WidgetStyle.AioIsoSkyline or WidgetStyle.AioLiveTiming or WidgetStyle.AioGlossyPills;
+
     /// <summary>Text of a value shown large: temperature with its unit, memory as a percentage, else as the reading reads.</summary>
     private TextBlock GValue(AioReading r, double size, bool unit = true)
     {
@@ -170,6 +179,7 @@ public sealed partial class AioTile
         double[] radii = { 58, 96, 134 };
         var canvas = new Canvas { Width = W, Height = H };
         canvas.Children.Add(new ArtOrbits(radii, nAcc) { Width = W, Height = H - 12 });
+        var spin = new OrbitSpin(canvas, cx, cy);
         int Orbit(int i) => i == 0 ? 0 : items[i].R.Key.StartsWith("aio.drives.") || items[i].R.Key.StartsWith("aio.system.disk.") ? 2 : 1;
         var groups = Enumerable.Range(0, items.Length).GroupBy(Orbit).ToDictionary(g => g.Key, g => g.ToArray());
         double[] start = { -60, 20, 110 };
@@ -190,6 +200,7 @@ public sealed partial class AioTile
                 Canvas.SetLeft(planet, x - 25); Canvas.SetTop(planet, y - 25); canvas.Children.Add(planet);
                 var label = NText(caption, 9.5, nLabel, true); label.Width = 60; label.TextAlignment = TextAlignment.Center; label.TextTrimming = TextTrimming.CharacterEllipsis;
                 Canvas.SetLeft(label, x - 30); Canvas.SetTop(label, y + 25); canvas.Children.Add(label);
+                spin.Add(planet, label, radii[orbit], a, orbit);
             }
         if (load != null)
         {

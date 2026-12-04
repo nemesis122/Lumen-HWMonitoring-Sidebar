@@ -37,6 +37,69 @@ void Save(Control content,string name,double width,double? height=null,Palette? 
     using var image=window.CaptureRenderedFrame()??throw new InvalidOperationException("No rendered frame: "+name);
     image.Save(Path.Combine(output,name+".png"));window.Close();
 }
+if(args.Contains("--settings-shots")) {
+    // Every settings page as a picture; the Appearance page once per motion level, with the place of the Motion row.
+    L.Use("en");Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;
+    var flags=BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public;
+    void Shot(Settings st,int page,string file,bool find){
+        var win=new SettingsWindow(st,Palette.For(st,true,null),()=>Settings.Normalize(st),()=>new[]{"Demo"},new GalleryPlatform(),snapshot:()=>snapshot);
+        typeof(SettingsWindow).GetField("pageIndex",BindingFlags.Static|BindingFlags.NonPublic)!.SetValue(null,page);
+        win.Height=1500;win.Show();typeof(SettingsWindow).GetMethod("Build",flags)!.Invoke(win,null);
+        for(int j=0;j<6;j++)Dispatcher.UIThread.RunJobs();
+        using var frame=win.CaptureRenderedFrame()!;frame.Save(Path.Combine(output,file+".png"));
+        if(find){var t=win.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault(x=>x.Text=="Motion");
+            if(t!=null){var row=(Control)(t.Parent is Control pc?pc:t);var pt=row.TranslatePoint(new Point(0,0),win)??new Point();File.WriteAllText(Path.Combine(output,file+".txt"),$"{(int)pt.X} {(int)pt.Y} {(int)row.Bounds.Width} {(int)row.Bounds.Height}");}}
+        Console.WriteLine(file+" "+win.Bounds.Width+"x"+win.Bounds.Height);win.Close();
+    }
+    for(int pg=0;pg<6;pg++){var st=Settings.Starter();Shot(st,pg,$"page{pg}",false);}
+    foreach(var level in new[]{"off","subtle","full"}){var st=Settings.Starter();st.MotionLevel=level;Shot(st,1,"motion-"+level,true);}
+    return;
+}
+if(args.Contains("--tall-cards")) {
+    // Each listed design as one sidebar card (all sensors), full height, for column mockups.
+    L.Use("en");Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;Motion.Enabled=true;MotionClock.Animate=true;MotionClock.BatteryProbe=()=>false;
+    var dark=Palette.For(true,false);int cw=int.Parse(Environment.GetEnvironmentVariable("LUMEN_W")??"340");
+    foreach(var name in Environment.GetEnvironmentVariable("LUMEN_ANIM")!.Split(',')){
+        var src=new DemoSource();var hist=new History();for(int i=0;i<120;i++)hist.Record(src.Read());
+        var vs=new Settings{Language="en",Glass=false,ShowNames=true};
+        var card=Cards.Create(WidgetKind.Overview,Enum.Parse<WidgetStyle>(name),0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(src.Read(),hist);
+        var host=new Border{Width=cw,Background=Palette.Brush(dark.Surface),Child=card,VerticalAlignment=VerticalAlignment.Top};
+        double sc=double.Parse(Environment.GetEnvironmentVariable("LUMEN_SCALE")??"1",System.Globalization.CultureInfo.InvariantCulture);
+        var window=new Window{Content=new Border{Background=Palette.Brush(dark.Surface),Child=new LayoutTransformControl{LayoutTransform=new ScaleTransform(sc,sc),Child=host,VerticalAlignment=VerticalAlignment.Top,HorizontalAlignment=HorizontalAlignment.Left}},Width=cw*sc,Height=6000,SystemDecorations=SystemDecorations.None};window.Show();
+        for(int j=0;j<20;j++){MotionClock.Step(1.0/30);Motion.Pump();Dispatcher.UIThread.RunJobs();}
+        using var frame=window.CaptureRenderedFrame()!;frame.Save(Path.Combine(output,$"{name}.png"));
+        File.WriteAllText(Path.Combine(output,$"{name}.h"),((int)host.Bounds.Height).ToString());
+        window.Close();Console.WriteLine(name+" "+host.Bounds.Height);
+    }
+    return;
+}
+if(args.Contains("--desk-video")) {
+    // Full-screen designs, one after another, 1920x1080 frames as the app draws them while the load climbs.
+    L.Use("en");Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;Motion.Enabled=true;MotionClock.Animate=true;MotionClock.BatteryProbe=()=>false;
+    var dark=Palette.For(true,false);int every=int.Parse(Environment.GetEnvironmentVariable("LUMEN_EVERY")??"10");int frames=int.Parse(Environment.GetEnvironmentVariable("LUMEN_FRAMES")??"150");
+    Snapshot Hot(Snapshot b,double h,int i){
+        var r=new Random(i*31+7);var cores=b.Cpu!.CoreLoads.Select((c,k)=>Math.Clamp(h*100*(0.75+0.5*r.NextDouble())+(k%5==0?8:0),1,100)).ToArray();
+        var cpu=b.Cpu with{Temperature=40+52*h,Load=6+92*h,CoreLoads=cores,ClockMhz=3700+1100*h,PowerW=35+110*h,FanRpm=700+1500*h};
+        var g=b.Gpus.ToArray();g[0]=g[0] with{Temperature=38+46*h,HotSpot=48+50*h,Load=5+93*h,PowerW=30+290*h,FanRpm=900+1900*h,ClockMhz=1500+500*h};
+        var fans=b.Fans?.Select(f=>f with{Rpm=f.Rpm<=0?0:f.Rpm*(0.6+1.6*h)}).ToArray();
+        return b with{Cpu=cpu,Gpus=g,Fans=fans!,Memory=b.Memory! with{UsedGb=9+19*h},Network=b.Network! with{DownloadBytesPerSecond=3e6+110e6*h*r.NextDouble()+20e6*h}};
+    }
+    foreach(var name in Environment.GetEnvironmentVariable("LUMEN_ANIM")!.Split(',')){
+        var dir=Path.Combine(output,name);Directory.CreateDirectory(dir);
+        var src=new DemoSource();var hist=new History();for(int i=0;i<120;i++)hist.Record(Hot(src.Read(),.3,i));
+        var vs=new Settings{Language="en",Glass=false,ShowNames=true};
+        var card=Cards.Create(WidgetKind.Overview,Enum.Parse<WidgetStyle>(name),0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(Hot(src.Read(),.3,0),hist);
+        var window=new Window{Content=new Border{Background=Palette.Brush(dark.Surface),Child=card},Width=1920,Height=1080,SystemDecorations=SystemDecorations.None};window.Show();
+        for(int j=0;j<frames;j++){
+            double t=j/(double)frames,h=.3+.65*Math.Sin(Math.PI*t);
+            if(j%every==0){var snap=Hot(src.Read(),h,j);hist.Record(snap);((IWidget)card).Update(snap,hist);}
+            MotionClock.Step(1.0/30);Motion.Pump();Dispatcher.UIThread.RunJobs();
+            using var frame=window.CaptureRenderedFrame()!;frame.Save(Path.Combine(dir,$"f{j:0000}.png"));
+        }
+        window.Close();Console.WriteLine(name);
+    }
+    return;
+}
 if(args.Contains("--motion-video")) {
     // Frames of the animated designs as the app draws them: readings climb from idle to full load and back once per second,
     // every frame advances the motion clock by 1/30 s.
@@ -52,7 +115,7 @@ if(args.Contains("--motion-video")) {
     double HeatAt(double t,int i){t-=i*0.3;if(t<1)return 0;if(t<6.5){var x=(t-1)/5.5;return x*x*(3-2*x);}if(t<9)return 1;var y=Math.Min((t-9)/3,1);return 1-0.8*y*y*(3-2*y);}
     var src=new DemoSource();var hist=new History();Snapshot cur=src.Read();for(int i=0;i<120;i++){cur=Heat(src.Read(),0,i);hist.Record(cur);}
     var row=new StackPanel{Orientation=Orientation.Horizontal,Spacing=20,Margin=new Thickness(20,0)};var cards=new List<Control>();
-    foreach(var name in list){var vs=new Settings{Language="en",Glass=false,ShowNames=true};var card=Cards.Create(WidgetKind.Overview,Enum.Parse<WidgetStyle>(name),0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(cur,hist);
+    foreach(var name in list){var vs=new Settings{Language="en",Glass=false,ShowNames=true,Essentials=Environment.GetEnvironmentVariable("LUMEN_ESSENTIALS")=="1"};var card=Cards.Create(WidgetKind.Overview,Enum.Parse<WidgetStyle>(name),0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(cur,hist);
         cards.Add(card);row.Children.Add(new Border{Width=360,Padding=new Thickness(10),Background=Palette.Brush(dark.Surface),CornerRadius=new CornerRadius(16),Child=card,VerticalAlignment=VerticalAlignment.Top});}
     var window=new Window{Content=new Border{Background=Brushes.Black,Child=row},Width=list.Length*380+20,Height=1500};window.Show();
     for(int j=0;j<frames;j++){
@@ -466,4 +529,3 @@ sealed class GalleryPlatform:Lumen.App.Platform {
     public override bool IsAdministrator=>false;
     public override bool AutostartEnabled=>false;
 }
-

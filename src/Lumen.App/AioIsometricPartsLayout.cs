@@ -18,17 +18,28 @@ public sealed partial class AioTile
 {
     private static readonly Dictionary<string, Lazy<Bitmap>> isometricParts =
         new[] { "cpu", "gpu", "ram", "ssd", "fan0", "fan1", "fan2", "fan3", "fan4", "psu", "router" }
-            .SelectMany(n => new[] { n, n + "_red", n + "_metal" })
+            .SelectMany(n => new[] { n, n + "_red", n + "_metal", n + "_gold" })
             .ToDictionary(n => n, n => new Lazy<Bitmap>(() => new Bitmap(AssetLoader.Open(new Uri("avares://Lumen/Assets/Aio/Parts/" + n + ".png")))));
 
     /// <summary>Red designs (without an own colour from Appearance) show every illustration in the one red: no teal, purple or amber glow.</summary>
     private bool RedParts => red && skin == RedSkin.Red;
 
-    private Control Part(string name, double width, double height) => new Image
+    /// <summary>Prism Gold shows every illustration in gold.</summary>
+    private bool GoldParts => designStyle is WidgetStyle.AioPrismGold or WidgetStyle.AioDeskPrismGold;
+
+    /// <summary>Lets the illustration of a part breathe with its load (see <see cref="PartPulse"/>).</summary>
+    private T Alive<T>(T picture, string name) where T : Control
     {
-        Source = isometricParts[RedParts ? name + "_red" : Fam == NeoDesigns.Family.Metal || deskMetal ? name + "_metal" : name].Value, MaxWidth = width, MaxHeight = height, Stretch = Stretch.Uniform,
+        string group = name.StartsWith("gpu") ? "GPU" : "CPU";
+        _ = new PartPulse(picture, () => readings.Values.FirstOrDefault(r => r.Group == group && r.Key.EndsWith(".load"))?.Fraction ?? .2, name.Length * .7);
+        return picture;
+    }
+
+    private Control Part(string name, double width, double height) => Alive(new Image
+    {
+        Source = isometricParts[RedParts ? name + "_red" : GoldParts ? name + "_gold" : Fam == NeoDesigns.Family.Metal || deskMetal ? name + "_metal" : name].Value, MaxWidth = width, MaxHeight = height, Stretch = Stretch.Uniform,
         HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Tag = "graphic"
-    };
+    }, name);
 
     /// <summary>
     /// The picture at the top of a tile: one slot of a fixed height (growing with the graphic size) and the full tile width,

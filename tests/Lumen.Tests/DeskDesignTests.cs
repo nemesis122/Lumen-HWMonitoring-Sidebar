@@ -64,7 +64,7 @@ public class DeskDesignTests
                 string at = $"{style} {hardware} {screen.Width}x{screen.Height}";
                 Assert.Equal(screen.Height > screen.Width ? "tall" : "wide", scene.Mode);
                 // The scene's size is already the drawn one; its own scale must not be applied twice.
-                var bottom = scene.TranslatePoint(new Point(0, scene.Bounds.Height / scene.Scale), view)!.Value.Y;
+                var bottom = scene.TranslatePoint(new Point(0, scene.Bounds.Height / (scene.Scale * scene.Zoom)), view)!.Value.Y;
                 // Only a big PC (four drives, eight fans, 32 threads, rails) may need more than a 125 % screen: then the sidebar scrolls.
                 if (bottom > screen.Height + 1)
                     Assert.True(hardware == "big-rig" && scene.Scale <= DeskScene.SmallestScale + .001,

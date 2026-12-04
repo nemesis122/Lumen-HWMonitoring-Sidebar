@@ -153,5 +153,8 @@ public static class HistorySupport
 
     /// <summary>Whether the design draws something that this history switch turns on or off.</summary>
     public static bool Draws(WidgetStyle? style, string key) =>
-        !IsHistorySwitch(key) || style is not WidgetStyle s || !drawn.TryGetValue(Settings.Successor(s), out var keys) || keys.Contains(key);
+        !IsHistorySwitch(key) || style is not WidgetStyle s || (!EveryValueSameSize(Settings.Successor(s)) && (!drawn.TryGetValue(Settings.Successor(s), out var keys) || keys.Contains(key)));
+
+    /// <summary>6.1.0: the full-screen designs of 6.1.0 show every value in one size and no history charts (AioDeskEven.cs).</summary>
+    private static bool EveryValueSameSize(WidgetStyle s) => s >= WidgetStyle.AioDesk6GlassWall && s <= WidgetStyle.AioDeskPrismGold;
 }

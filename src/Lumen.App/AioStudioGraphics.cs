@@ -36,13 +36,25 @@ public sealed class ArtSynthSun : ArtDecoration
 }
 
 /// <summary>Radar: range rings, a cross, the sweep and one blip per part (nearer the edge the hotter it runs).</summary>
-public sealed class ArtRadar : ArtDecoration
+public sealed class ArtRadar : ArtDecoration, IMotionArt
 {
     private static readonly Typeface Mono = new(Ui.FamilyFor("share-tech-mono"));
     private readonly List<(string Caption, double? Level)> blips = new();
-    public ArtRadar(Color color) : base(color) { }
-    public int Add(string caption, double? level) { blips.Add((caption, level)); return blips.Count - 1; }
-    public void Set(int index, double? level) { blips[index] = (blips[index].Caption, level); InvalidateVisual(); }
+    private readonly List<object> keys = new();
+    /// <summary>6.1.0: where the sweep points (degrees); it turns with the full motion and the blips glide to a new reading.</summary>
+    private double sweep;
+    public ArtRadar(Color color) : base(color)
+    {
+        AttachedToVisualTree += (_, _) => MotionClock.Join(this);
+        DetachedFromVisualTree += (_, _) => MotionClock.Leave(this);
+    }
+    public int Add(string caption, double? level) { blips.Add((caption, level)); keys.Add(new object()); return blips.Count - 1; }
+    public void Set(int index, double? level) => Glide.To(this, keys[index], blips[index].Level, level, v => blips[index] = (blips[index].Caption, v));
+    public void Advance(double dt, bool full)
+    {
+        if (!full || !(dt > 0)) return;
+        sweep = (sweep + dt * 72) % 360; InvalidateVisual();
+    }
     public override void Render(DrawingContext c)
     {
         double size = Math.Min(Bounds.Width, Bounds.Height); if (size < 40) return;
@@ -55,7 +67,7 @@ public sealed class ArtRadar : ArtDecoration
         // The sweep: a wedge fading behind its leading edge.
         for (int i = 0; i < 12; i++)
         {
-            double a0 = (-48 + i * 4) * Math.PI / 180, a1 = (-44 + i * 4) * Math.PI / 180;
+            double a0 = (sweep - 48 + i * 4) * Math.PI / 180, a1 = (sweep - 44 + i * 4) * Math.PI / 180;
             var wedge = new StreamGeometry();
             using (var g = wedge.Open())
             {
@@ -66,7 +78,7 @@ public sealed class ArtRadar : ArtDecoration
             }
             c.DrawGeometry(BlackDraw.B(BlackDraw.A(Color, .02 + i * .022)), null, wedge);
         }
-        c.DrawLine(new Pen(BlackDraw.B(BlackDraw.A(Color, .9)), 1.5), center, new Point(center.X + r * Math.Cos(Math.PI * 0 / 180), center.Y));
+        c.DrawLine(new Pen(BlackDraw.B(BlackDraw.A(Color, .9)), 1.5), center, new Point(center.X + r * Math.Cos(sweep * Math.PI / 180), center.Y + r * Math.Sin(sweep * Math.PI / 180)));
         for (int i = 0; i < blips.Count; i++)
         {
             var (caption, level) = blips[i];
@@ -86,7 +98,7 @@ public sealed class ArtTube : ArtDecoration
 {
     private readonly Color track; private double? level;
     public ArtTube(Color color, Color track) : base(color) { this.track = track; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 10 || h < 30) return;

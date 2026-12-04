@@ -656,11 +656,11 @@ public sealed partial class AioTile
         width *= settings.ActiveWidget?.Graphics ?? 1;
         bool own = Color.TryParse(slot?.Accent, out _) || skin != null;
         string file = neo.RedParts && !own ? name + "_red" : name;
-        return new Image
+        return Alive(new Image
         {
             Source = isometricParts[file].Value, MaxWidth = width, MaxHeight = width * .75, Stretch = Stretch.Uniform, Tag = "graphic",
             HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center
-        };
+        }, name);
     }
     private TextBlock? NModelLine(WidgetKind kind, int index, string? model)
     {

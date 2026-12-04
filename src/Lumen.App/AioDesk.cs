@@ -41,6 +41,7 @@ public sealed partial class AioTile
         DeskLook();
         deskParts.Clear(); deskPlain = false; deskSkin = DeskSkin.Default; deskBackdrop = null; deskMetal = false;
         if (DeskNext) DeskNextLook();
+        if (DeskSix) DeskSixLook();
         var top = new HashSet<string>();
         (DeskGrid[] Wide, DeskGrid[] Tall) grids;
         if (designStyle is WidgetStyle.AioDeskBoard or WidgetStyle.AioDeskBoardLeft)
@@ -52,7 +53,7 @@ public sealed partial class AioTile
         else grids = DeskLiving(top);
         var extras = referenceRows.Where(r => !referenceUsed.Contains(r.Key) && !top.Contains(r.Key)).ToArray();
         if (extras.Length > 0)
-            deskParts["more"] = DeskCard(Stack(10, DeskTitle(L.T("More"), nInk), DeskCols(4, 220, extras.Select(r => DeskKV(r)))));
+            deskParts["more"] = DeskCard(Stack(10, DeskTitle(L.T("More"), nInk), DeskSix ? DeskCols(6, 150, extras.Select(r => EvenCell(r))) : DeskCols(4, 220, extras.Select(r => DeskKV(r)))));
         foreach (var r in referenceRows) referenceUsed.Add(r.Key);
 
         var scene = new DeskScene(grids.Wide, grids.Tall) { Tag = "aio-section", Gap = 14 };

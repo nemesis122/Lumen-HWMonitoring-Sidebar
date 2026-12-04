@@ -27,7 +27,7 @@ public sealed partial class AioTile
     private Image RigPart(string name, double w, double h)
     {
         bool own = Color.TryParse(slot?.Accent, out _) || skin != null && skin != RedSkin.Red;
-        return new Image { Source = isometricParts[own ? name : name + "_red"].Value, Width = w, Height = h, Stretch = Stretch.Uniform, Tag = "graphic" };
+        return Alive(new Image { Source = isometricParts[own ? name : name + "_red"].Value, Width = w, Height = h, Stretch = Stretch.Uniform, Tag = "graphic" }, name);
     }
 
     private void RigTop(List<(AioReading R, string Caption, string Art, int Colour)> items, HashSet<string> top)

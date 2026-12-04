@@ -31,8 +31,10 @@ public sealed class ArtSkyline : ArtDecoration
 {
     private readonly List<(Color Colour, double? Level)> towers = new();
     public ArtSkyline(Color grid) : base(grid) { ClipToBounds = true; }
-    public int Add(Color colour, double? level) { towers.Add((colour, level)); return towers.Count - 1; }
-    public void Set(int index, double? level) { towers[index] = (towers[index].Colour, level); InvalidateVisual(); }
+    private readonly List<object> keys = new();
+    public int Add(Color colour, double? level) { towers.Add((colour, level)); keys.Add(new object()); return towers.Count - 1; }
+    /// <summary>6.1.0: a tower glides to its new height.</summary>
+    public void Set(int index, double? level) => Glide.To(this, keys[index], towers[index].Level, level, v => towers[index] = (towers[index].Colour, v));
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; int n = towers.Count; if (n == 0 || w < 40 || h < 40) return;
@@ -94,7 +96,7 @@ public sealed class ArtTorus : ArtDecoration
 {
     private readonly Color track; private double? level;
     public ArtTorus(Color color, Color track) : base(color) { this.track = track; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 30 || h < 20) return;
@@ -176,7 +178,7 @@ public sealed class ArtCylinder : ArtDecoration
 {
     private double? level;
     public ArtCylinder(Color color) : base(color) { }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 12 || h < 30) return;

@@ -1,8 +1,20 @@
-# Lumen 6.0.0 – Motion, Essentials and 44 New Designs
+# Lumen 6.1.0 – Full Screen, Prism Gold and Motion for Every Design
 
-A portable hardware-monitoring sidebar for Windows 10 and 11 with **377 designs**, including All-in-One designs that show the whole PC in one card. Every widget – hardware and info alike – takes the look of the design you choose. Use it vertically at either side of your desktop or horizontally at the top or bottom, in dark or light.
+A portable hardware-monitoring sidebar for Windows 10 and 11 with **399 designs**, including All-in-One designs that show the whole PC in one card. Every widget – hardware and info alike – takes the look of the design you choose. Use it vertically at either side of your desktop or horizontally at the top or bottom, in dark or light.
 
-**[Download Lumen 6.0.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.0.0)** · [All releases](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases) · [Design gallery](docs/style-gallery.md) · [Release notes 5.9.0](docs/release-notes/v5.9.0.md) · [4.5.2](docs/release-notes/v4.5.2.md) · [4.5.0](docs/release-notes/v4.5.0.md) · [What's new in 4.0.0](docs/release-notes/v4.0.0.md)
+**[Download Lumen 6.1.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.1.0)** · [All releases](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases) · [Design gallery](docs/style-gallery.md) · [Release notes 6.0.0](docs/release-notes/v6.0.0.md) · [4.5.2](docs/release-notes/v4.5.2.md) · [4.5.0](docs/release-notes/v4.5.0.md) · [What's new in 4.0.0](docs/release-notes/v4.0.0.md)
+
+## New in 6.1.0
+
+**20 animated full-screen designs** (Glass Wall, Red Command, Holo Arena, Reactor Hall, Cockpit, Lava Lounge, Lab Bench, Neon City, Mission, LED Rack, Cylinder Factory, Energy Grid, Circuit, Aquarium, Synthwave, Chrome, Nixie, Solar, Race Tower, Crystal) where every value has the same large size, drawn larger on large screens. **Prism Gold** as sidebar and full-screen design. **Motion for every design:** hardware pictures breathe with the load, levels and rings glide, numbers count, Radar turns, Orbit planets travel and Iso Skyline towers rise.
+
+<img src="docs/images/v6.1.0/prism-gold.png" width="900" alt="Prism Gold">
+
+<img src="docs/images/v6.1.0/fullscreen-1.png" width="900" alt="Full-screen designs">
+
+<img src="docs/images/v6.1.0/fullscreen-2.png" width="900" alt="Full-screen designs">
+
+[6.1.0 release notes](docs/release-notes/v6.1.0.md) · [Previous release 6.0.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.0.0)
 
 ## New in 6.0.0
 
@@ -302,9 +314,9 @@ Logs and reports stay local. Nothing is uploaded automatically.
 
 ## Download and run
 
-Download [Lumen-6.0.0.exe](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/download/v6.0.0/Lumen-6.0.0.exe) for the portable Windows x64 application. No separate .NET installation is required. Close an older running instance before starting the new EXE. Settings are stored beside the EXE, with an AppData fallback when that folder is read-only.
+Download [Lumen-6.1.0.exe](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/download/v6.1.0/Lumen-6.1.0.exe) for the portable Windows x64 application. No separate .NET installation is required. Close an older running instance before starting the new EXE. Settings are stored beside the EXE, with an AppData fallback when that folder is read-only.
 
-The [6.0.0 release page](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.0.0) includes the source archive and SHA-256 checksum.
+The [6.1.0 release page](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.1.0) includes the source archive and SHA-256 checksum.
 
 ## Build and verify
 

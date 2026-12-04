@@ -272,8 +272,8 @@ public sealed class PanelBar : Control, IColourGraph
     public Color? FillColor { get; init; }
     public PanelTheme Theme { get; init; } = PanelTheme.For("red");
     public bool Leds { get; init; }
-    private double fraction;
-    public void Set(double? value) { var v = value is double d && double.IsFinite(d) ? Math.Clamp(d, 0, 1) : 0; if (v == fraction) return; fraction = v; InvalidateVisual(); }
+    private double fraction; private double goal = -1;
+    public void Set(double? value) { var v = value is double d && double.IsFinite(d) ? Math.Clamp(d, 0, 1) : 0; if (v == goal) return; bool first = goal < 0; goal = v; Glide.To(this, this, first ? null : fraction, v, x => fraction = x ?? 0); }
     public override void Render(DrawingContext g)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 4 || h < 2) return;

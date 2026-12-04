@@ -15,7 +15,7 @@ namespace Lumen.App;
 public sealed partial class AioTile
 {
     private bool DeskNext => designStyle >= WidgetStyle.AioDeskPowerGrid && designStyle <= WidgetStyle.AioDeskStation;
-    private enum DeskSkin { Default, Metal, Holo, Square, Glass, Lava, Space, Rack }
+    private enum DeskSkin { Default, Metal, Holo, Square, Glass, Lava, Space, Rack, Prism }
     private DeskSkin deskSkin;
     private Control? deskBackdrop;
     private bool deskMetal;
@@ -84,6 +84,9 @@ public sealed partial class AioTile
             case DeskSkin.Space:
                 card.Background = BlackDraw.D((SeeThrough(Color.Parse("#1A2030")), 0), (SeeThrough(Color.Parse("#0B0E16")), 1)); card.BorderBrush = Palette.Brush(Color.Parse("#2A3040")); card.BorderThickness = new Thickness(2);
                 card.CornerRadius = new CornerRadius(26);
+                break;
+            case DeskSkin.Prism:
+                PrismDress(card, NAcc(0)); card.CornerRadius = new CornerRadius(22);
                 break;
             case DeskSkin.Rack:
                 card.Background = BlackDraw.V(SeeThrough(Color.Parse("#1C1F24")), SeeThrough(Color.Parse("#121418"))); card.BorderBrush = Palette.Brush(Color.Parse("#2A2D32")); card.CornerRadius = new CornerRadius(4);

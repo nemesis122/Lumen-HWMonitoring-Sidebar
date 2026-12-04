@@ -10,7 +10,17 @@ public sealed class AioMeter : Control, IColourGraph
     private readonly Color color,track; private readonly int mode; private double? level;private double[] samples=Array.Empty<double>();
     public AioMeter(Color color,Color track,int mode) {this.color=color;this.track=track;this.mode=mode;}
     public bool Historical=>mode==1;
-    public void Set(double? value,double[]? series=null) {level=value;samples=series??Array.Empty<double>();InvalidateVisual();}
+    private double? target;
+    /// <summary>The reading the meter shows once it has settled; the drawn level glides there (Appearance → Motion).</summary>
+    public double? Target=>target;
+    public void Set(double? value,double[]? series=null)
+    {
+        samples=series??Array.Empty<double>();
+        if(value==target&&level.HasValue==value.HasValue){InvalidateVisual();return;}
+        double? from=level;target=value;
+        if(from is double a&&value is double b&&Motion.Enabled&&Math.Abs(a-b)>.002)Motion.Run(this,Motion.Duration,t=>{level=a+(b-a)*t;InvalidateVisual();});
+        else {Motion.Stop(this);level=value;InvalidateVisual();}
+    }
     public override void Render(DrawingContext c)
     {
         double w=Bounds.Width,h=Bounds.Height; if(w<=0||h<=0)return;
@@ -32,7 +42,16 @@ public sealed class AioRing : Control, IColourGraph
     // The segmented ring runs from cyan to violet; fields, so a chosen colour (RedSkin) reaches them too.
     private Color segmentStart=Color.Parse("#20D8D8"),segmentEnd=Color.Parse("#D276E9");
     public AioRing(Color color,Color track,bool segmented=false,bool openArc=false){this.color=color;this.track=track;this.segmented=segmented;this.openArc=openArc;}
-    public void Set(double? value){level=value;InvalidateVisual();}
+    private double? target;
+    /// <summary>The reading the ring shows once it has settled; the drawn arc glides there (Appearance → Motion).</summary>
+    public double? Target=>target;
+    public void Set(double? value)
+    {
+        if(value==target&&level.HasValue==value.HasValue)return;
+        double? from=level;target=value;
+        if(from is double a&&value is double b&&Motion.Enabled&&Math.Abs(a-b)>.002)Motion.Run(this,Motion.Duration,t=>{level=a+(b-a)*t;InvalidateVisual();});
+        else {Motion.Stop(this);level=value;InvalidateVisual();}
+    }
     public override void Render(DrawingContext c)
     {
         var center=new Point(Bounds.Width/2,Bounds.Height/2);double radius=Math.Max(0,Math.Min(Bounds.Width,Bounds.Height)/2-6);

@@ -8,7 +8,7 @@ public sealed class ArtShiftLights : ArtDecoration
 {
     private double? level;
     public ArtShiftLights() : base(Color.Parse("#3DFF8B")) { Height = 12; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; const int n = 12; if (w < 40) return;
@@ -45,7 +45,7 @@ public sealed class ArtTank : ArtDecoration
 {
     private double? level; private readonly Color pipe;
     public ArtTank(Color color, Color pipe) : base(color) { this.pipe = pipe; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 30 || h < 40) return;
@@ -66,7 +66,7 @@ public sealed class ArtHalfGauge : ArtDecoration
 {
     private double? level; private readonly Color track;
     public ArtHalfGauge(Color color, Color track) : base(color) { this.track = track; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 30 || h < 20) return;
@@ -97,7 +97,7 @@ public sealed class ArtVu : ArtDecoration
 {
     private double? level;
     public ArtVu() : base(Color.Parse("#E3D3A6")) { }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 40 || h < 30) return;
@@ -124,7 +124,7 @@ public sealed class ArtFader : ArtDecoration
 {
     private double? level;
     public ArtFader() : base(Colors.White) { }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 20 || h < 40) return;
@@ -149,7 +149,7 @@ public sealed class ArtCapsule : ArtDecoration
 {
     private double? level;
     public ArtCapsule(Color color) : base(color) { }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 16 || h < 40) return;
@@ -293,7 +293,8 @@ public sealed class ArtRings : ArtDecoration
 {
     private readonly Color[] colours; private readonly double?[] levels;
     public ArtRings(Color[] colours) : base(colours.Length > 0 ? colours[0] : Colors.White) { this.colours = colours; levels = new double?[colours.Length]; }
-    public void Set(int index, double? value) { levels[index] = value; InvalidateVisual(); }
+    private object[]? glideKeys;
+    public void Set(int index, double? value) { glideKeys ??= levels.Select(_ => new object()).ToArray(); Glide.To(this, glideKeys[index], levels[index], value, v => levels[index] = v); }
     public override void Render(DrawingContext c)
     {
         double size = Math.Min(Bounds.Width, Bounds.Height); int n = colours.Length; if (size < 40 || n == 0) return;

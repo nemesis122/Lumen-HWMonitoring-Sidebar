@@ -379,7 +379,8 @@ public sealed class BlackBar : Control, IColourGraph
 {
     public BlackTheme Theme { get; init; } = null!;
     private double? value;
-    public void Set(double? fraction) { var v = fraction is double f && double.IsFinite(f) ? Math.Clamp(f, 0, 1) : (double?)null; if (Equals(v, value)) return; value = v; InvalidateVisual(); }
+    private double? goal;
+    public void Set(double? fraction) { var v = fraction is double f && double.IsFinite(f) ? Math.Clamp(f, 0, 1) : (double?)null; if (Equals(v, goal)) return; goal = v; Glide.To(this, this, value, v, x => value = x); }
     public override void Render(DrawingContext g)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 2 || h < 1) return;
@@ -395,7 +396,8 @@ public sealed class BlackRing : Control, IColourGraph
     public Color? Color { get; init; }
     public double Thickness { get; init; } = 7;
     private double? value;
-    public void Set(double? fraction) { var v = fraction is double f && double.IsFinite(f) ? Math.Clamp(f, 0, 1) : (double?)null; if (Equals(v, value)) return; value = v; InvalidateVisual(); }
+    private double? goal;
+    public void Set(double? fraction) { var v = fraction is double f && double.IsFinite(f) ? Math.Clamp(f, 0, 1) : (double?)null; if (Equals(v, goal)) return; goal = v; Glide.To(this, this, value, v, x => value = x); }
     public override void Render(DrawingContext g)
     {
         double size = Math.Min(Bounds.Width, Bounds.Height); if (size < 10) return;
@@ -413,7 +415,8 @@ public sealed class BlackArc : Control, IColourGraph
     public BlackTheme Theme { get; init; } = null!;
     public Color? Color { get; init; }
     private double? value;
-    public void Set(double? fraction) { var v = fraction is double f && double.IsFinite(f) ? Math.Clamp(f, 0, 1) : (double?)null; if (Equals(v, value)) return; value = v; InvalidateVisual(); }
+    private double? goal;
+    public void Set(double? fraction) { var v = fraction is double f && double.IsFinite(f) ? Math.Clamp(f, 0, 1) : (double?)null; if (Equals(v, goal)) return; goal = v; Glide.To(this, this, value, v, x => value = x); }
     protected override Size MeasureOverride(Size available)
     {
         double w = double.IsFinite(available.Width) ? Math.Min(available.Width, 190) : 150;

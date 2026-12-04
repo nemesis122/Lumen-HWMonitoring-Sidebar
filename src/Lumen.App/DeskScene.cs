@@ -129,7 +129,7 @@ public sealed class DeskScene : Panel
         laidWidth = width;
         if (width < WideFrom)
         {
-            Mode = "stack"; target = double.NaN; if (Scale != 1) { Scale = 1; RenderTransform = null; }
+            Mode = "stack"; target = double.NaN; if (Scale != 1 || Zoom != 1) { Scale = 1; Zoom = 1; RenderTransform = null; }
             SetSqueeze(1);
             double y = 0; bool first = true;
             foreach (var child in Shown)
@@ -143,21 +143,40 @@ public sealed class DeskScene : Panel
         target = Target(width);
         var grids = target > width * 1.05 ? tall : wide;
         Mode = grids == tall && tall != wide ? "tall" : "wide";
-        SetSqueeze(1);
-        double total = Choose(grids, width, target);
+        // 6.1.0: on a large screen everything is drawn larger. The parts are laid out as on a smaller screen (1280 x 690)
+        // and enlarged to the real one, so the panels with the small values grow too instead of only the pictures.
+        // When the parts do not fit that way, less enlargement is tried before anything is squeezed.
+        double most = Math.Clamp(Math.Min(width / ZoomWidth, target / ZoomHeight), 1, MostZoom), zoom = 1, total = 0;
+        for (int step = 0; step < 4; step++)
+        {
+            zoom = 1 + (most - 1) * (3 - step) / 3;
+            SetSqueeze(1);
+            total = Choose(grids, width / zoom, target / zoom);
+            if (total <= target / zoom + .5 || most == 1) break;
+        }
+        double w = width / zoom, t = target / zoom;
         // Too low a screen: first the pictures and charts make do with half their usual least height.
-        if (total > target + .5) { SetSqueeze(.5); total = Choose(grids, width, target); }
-        if (total > target + .5) { SetSqueeze(.3); total = Choose(grids, width, target); }
+        if (total > t + .5) { SetSqueeze(.5); total = Choose(grids, w, t); }
+        if (total > t + .5) { SetSqueeze(.3); total = Choose(grids, w, t); }
         double scale = 1;
         // Nothing fits: the scene is drawn a little smaller (at most to 80 %), then the sidebar scrolls.
-        for (int round = 0; round < 2 && total * scale > target + .5 && scale > SmallestScale; round++)
+        for (int round = 0; round < 2 && total * scale > t + .5 && scale > SmallestScale; round++)
         {
-            scale = Math.Max(SmallestScale, Math.Min(scale, target / total) * (round == 0 ? 1 : .985));
-            total = Choose(grids, width / scale, target / scale);
+            scale = Math.Max(SmallestScale, Math.Min(scale, t / total) * (round == 0 ? 1 : .985));
+            total = Choose(grids, w / scale, t / scale);
         }
-        if (Math.Abs(scale - Scale) > .0001) { Scale = scale; RenderTransform = scale == 1 ? null : new Avalonia.Media.ScaleTransform(scale, scale); }
-        return new Size(width, Math.Ceiling(total * scale));
+        if (Math.Abs(scale - Scale) > .0001 || Math.Abs(zoom - Zoom) > .0001)
+        {
+            Scale = scale; Zoom = zoom; double drawn = scale * zoom;
+            RenderTransform = Math.Abs(drawn - 1) < .0001 ? null : new Avalonia.Media.ScaleTransform(drawn, drawn);
+        }
+        return new Size(width, Math.Ceiling(total * scale * zoom));
     }
+
+    /// <summary>The screen the parts are laid out for when a larger one is there, and the most they are enlarged.</summary>
+    public const double ZoomWidth = 1280, ZoomHeight = 690, MostZoom = 2;
+    /// <summary>How much larger the scene is drawn than laid out (1 on small screens and stacked in the sidebar).</summary>
+    public double Zoom { get; private set; } = 1;
 
     private void SetSqueeze(double value)
     {

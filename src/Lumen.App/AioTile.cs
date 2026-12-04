@@ -134,7 +134,7 @@ public sealed partial class AioTile : Border, IWidget, INamed
         if(coreBars!=null)TextColours.Bind(coreBars,"aio.cpu.coreloads");
         if(mainboardCores!=null)TextColours.Bind(mainboardCores,"aio.cpu.coreloads");
         foreach(var r in list)
-            if(fields.TryGetValue(r.Key,out var texts)) foreach(var t in texts) { TextColours.Bind(t,r.Key);t.Text=formats.TryGetValue(t,out var format)?format(r):Display(r); ToolTip.SetTip(t,L.T(r.Label)+": "+r.Value); }
+            if(fields.TryGetValue(r.Key,out var texts)) foreach(var t in texts) { TextColours.Bind(t,r.Key);var shown=formats.TryGetValue(t,out var format)?format(r):Display(r);if(CountingNumbers)Motion.Text(t,shown);else t.Text=shown; ToolTip.SetTip(t,L.T(r.Label)+": "+r.Value); }
         foreach(var (key,meter) in meters)
         {
             var row=readings.GetValueOrDefault(key);

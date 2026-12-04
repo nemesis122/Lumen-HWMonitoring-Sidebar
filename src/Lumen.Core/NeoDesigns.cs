@@ -35,6 +35,8 @@ public static class NeoDesigns
         AioRx, AioCockpit, AioPower, AioCyl, AioNixie, AioThermo, AioLava, AioSolar, AioCans, AioCoffee,
         /// <summary>6.0: Clear designs (animated, very clear with large values): Numbers, Tiles, Duo, Arcs, Bars.</summary>
         ClearNumbers, ClearTiles, ClearDuo, ClearArcs, ClearBars,
+        /// <summary>6.1.0: Prism Gold: glowing gold cells, gold parts, large values.</summary>
+        Prism,
         /// <summary>5.8.0: full-screen desktop designs; every value in a scene that fills the screen (see AioDesigns.Desktop).</summary>
         Desk }
     /// <summary>Cyber: Stack (one panel per part) or Split (processor and graphics side by side).
@@ -172,6 +174,7 @@ public static class NeoDesigns
         new(WidgetStyle.AioClearDuo, "Clear Duo", Family.ClearDuo, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
         new(WidgetStyle.AioClearArcs, "Clear Arcs", Family.ClearArcs, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
         new(WidgetStyle.AioClearBars, "Clear Bars", Family.ClearBars, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
+        new(WidgetStyle.AioPrismGold, "Prism Gold", Family.Prism, Arrangement.Dials, new[] { "#FFC531", "#FFE08A", "#FF9A2E", "#FFF0C0" }, "#080603"),
         // 5.8.0: full-screen desktop designs. Accents: processor, graphics, memory, drives.
         new(WidgetStyle.AioDeskBoard, "Desktop Mainboard", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#40DCC8", "#5AA9FF" }, "#05080B"),
         new(WidgetStyle.AioDeskBoardLeft, "Desktop Mainboard Left", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#40DCC8", "#5AA9FF" }, "#05080B"),
@@ -218,6 +221,27 @@ public static class NeoDesigns
         new(WidgetStyle.AioDeskTrading, "Desktop Trading Floor", Family.Desk, Arrangement.Dials, new[] { "#26D07C", "#5AA9FF", "#FFAA3C", "#B57CFF" }, "#06080B"),
         new(WidgetStyle.AioDeskBigType, "Desktop Big Type", Family.Desk, Arrangement.Dials, new[] { "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF" }, "#000000"),
         new(WidgetStyle.AioDeskStation, "Desktop Space Station", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#FFAA3C", "#5AA9FF" }, "#02040A"),
+        new(WidgetStyle.AioDesk6GlassWall, "Desktop Glass Tube Wall", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6RedCommand, "Desktop Red Iso Command", Family.Desk, Arrangement.Dials, new[] { "#FF2238", "#FF2238", "#FF2238", "#FF2238" }, "#060203", Parts: false, RedParts: true),
+        new(WidgetStyle.AioDesk6HoloArena, "Desktop Hologram Arena", Family.Desk, Arrangement.Dials, new[] { "#3DE7FF", "#B57CFF", "#4DFFA8", "#FFB84D" }, "#03060A"),
+        new(WidgetStyle.AioDesk6ReactorHall, "Desktop Reactor Hall", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6Cockpit, "Desktop Cockpit Pro", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6LavaLounge, "Desktop Lava Lounge", Family.Desk, Arrangement.Dials, new[] { "#FF4A3A", "#FF4FD8", "#B57CFF", "#40DCC8" }, "#0A0508"),
+        new(WidgetStyle.AioDesk6LabBench, "Desktop Lab Bench", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6NeonCity, "Desktop Neon City", Family.Desk, Arrangement.Dials, new[] { "#FF4FA8", "#3DB8FF", "#3DFF9A", "#C27CFF" }, "#05030C"),
+        new(WidgetStyle.AioDesk6Mission, "Desktop Mission Control", Family.Desk, Arrangement.Dials, new[] { "#4DFF88", "#4DD8FF", "#E8FF4D", "#7DFF6A" }, "#020A05"),
+        new(WidgetStyle.AioDesk6LedRack, "Desktop LED Rack", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6CylFactory, "Desktop Cylinder Factory", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6EnergyGrid, "Desktop Energy Grid", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6Circuit, "Desktop Circuit Board", Family.Desk, Arrangement.Dials, new[] { "#E8C46A", "#4DD8A0", "#FFD84D", "#C9A24A" }, "#04110C"),
+        new(WidgetStyle.AioDesk6Aquarium, "Desktop Aquarium Wall", Family.Desk, Arrangement.Dials, new[] { "#FF7A5C", "#3DA5FF", "#3DD8C8", "#6AE0FF" }, "#03101A"),
+        new(WidgetStyle.AioDesk6Synthwave, "Desktop Synthwave", Family.Desk, Arrangement.Dials, new[] { "#FF4FD8", "#3DE7FF", "#FFC233", "#B57CFF" }, "#0C0418"),
+        new(WidgetStyle.AioDesk6Chrome, "Desktop Chrome Studio", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6Nixie, "Desktop Nixie Lab", Family.Desk, Arrangement.Dials, new[] { "#FF8A2A", "#FF8A2A", "#FFB25A", "#FF8A2A" }, "#0A0502"),
+        new(WidgetStyle.AioDesk6Solar, "Desktop Solar Orbit", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#03040C"),
+        new(WidgetStyle.AioDesk6RaceTower, "Desktop Race Tower", Family.Desk, Arrangement.Dials, new[] { "#FF6A3D", "#3DA5FF", "#3DDC7A", "#B07CFF" }, "#05070A"),
+        new(WidgetStyle.AioDesk6Crystal, "Desktop Crystal Cave", Family.Desk, Arrangement.Dials, new[] { "#FF6A9A", "#6A9AFF", "#B57CFF", "#4DFFD8" }, "#06040E"),
+        new(WidgetStyle.AioDeskPrismGold, "Desktop Prism Gold", Family.Desk, Arrangement.Dials, new[] { "#FFC531", "#FFE08A", "#FF9A2E", "#FFF0C0" }, "#080603"),
     };
     /// <summary>All designs of this builder: the 22 own ones, the 100 gallery designs (5.3.0) and the ten studio designs (5.4.0).</summary>
     public static readonly Look[] All = Own.Concat(GalleryDesigns.All.Select(d => new Look(d.Style, d.Name, Family.Gallery,

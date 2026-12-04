@@ -9,7 +9,7 @@ public sealed class ArtEcg : ArtDecoration
 {
     private double? level; private readonly int seed;
     public ArtEcg(Color colour, int seed) : base(colour) { this.seed = seed; ClipToBounds = true; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 40 || h < 16) return;
@@ -142,7 +142,7 @@ public sealed class ArtRackLeds : ArtDecoration
 {
     private double? level;
     public ArtRackLeds(Color colour) : base(colour) { Height = 12; }
-    public void Set(double? value) { level = value; InvalidateVisual(); }
+    public void Set(double? value) => GlideTo(level, value, v => level = v);
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; const int n = 10; if (w < 40) return;
