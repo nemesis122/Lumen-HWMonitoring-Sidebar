@@ -51,6 +51,26 @@ if(args.Contains("--settings-shots")) {
             if(t!=null){var row=(Control)(t.Parent is Control pc?pc:t);var pt=row.TranslatePoint(new Point(0,0),win)??new Point();File.WriteAllText(Path.Combine(output,file+".txt"),$"{(int)pt.X} {(int)pt.Y} {(int)row.Bounds.Width} {(int)row.Bounds.Height}");}}
         Console.WriteLine(file+" "+win.Bounds.Width+"x"+win.Bounds.Height);win.Close();
     }
+    if(Environment.GetEnvironmentVariable("LUMEN_PHONESHOTS")=="1"){
+        // 6.2: the Extras page with the phone link on, and the picture a phone really gets from the server.
+        SettingsWindow.PhoneAddressForPreview="http://192.168.1.23:8765";
+        var st=Settings.Starter();st.PhoneEnabled=true;st.PhonePin="4827";Shot(st,4,"phone-extras",false);
+        var ds=Settings.Starter();var view=new SidebarView(ds,Palette.For(ds,true,null));
+        var window=new Window{Content=view,Width=360,Height=1000};window.Show();view.Update(snapshot,history);
+        for(int j=0;j<6;j++)Dispatcher.UIThread.RunJobs();
+        var pic=PhoneLink.Picture(view);var server=new PhoneServer(()=>pic,()=>"4827",()=>false);server.Start(0);
+        var cookies=new System.Net.CookieContainer();
+        using(var http=new HttpClient(new HttpClientHandler{CookieContainer=cookies,UseProxy=false}){BaseAddress=new Uri($"http://127.0.0.1:{server.Port}")}){
+            http.PostAsync("/pin",new FormUrlEncodedContent(new Dictionary<string,string>{["pin"]="4827"})).GetAwaiter().GetResult();
+            File.WriteAllText(Path.Combine(output,"phone-page.html"),http.GetStringAsync("/").GetAwaiter().GetResult());
+            File.WriteAllBytes(Path.Combine(output,"phone-frame.png"),http.GetByteArrayAsync("/frame").GetAwaiter().GetResult());}
+        server.Dispose();window.Close();return;}
+    if(Environment.GetEnvironmentVariable("LUMEN_FAVSHOTS")=="1"){
+        // 6.2: the design list with favourites, then with a search.
+        var st=Settings.Starter();st.FavouriteDesigns=new(){"AioLiquidGlass","AioGlassTubes","AioLavaLamp","AioHologramPads","AioIsometricCoreRed","AioPrismGold"};
+        typeof(SettingsWindow).GetField("designQuery",BindingFlags.Static|BindingFlags.NonPublic)!.SetValue(null,"");Shot(st,0,"fav-list",false);
+        typeof(SettingsWindow).GetField("designQuery",BindingFlags.Static|BindingFlags.NonPublic)!.SetValue(null,"glass");Shot(st,0,"fav-search",false);
+        typeof(SettingsWindow).GetField("designQuery",BindingFlags.Static|BindingFlags.NonPublic)!.SetValue(null,"");return;}
     for(int pg=0;pg<6;pg++){var st=Settings.Starter();Shot(st,pg,$"page{pg}",false);}
     foreach(var level in new[]{"off","subtle","full"}){var st=Settings.Starter();st.MotionLevel=level;Shot(st,1,"motion-"+level,true);}
     return;

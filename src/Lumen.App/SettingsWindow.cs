@@ -51,6 +51,10 @@ public sealed partial class SettingsWindow : Window
 	// Which register the "Style for all widgets" buttons apply to: 0 = every register.
 	private static int styleRegister;
 
+	// 6.2: the search over the designs and the favourites filter of the design list (kept while the window is open).
+	private static string designQuery = "";
+	private static bool onlyFavourites;
+
 	private readonly TextBlock title;
 
 	private readonly TextBlock lead;
@@ -460,8 +464,10 @@ public sealed partial class SettingsWindow : Window
 		};
 		Index(L.T("Place"), L.T("Weather"));
 		Index(L.T("World clocks"), L.T("Up to four cities."));
-		list.Add((L.T("Extras"), "M4.5,12.5 H11.5 A3,3 0 0 0 11.7,6.5 A4,4 0 0 0 4.1,7.6 A2.5,2.5 0 0 0 4.5,12.5 Z", new Control[4]
+		Owns("PhonePort", "PhoneDevices");
+		list.Add((L.T("Extras"), "M4.5,12.5 H11.5 A3,3 0 0 0 11.7,6.5 A4,4 0 0 0 4.1,7.6 A2.5,2.5 0 0 0 4.5,12.5 Z", new Control[5]
 		{
+			PhoneSection(),
 			Section(L.T("Weather"), WeatherEditor()),
 			Section(L.T("World clocks"), WorldClockPicker()),
 			Section(L.T("Power and cost"), Row(L.T("Price per kWh"), Ui.Row(8.0, price, currency), null, "PricePerKwh"), Row(L.T("Rest of the PC"), Slide(0.0, 300.0, 5.0, s.BaseWatts, delegate(double v)
@@ -712,54 +718,13 @@ public sealed partial class SettingsWindow : Window
 		textBlock.TextWrapping = TextWrapping.Wrap;
 		textBlock.TextTrimming = TextTrimming.None;
 		Index(L.T("Style for all widgets"), L.T("One click sets every widget with styles; each one can still be changed below."));
-		UniformGrid uniformGrid = new UniformGrid
-		{
-			Columns = 4
-		};
 		if (styleRegister > s.Pages)
 		{
 			styleRegister = 0;
 		}
 		// The widgets the buttons set: all of them, or only those of the chosen register (shown or not).
 		bool Target(WidgetSlot w) => Settings.HasStyles(w.Kind) && (styleRegister == 0 || s.EffectivePage(w) == styleRegister);
-		foreach (WidgetStyle style in Settings.Selectable)
-		{
-			List<WidgetSlot> list = s.Widgets.Where(Target).ToList();
-			bool flag = list.Count > 0 && list.All((WidgetSlot w) => w.Style == style);
-			Button button = new Button();
-			button.Content = Ui.Stack(6.0, StyleThumb(style), Ui.Text(StyleName(style), 12.0, flag ? p.Ink : p.Soft, flag ? FontWeight.DemiBold : FontWeight.Medium));
-			button.HorizontalAlignment = HorizontalAlignment.Stretch;
-			button.HorizontalContentAlignment = HorizontalAlignment.Center;
-			button.Padding = new Thickness(6.0, 10.0, 6.0, 8.0);
-			button.Margin = new Thickness(0.0, 0.0, 8.0, 8.0);
-			button.CornerRadius = new CornerRadius(10.0);
-			button.Background = Palette.Brush(p.Dark ? Color.Parse("#191E26") : Colors.White);
-			button.BorderBrush = Palette.Brush(flag ? p.Cool : p.Stroke);
-			button.BorderThickness = new Thickness((!flag) ? 1 : 2);
-			button.Cursor = new Cursor(StandardCursorType.Hand);
-			ToolTip.SetTip(button, StyleName(style));
-			if (button.Content is StackPanel stackPanel)
-			{
-				foreach (Control child in stackPanel.Children)
-				{
-					child.HorizontalAlignment = HorizontalAlignment.Center;
-					if (child is TextBlock designName)
-					{
-						designName.TextWrapping = TextWrapping.Wrap;
-						designName.TextAlignment = TextAlignment.Center;
-						designName.MaxWidth = 116;
-					}
-				}
-			}
-			button.Click += delegate
-			{
-				ApplyMainboardPlacement(style, s.Widgets.Any(w => AioDesigns.Desktop(w.Style)));
-				DesignWidgetSelection.Apply(s,style,styleRegister);
-				changed();
-				Build();
-			};
-			uniformGrid.Children.Add(button);
-		}
+		Control uniformGrid = DesignChooser(Target);
 		List<WidgetSlot> list4 = s.Widgets.Where((WidgetSlot w) => !w.Visible).ToList();
 		foreach (WidgetSlot widget in s.Widgets)
 		{
@@ -994,6 +959,95 @@ public sealed partial class SettingsWindow : Window
         else if(leavingDesktop)s.FullScreen=false;
     }
 	private static readonly Dictionary<WidgetStyle, Avalonia.Media.Imaging.Bitmap?> designPreviews = new();
+
+	/// <summary>
+	/// 6.2: the design list with a search field and favourites. Every design is a button with its picture and name and a
+	/// star in the corner; starred designs come first under "Favourites". Typing filters at once (name, and "desktop" or
+	/// "full screen" for the full-screen designs); the count shows how many designs are left.
+	/// </summary>
+	private Control DesignChooser(Func<WidgetSlot, bool> target)
+	{
+		var favourites = new HashSet<string>(s.FavouriteDesigns ?? new List<string>());
+		var tiles = new List<(WidgetStyle Style, Control Tile)>();
+		Button Tile(WidgetStyle style)
+		{
+			List<WidgetSlot> list = s.Widgets.Where(target).ToList();
+			bool flag = list.Count > 0 && list.All((WidgetSlot w) => w.Style == style);
+			bool favourite = favourites.Contains(style.ToString());
+			var name = Ui.Text(StyleName(style), 12.0, flag ? p.Ink : p.Soft, flag ? FontWeight.DemiBold : FontWeight.Medium);
+			name.TextWrapping = TextWrapping.Wrap; name.TextAlignment = TextAlignment.Center; name.MaxWidth = 116; name.HorizontalAlignment = HorizontalAlignment.Center;
+			var thumb = StyleThumb(style); thumb.HorizontalAlignment = HorizontalAlignment.Center;
+			var star = new Button
+			{
+				Content = new TextBlock { Text = favourite ? "★" : "☆", FontSize = 17, Foreground = Palette.Brush(favourite ? Color.Parse("#FFC531") : p.Soft) },
+				Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(4, 0, 4, 2),
+				HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -6, -2, 0),
+				Cursor = new Cursor(StandardCursorType.Hand), Tag = "favourite"
+			};
+			ToolTip.SetTip(star, favourite ? L.T("Remove from favourites") : L.T("Add to favourites"));
+			star.Click += (_, e) =>
+			{
+				e.Handled = true;
+				var list2 = s.FavouriteDesigns ??= new List<string>();
+				if (!list2.Remove(style.ToString())) list2.Add(style.ToString());
+				changed(); Build();
+			};
+			var picture = new Grid { Children = { thumb, star } };
+			Button button = new Button
+			{
+				Content = Ui.Stack(6.0, picture, name),
+				HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
+				Padding = new Thickness(6.0, 10.0, 6.0, 8.0), Margin = new Thickness(0.0, 0.0, 8.0, 8.0), CornerRadius = new CornerRadius(10.0),
+				Background = Palette.Brush(p.Dark ? Color.Parse("#191E26") : Colors.White),
+				BorderBrush = Palette.Brush(flag ? p.Cool : p.Stroke), BorderThickness = new Thickness((!flag) ? 1 : 2),
+				Cursor = new Cursor(StandardCursorType.Hand), Tag = style
+			};
+			ToolTip.SetTip(button, StyleName(style));
+			button.Click += delegate
+			{
+				ApplyMainboardPlacement(style, s.Widgets.Any(w => AioDesigns.Desktop(w.Style)));
+				DesignWidgetSelection.Apply(s, style, styleRegister);
+				changed();
+				Build();
+			};
+			tiles.Add((style, button));
+			return button;
+		}
+		var favGrid = new UniformGrid { Columns = 4 };
+		var allGrid = new UniformGrid { Columns = 4 };
+		foreach (WidgetStyle style in Settings.Selectable.Where(st => favourites.Contains(st.ToString()))) favGrid.Children.Add(Tile(style));
+		foreach (WidgetStyle style in Settings.Selectable.Where(st => !favourites.Contains(st.ToString()))) allGrid.Children.Add(Tile(style));
+		var favTitle = Ui.Text("★ " + L.T("Favourites").ToUpperInvariant(), 11.5, Color.Parse("#FFC531"), FontWeight.Bold);
+		var allTitle = Ui.Text(L.T("All designs").ToUpperInvariant(), 11.5, p.Soft, FontWeight.Bold);
+		var count = Ui.Text("", 12.0, p.Soft); count.VerticalAlignment = VerticalAlignment.Center;
+		var field = new TextBox { Text = designQuery, Watermark = L.F("Search {0} designs – name, colour, style…", Settings.Selectable.Count()), MinWidth = 260, Tag = "design-search" };
+		var favButton = new ToggleButton
+		{
+			Content = "★ " + L.T("Favourites") + " " + favourites.Count, IsChecked = onlyFavourites, IsEnabled = favourites.Count > 0 || onlyFavourites,
+			CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5), Tag = "favourites-only"
+		};
+		void Apply()
+		{
+			var words = (designQuery ?? "").Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+			int shown = 0;
+			foreach (var (style, tile) in tiles)
+			{
+				var text = (StyleName(style) + " " + style + (AioDesigns.Desktop(style) ? " desktop full screen fullscreen" : "")).ToLowerInvariant();
+				bool fits = words.All(text.Contains) && (!onlyFavourites || favourites.Contains(style.ToString()));
+				tile.IsVisible = fits; if (fits) shown++;
+			}
+			bool anyFav = favGrid.Children.Any(c => c.IsVisible), anyAll = allGrid.Children.Any(c => c.IsVisible);
+			favGrid.IsVisible = favTitle.IsVisible = anyFav;
+			allGrid.IsVisible = anyAll; allTitle.IsVisible = anyAll && anyFav;
+			count.Text = words.Length == 0 && !onlyFavourites ? "" : L.F("{0} of {1} designs", shown, tiles.Count);
+		}
+		field.TextChanged += (_, _) => { designQuery = field.Text ?? ""; Apply(); };
+		favButton.IsCheckedChanged += (_, _) => { onlyFavourites = favButton.IsChecked == true; Apply(); };
+		Grid.SetColumn(count, 1); Grid.SetColumn(favButton, 2);
+		var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 10, Children = { field, count, favButton } };
+		Apply();
+		return Ui.Stack(10.0, bar, favTitle, favGrid, allTitle, allGrid);
+	}
 
 	/// <summary>A real preview of the design (rendered with demonstration readings, see DesignThumbnailTests); null when none is stored.</summary>
 	private static Avalonia.Media.Imaging.Bitmap? DesignPreview(WidgetStyle style)
@@ -2676,6 +2730,67 @@ public sealed partial class SettingsWindow : Window
 		TextBlock textBlock = Ui.Text(L.T("Up to four cities."), 11.5, p.Soft);
 		return Ui.Stack(8.0, wrapPanel, textBlock);
 	}
+
+	/// <summary>The phone server of the running sidebar (null in tests and the gallery).</summary>
+	public static PhoneLink? Phone { get; set; }
+
+	// 6.2: Lumen on a phone or tablet in the home network. Switched on, a QR code and the PIN appear; the phone scans
+	// the code, enters the PIN once and shows the sidebar full screen.
+	private Control PhoneSection()
+	{
+		var rows = new List<Control?>
+		{
+			Row(L.T("Show Lumen on your phone"), Toggle(s.PhoneEnabled, v => s.PhoneEnabled = v, notify: true, rebuild: true),
+				L.T("Phones and tablets in the same Wi-Fi open the sidebar in the browser. Nothing leaves your home network; Windows may ask once to allow Lumen in the firewall (private networks)."), "PhoneEnabled")
+		};
+		if (s.PhoneEnabled)
+		{
+			string? address = Phone?.Address ?? PhoneAddressForPreview;
+			string? problem = Phone?.Problem;
+			Control code;
+			if (address != null)
+			{
+				var png = new QRCoder.PngByteQRCode(new QRCoder.QRCodeGenerator().CreateQrCode(address, QRCoder.QRCodeGenerator.ECCLevel.M)).GetGraphic(8, new byte[] { 0, 0, 0 }, new byte[] { 255, 255, 255 });
+				code = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(10), Padding = new Thickness(6), Width = 150, Height = 150, Tag = "phone-qr",
+					Child = new Image { Source = new Avalonia.Media.Imaging.Bitmap(new System.IO.MemoryStream(png)), Stretch = Stretch.Uniform } };
+			}
+			else code = Ui.Text(L.T("No home network found."), 12.0, p.Soft);
+			var pin = Ui.Text(string.Join(" ", s.PhonePin.ToCharArray()), 30.0, Color.Parse("#FFC531"), FontWeight.Bold, numbers: true);
+			pin.Tag = "phone-pin"; pin.LetterSpacing = 2.0;
+			var link = Ui.Text(address ?? "—", 13.0, Color.Parse("#4C9BFF"), FontWeight.Medium); link.Tag = "phone-address";
+			var newPin = new Button { Content = L.T("New PIN"), CornerRadius = new CornerRadius(8), Tag = "phone-new-pin" };
+			newPin.Click += delegate
+			{
+				if (Phone != null) Phone.NewPin(); else { s.PhonePin = PhoneServer.NewPin(); s.PhoneDevices.Clear(); }
+				changed(); Dispatcher.UIThread.Post(Build);
+			};
+			var copy = new Button { Content = L.T("Copy link"), CornerRadius = new CornerRadius(8), IsEnabled = address != null };
+			copy.Click += async delegate { var clip = TopLevel.GetTopLevel(this)?.Clipboard; if (clip != null && address != null) await clip.SetTextAsync(address); };
+			var side = Ui.Stack(8.0,
+				Ui.Text(L.T("Scan with the phone camera"), 13.5, p.Ink, FontWeight.Medium),
+				link,
+				Ui.Text(L.T("PIN – asked once per device"), 11.5, p.Soft),
+				pin,
+				Ui.Row(8.0, newPin, copy));
+			side.VerticalAlignment = VerticalAlignment.Center;
+			rows.Add(Ui.Columns("Auto,*", code, new Border { Margin = new Thickness(18, 0, 0, 0), Child = side }));
+			if (problem != null)
+			{
+				var t = Ui.Text(L.F("The phone link could not start: {0}", problem), 11.5, Color.Parse("#FF6A6A")); t.TextWrapping = TextWrapping.Wrap; rows.Add(t);
+			}
+			rows.Add(Row(L.T("Smooth motion"), Toggle(s.PhoneSmooth, v => s.PhoneSmooth = v),
+				L.T("Several pictures a second, so animated designs move on the phone. Uses more Wi-Fi and battery."), "PhoneSmooth"));
+			var live = Phone?.Server?.Live ?? Array.Empty<PhoneServer.Device>();
+			var devices = Ui.Stack(4.0, live.Count == 0
+				? new Control[] { Ui.Text(L.T("No device is watching right now."), 12.0, p.Soft) }
+				: live.Select(d => (Control)Ui.Text("● " + d.Name, 12.5, p.Ink)).ToArray());
+			rows.Add(Row(L.T("Connected devices"), devices, L.F("{0} devices know the PIN. A new PIN signs them all out.", s.PhoneDevices.Count), "PhonePin"));
+		}
+		return Section(L.T("Phone and tablet"), rows.ToArray());
+	}
+
+	/// <summary>The address shown in screenshots and tests, where no server runs.</summary>
+	public static string? PhoneAddressForPreview { get; set; }
 
 	private Control Section(string titleText, params Control?[] given)
 	{

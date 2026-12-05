@@ -65,6 +65,8 @@ public sealed class Controller
 
 	private const int HiddenIntervalMs = 5000;
 
+	private PhoneLink? phone;
+
 	public Controller(IClassicDesktopStyleApplicationLifetime desktop, bool demo)
 	{
 		this.desktop = desktop;
@@ -186,6 +188,9 @@ public sealed class Controller
 		sidebarView.ElevateRequested += platform.RestartElevated;
 		sidebarView.LayoutChanged += Save;
 		window.Apply(settings, sidebarView);
+		phone ??= new PhoneLink(settings, Save);
+		phone.Source = sidebarView;
+		phone.Apply();
 		if (!window.IsVisible)
 		{
 			window.Show();
@@ -359,6 +364,7 @@ public sealed class Controller
 			this.settingsWindow.Activate();
 			return;
 		}
+		SettingsWindow.Phone = phone;
 		this.settingsWindow = new SettingsWindow(settings, CurrentPalette(), Changed, ScreenNames, platform, RefreshWeather, SensorReport, () => last);
 		this.settingsWindow.Closed += delegate
 		{
@@ -463,6 +469,7 @@ public sealed class Controller
 		}
 		// Remember fans that turned during this run (AIO cards show them later even when stopped).
 		if (settings.KnownFans.Count != savedKnownFans) Save();
+		phone?.Dispose();
 		window?.Release();
 		tray?.Dispose();
 		source.Dispose();

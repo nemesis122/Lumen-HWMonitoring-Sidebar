@@ -109,7 +109,7 @@ public class StyleSelectionTests
         {
             register.SetValue(null, 2);
             var parts = (Control[])typeof(SettingsWindow).GetMethod("WidgetsPage", Private)!.Invoke(window, null)!;
-            var buttons = parts.SelectMany(c => c.GetLogicalDescendants().Prepend(c)).OfType<UniformGrid>().Single().Children.OfType<Button>().ToList();
+            var buttons = parts.SelectMany(c => c.GetLogicalDescendants().Prepend(c)).OfType<UniformGrid>().SelectMany(g => g.Children.OfType<Button>()).Where(b => b.Tag is WidgetStyle).ToList();
             buttons[Array.IndexOf(Expected, WidgetStyle.SciFi)].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var info = settings.Widgets.Where(w => Settings.HasStyles(w.Kind) && settings.EffectivePage(w) == 2).ToList();
             var hw = settings.Widgets.Where(w => Settings.HasStyles(w.Kind) && settings.EffectivePage(w) == 1).ToList();
@@ -133,8 +133,8 @@ public class StyleSelectionTests
             Assert.Equal(Expected, Settings.Selectable);
             var parts = (Control[])typeof(SettingsWindow).GetMethod("WidgetsPage", Private)!.Invoke(window, null)!;
             // One grid lists every design once, in order, without groups or preview.
-            var buttons = parts.SelectMany(c => c.GetLogicalDescendants().Prepend(c)).OfType<UniformGrid>().Single().Children.OfType<Button>().ToList();
-            string Name(Button button) => button.GetLogicalDescendants().OfType<TextBlock>().Single().Text!;
+            var buttons = parts.SelectMany(c => c.GetLogicalDescendants().Prepend(c)).OfType<UniformGrid>().SelectMany(g => g.Children.OfType<Button>()).Where(b => b.Tag is WidgetStyle).ToList();
+            string Name(Button button) => button.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Text is not ("★" or "☆")).Text!;   // 6.2: a star sits on every design
             Assert.Equal(Expected.Select(SettingsWindow.StyleName), buttons.Select(Name));
             var mainboard=buttons.TakeLast(324).Single(b=>Name(b)=="Mainboard Map");
             mainboard.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

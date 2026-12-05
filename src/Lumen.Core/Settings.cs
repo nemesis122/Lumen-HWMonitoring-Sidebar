@@ -203,6 +203,18 @@ public sealed class Settings
 
 	public List<string> WorldClocks { get; set; } = new List<string> { "America/New_York", "Asia/Tokyo" };
 
+	/// <summary>6.2: the designs marked with a star in the settings (shown first in the design list).</summary>
+	public List<string> FavouriteDesigns { get; set; } = new List<string>();
+
+	/// <summary>6.2: Lumen on a phone or tablet in the home network (off until switched on).</summary>
+	public bool PhoneEnabled { get; set; }
+	public int PhonePort { get; set; } = PhoneServer.DefaultPort;
+	public string PhonePin { get; set; } = "";
+	/// <summary>Several pictures a second on the phone, so animated designs move smoothly.</summary>
+	public bool PhoneSmooth { get; set; }
+	/// <summary>Keys of the devices that entered the PIN (cleared with a new PIN).</summary>
+	public List<string> PhoneDevices { get; set; } = new List<string>();
+
 	public string Notes { get; set; } = "";
 
 	public bool ClickThrough { get; set; }
@@ -572,6 +584,10 @@ public sealed class Settings
 		s.PingTarget = (string.IsNullOrWhiteSpace(s.PingTarget) ? "1.1.1.1" : s.PingTarget.Trim());
 		s.WorldClocks = (s.WorldClocks ?? new List<string>()).Where((string z) => !string.IsNullOrWhiteSpace(z)).Distinct().Take(4)
 			.ToList();
+		if (s.PhonePort < 1024 || s.PhonePort > 65535) s.PhonePort = PhoneServer.DefaultPort;
+		if (s.PhonePin == null || s.PhonePin.Length != 4 || !s.PhonePin.All(char.IsDigit)) s.PhonePin = PhoneServer.NewPin();
+		s.PhoneDevices = (s.PhoneDevices ?? new List<string>()).Where(d => d != null && d.Length == 32 && d.All(Uri.IsHexDigit)).Distinct().TakeLast(20).ToList();
+		s.FavouriteDesigns = (s.FavouriteDesigns ?? new List<string>()).Where(f => Enum.TryParse<WidgetStyle>(f, out var st) && Selectable.Contains(st)).Distinct().ToList();
 		settings = s;
 		if (settings.Notes == null)
 		{
