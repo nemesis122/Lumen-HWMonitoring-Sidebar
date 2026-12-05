@@ -1026,6 +1026,14 @@ public sealed partial class SettingsWindow : Window
 			Content = "★ " + L.T("Favourites") + " " + favourites.Count, IsChecked = onlyFavourites, IsEnabled = favourites.Count > 0 || onlyFavourites,
 			CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5), Tag = "favourites-only"
 		};
+		// 6.2: the sidebar can change on its own to the next favourite.
+		var rotation = Choice(new[] { L.T("Design stays"), L.T("Next favourite every hour"), L.T("Next favourite every day") },
+			s.FavouriteRotation switch { "hour" => 1, "day" => 2, _ => 0 }, i => { s.FavouriteRotation = i switch { 1 => "hour", 2 => "day", _ => "off" }; s.LastRotation = DateTime.Now; }, small: true);
+		rotation.Tag = "favourite-rotation";
+		rotation.IsEnabled = FavouriteRotation.Designs(s).Count >= 2;
+		ToolTip.SetTip(rotation, L.T("Changes the sidebar to the next favourite on its own. Full-screen designs are left out."));
+		Grid.SetColumn(rotation, 1); favTitle.VerticalAlignment = VerticalAlignment.Center;
+		var favHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { favTitle, rotation } };
 		void Apply()
 		{
 			var words = (designQuery ?? "").Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -1037,7 +1045,7 @@ public sealed partial class SettingsWindow : Window
 				tile.IsVisible = fits; if (fits) shown++;
 			}
 			bool anyFav = favGrid.Children.Any(c => c.IsVisible), anyAll = allGrid.Children.Any(c => c.IsVisible);
-			favGrid.IsVisible = favTitle.IsVisible = anyFav;
+			favGrid.IsVisible = favHeader.IsVisible = anyFav;
 			allGrid.IsVisible = anyAll; allTitle.IsVisible = anyAll && anyFav;
 			count.Text = words.Length == 0 && !onlyFavourites ? "" : L.F("{0} of {1} designs", shown, tiles.Count);
 		}
@@ -1046,7 +1054,7 @@ public sealed partial class SettingsWindow : Window
 		Grid.SetColumn(count, 1); Grid.SetColumn(favButton, 2);
 		var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 10, Children = { field, count, favButton } };
 		Apply();
-		return Ui.Stack(10.0, bar, favTitle, favGrid, allTitle, allGrid);
+		return Ui.Stack(10.0, bar, favHeader, favGrid, allTitle, allGrid);
 	}
 
 	/// <summary>A real preview of the design (rendered with demonstration readings, see DesignThumbnailTests); null when none is stored.</summary>
@@ -2778,6 +2786,12 @@ public sealed partial class SettingsWindow : Window
 			{
 				var t = Ui.Text(L.F("The phone link could not start: {0}", problem), 11.5, Color.Parse("#FF6A6A")); t.TextWrapping = TextWrapping.Wrap; rows.Add(t);
 			}
+			var phoneDesigns = new List<string> { "" };
+			phoneDesigns.AddRange(Settings.Selectable.Where(st => !AioDesigns.Desktop(st) && (s.FavouriteDesigns.Contains(st.ToString()) || st.ToString() == s.PhoneDesign)).Select(st => st.ToString()));
+			var phoneDesign = Choice(phoneDesigns.Select(d => d == "" ? L.T("Same as sidebar") : StyleName(Enum.Parse<WidgetStyle>(d))).ToList(),
+				Math.Max(0, phoneDesigns.IndexOf(s.PhoneDesign)), i => s.PhoneDesign = phoneDesigns[i]);
+			phoneDesign.Tag = "phone-design";
+			rows.Add(Row(L.T("Design on the phone"), phoneDesign, L.T("Your favourite designs (★ in Widgets) can be chosen here; the phone then shows its own sidebar in phone size."), "PhoneDesign"));
 			rows.Add(Row(L.T("Smooth motion"), Toggle(s.PhoneSmooth, v => s.PhoneSmooth = v),
 				L.T("Several pictures a second, so animated designs move on the phone. Uses more Wi-Fi and battery."), "PhoneSmooth"));
 			var live = Phone?.Server?.Live ?? Array.Empty<PhoneServer.Device>();

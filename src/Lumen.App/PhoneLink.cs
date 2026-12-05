@@ -29,6 +29,54 @@ public sealed class PhoneLink : IDisposable
 
     /// <summary>The sidebar content to draw (set again after every rebuild).</summary>
     public Control? Source { get; set; }
+    private Window? phoneWindow;
+    private SidebarView? phoneView;
+    private string phoneBuiltFor = "";
+
+    /// <summary>The phone's own design, drawn by a second, hidden sidebar in phone size (none = the sidebar itself).</summary>
+    public SidebarView? PhoneView => phoneView;
+
+    /// <summary>A copy of the settings for the phone: its design, one column in phone size.</summary>
+    public static Settings? PhoneSettings(Settings settings)
+    {
+        if (string.IsNullOrEmpty(settings.PhoneDesign) || !Enum.TryParse<WidgetStyle>(settings.PhoneDesign, out var style)) return null;
+        var copy = System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(settings))!;
+        Settings.Normalize(copy);
+        DesignWidgetSelection.Apply(copy, style);
+        copy.FullScreen = false; copy.Floating = false; copy.Edge = Edge.Left; copy.Columns = 1;
+        copy.PhoneEnabled = false;
+        return copy;
+    }
+
+    /// <summary>Builds (or drops) the phone's own sidebar after the settings changed.</summary>
+    public void Refresh(Palette palette, Snapshot? last, History history)
+    {
+        var phone = server != null ? PhoneSettings(settings) : null;
+        if (phone == null) { DropPhone(); return; }
+        string key = System.Text.Json.JsonSerializer.Serialize(phone) + palette.Dark;
+        if (key == phoneBuiltFor && phoneView != null) return;
+        phoneBuiltFor = key;
+        phoneView = new SidebarView(phone, palette);
+        phoneWindow ??= new Window
+        {
+            Width = 420, Height = 910, ShowInTaskbar = false, ShowActivated = false, SystemDecorations = SystemDecorations.None,
+            WindowStartupLocation = WindowStartupLocation.Manual, Position = new PixelPoint(-30000, -30000), Title = "Lumen phone",
+            Background = Palette.Brush(palette.Surface)
+        };
+        phoneWindow.Background = Palette.Brush(palette.Surface);
+        phoneWindow.Content = phoneView;
+        if (!phoneWindow.IsVisible) phoneWindow.Show();
+        if (last != null) phoneView.Update(last, history);
+        frame = null;
+    }
+
+    /// <summary>New values for the phone's own sidebar.</summary>
+    public void Update(Snapshot snapshot, History history) { if (server != null && server.Watched) phoneView?.Update(snapshot, history); }
+
+    private void DropPhone()
+    {
+        phoneWindow?.Close(); phoneWindow = null; phoneView = null; phoneBuiltFor = "";
+    }
     public PhoneServer? Server => server;
     /// <summary>Why the server could not start (the port is taken …), shown in the settings.</summary>
     public string? Problem { get; private set; }
@@ -66,10 +114,11 @@ public sealed class PhoneLink : IDisposable
 
     private void Draw()
     {
-        if (server == null || Source == null) return;
+        Control? source = (Control?)phoneView ?? Source;
+        if (server == null || source == null) return;
         // The first picture is drawn at once so the phone does not wait; later ones only while someone watches.
         if (frame != null && !server.Watched) return;
-        frame = Picture(Source);
+        frame = Picture(source);
     }
 
     /// <summary>The control drawn sharp (twice the size) as PNG.</summary>
@@ -90,7 +139,7 @@ public sealed class PhoneLink : IDisposable
 
     private void Stop()
     {
-        timer.Stop(); server?.Dispose(); server = null; frame = null;
+        timer.Stop(); server?.Dispose(); server = null; frame = null; DropPhone();
     }
 
     public void Dispose() => Stop();

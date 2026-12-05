@@ -214,6 +214,12 @@ public sealed class Settings
 	public bool PhoneSmooth { get; set; }
 	/// <summary>Keys of the devices that entered the PIN (cleared with a new PIN).</summary>
 	public List<string> PhoneDevices { get; set; } = new List<string>();
+	/// <summary>The design the phone shows ("" = the same as the sidebar).</summary>
+	public string PhoneDesign { get; set; } = "";
+	/// <summary>6.2: the sidebar changes on its own to the next favourite design: "off", "hour" or "day".</summary>
+	public string FavouriteRotation { get; set; } = "off";
+	/// <summary>When the favourite design last changed on its own.</summary>
+	public DateTime? LastRotation { get; set; }
 
 	public string Notes { get; set; } = "";
 
@@ -587,6 +593,9 @@ public sealed class Settings
 		if (s.PhonePort < 1024 || s.PhonePort > 65535) s.PhonePort = PhoneServer.DefaultPort;
 		if (s.PhonePin == null || s.PhonePin.Length != 4 || !s.PhonePin.All(char.IsDigit)) s.PhonePin = PhoneServer.NewPin();
 		s.PhoneDevices = (s.PhoneDevices ?? new List<string>()).Where(d => d != null && d.Length == 32 && d.All(Uri.IsHexDigit)).Distinct().TakeLast(20).ToList();
+		if (s.FavouriteRotation is not ("off" or "hour" or "day")) s.FavouriteRotation = "off";
+		if (!string.IsNullOrEmpty(s.PhoneDesign) && !(Enum.TryParse<WidgetStyle>(s.PhoneDesign, out var phoneStyle) && Selectable.Contains(phoneStyle) && !AioDesigns.Desktop(phoneStyle))) s.PhoneDesign = "";
+		s.PhoneDesign ??= "";
 		s.FavouriteDesigns = (s.FavouriteDesigns ?? new List<string>()).Where(f => Enum.TryParse<WidgetStyle>(f, out var st) && Selectable.Contains(st)).Distinct().ToList();
 		settings = s;
 		if (settings.Notes == null)

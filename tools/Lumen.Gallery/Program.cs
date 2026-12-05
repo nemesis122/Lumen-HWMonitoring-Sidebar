@@ -54,7 +54,11 @@ if(args.Contains("--settings-shots")) {
     if(Environment.GetEnvironmentVariable("LUMEN_PHONESHOTS")=="1"){
         // 6.2: the Extras page with the phone link on, and the picture a phone really gets from the server.
         SettingsWindow.PhoneAddressForPreview="http://192.168.1.23:8765";
-        var st=Settings.Starter();st.PhoneEnabled=true;st.PhonePin="4827";Shot(st,4,"phone-extras",false);
+        var st=Settings.Starter();st.PhoneEnabled=true;st.PhonePin="4827";st.FavouriteDesigns=new(){"AioLavaLamp","AioLiquidGlass"};st.PhoneDesign="AioLavaLamp";Shot(st,4,"phone-extras",false);
+        st.FavouriteRotation="day";Shot(st,0,"fav-rotation",false);
+        st.PhonePort=18765;var link=new PhoneLink(st,()=>{});link.Apply();link.Refresh(Palette.For(st,true,null),snapshot,history);
+        for(int j=0;j<8;j++)Dispatcher.UIThread.RunJobs();
+        File.WriteAllBytes(Path.Combine(output,"phone-own-design.png"),PhoneLink.Picture(link.PhoneView!)!);link.Dispose();
         var ds=Settings.Starter();var view=new SidebarView(ds,Palette.For(ds,true,null));
         var window=new Window{Content=view,Width=360,Height=1000};window.Show();view.Update(snapshot,history);
         for(int j=0;j<6;j++)Dispatcher.UIThread.RunJobs();

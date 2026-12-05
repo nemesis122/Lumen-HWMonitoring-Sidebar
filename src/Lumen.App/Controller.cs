@@ -191,6 +191,7 @@ public sealed class Controller
 		phone ??= new PhoneLink(settings, Save);
 		phone.Source = sidebarView;
 		phone.Apply();
+		phone.Refresh(palette, last, history);
 		if (!window.IsVisible)
 		{
 			window.Show();
@@ -215,6 +216,12 @@ public sealed class Controller
 		reading = true;
 		try
 		{
+			// 6.2: the next favourite design when its hour or day has come.
+			if (FavouriteRotation.Step(settings, DateTime.Now))
+			{
+				Save();
+				Rebuild();
+			}
 			window?.CheckFullscreen(settings.HideInFullscreen);
 			bool shown = window?.IsVisible ?? false;
 			TimeSpan timeSpan = TimeSpan.FromMilliseconds(shown ? settings.IntervalMs : Math.Max(settings.IntervalMs, 5000));
@@ -286,6 +293,7 @@ public sealed class Controller
 			{
 				window?.View?.Update(snapshot, history);
 			}
+			phone?.Update(snapshot, history);
 			if (!settings.WarningPopup)
 			{
 				return;
