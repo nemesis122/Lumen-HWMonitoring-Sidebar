@@ -2,7 +2,11 @@
 
 A portable hardware-monitoring sidebar for Windows 10 and 11 with **399 designs**, including All-in-One designs that show the whole PC in one card. Every widget – hardware and info alike – takes the look of the design you choose. Use it vertically at either side of your desktop or horizontally at the top or bottom, in dark or light.
 
-**[Download Lumen 6.3.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.3.0)** · [All releases](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases) · [Design gallery](docs/style-gallery.md) · [Release notes 6.0.0](docs/release-notes/v6.0.0.md) · [4.5.2](docs/release-notes/v4.5.2.md) · [4.5.0](docs/release-notes/v4.5.0.md) · [What's new in 4.0.0](docs/release-notes/v4.0.0.md)
+**[Download Lumen 6.3.1](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.3.1)** · [All releases](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases) · [Design gallery](docs/style-gallery.md) · [Release notes 6.0.0](docs/release-notes/v6.0.0.md) · [4.5.2](docs/release-notes/v4.5.2.md) · [4.5.0](docs/release-notes/v4.5.0.md) · [What's new in 4.0.0](docs/release-notes/v4.0.0.md)
+
+## New in 6.3.1
+
+**Core bars are back:** the CPU cores are bars again that fill with the load (Isometric, Case, Black/Redline and dashboard designs). [6.3.1 release notes](docs/release-notes/v6.3.1.md)
 
 ## New in 6.3.0
 
