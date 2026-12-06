@@ -90,9 +90,12 @@ public class AnimationAuditTests
         DesignWidgetSelection.Apply(s, style);
         s.Pages = 1; foreach (var w in s.Widgets) w.Page = 1;
         s.FullScreen = false; s.Floating = false; s.Glass = false; s.Width = double.TryParse(Environment.GetEnvironmentVariable("LUMEN_ANIM_WIDTH"), out var wd) ? wd : 340; s.Columns = 1;
+        // LUMEN_ANIM_ESS: "1" checks every design with Essentials, "large" with Essentials Large in a normal screen height.
+        var ess = Environment.GetEnvironmentVariable("LUMEN_ANIM_ESS");
+        s.Essentials = ess is "1" or "large"; s.EssentialsLarge = ess == "large";
         Settings.Normalize(s);
         var view = new SidebarView(s, Palette.For(s, true, null));
-        var window = new Window { Width = SidebarView.WindowWidth(s), Height = 3200, Content = view };
+        var window = new Window { Width = SidebarView.WindowWidth(s), Height = double.TryParse(Environment.GetEnvironmentVariable("LUMEN_ANIM_HEIGHT"), out var hh) ? hh : ess == "large" ? 1040 : 3200, Content = view };
         window.Show();
         return (view, window);
     }

@@ -188,10 +188,12 @@ public sealed class SidebarView : Border
 		// A desktop design (5.8.0) fills the screen itself; should its parts need more than the screen (a big PC at 125 %),
 		// the sidebar scrolls instead of shrinking every text below 9 px.
 		bool desktop = settings.FullScreen && !settings.Horizontal && settings.Widgets.Any(w => w.Visible && NeoDesigns.Contains(w.Style) && NeoDesigns.For(w.Style).Kind == NeoDesigns.Family.Desk);
-		bool flag2 = (settings.Density == Density.Fit || settings.Horizontal) && !desktop;
+		// Essentials Large (6.3): the values grow until the sidebar is full, so it fills the height in every density.
+		bool large = growValues && settings.EssentialsLarge && !settings.Horizontal && !settings.Floating && !desktop
+			&& (settings.Essentials || settings.Widgets.Any(w => w.Visible && w.Essentials == true));
+		bool flag2 = (settings.Density == Density.Fit || settings.Horizontal || large) && !desktop;
 		fit = new FitPanel(lists, settings.TextScale, flag2, metrics.Gap);
-		// Essentials Large (6.2): the values grow until the sidebar is full.
-		essentialsFill = growValues && settings.EssentialsLarge && flag2 && (settings.Essentials || settings.Widgets.Any(w => w.Visible && w.Essentials == true));
+		essentialsFill = large;
 		essentialsScale = essentialsFill ? rememberedScale : 1.0;
 		BuildCards();
 		Control item = (settings.Horizontal ? barRows : (flag2 ? ((Control)fit) : ((Control)new ScrollViewer

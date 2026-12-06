@@ -1,8 +1,18 @@
-# Lumen 6.2.0 – Lumen on Your Phone, Design Search and Favourites
+# Lumen 6.3.0 – Essentials Large, AIO in Columns and a Clearer Widget Menu
 
 A portable hardware-monitoring sidebar for Windows 10 and 11 with **399 designs**, including All-in-One designs that show the whole PC in one card. Every widget – hardware and info alike – takes the look of the design you choose. Use it vertically at either side of your desktop or horizontally at the top or bottom, in dark or light.
 
-**[Download Lumen 6.2.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.2.0)** · [All releases](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases) · [Design gallery](docs/style-gallery.md) · [Release notes 6.0.0](docs/release-notes/v6.0.0.md) · [4.5.2](docs/release-notes/v4.5.2.md) · [4.5.0](docs/release-notes/v4.5.0.md) · [What's new in 4.0.0](docs/release-notes/v4.0.0.md)
+**[Download Lumen 6.3.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.3.0)** · [All releases](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases) · [Design gallery](docs/style-gallery.md) · [Release notes 6.0.0](docs/release-notes/v6.0.0.md) · [4.5.2](docs/release-notes/v4.5.2.md) · [4.5.0](docs/release-notes/v4.5.0.md) · [What's new in 4.0.0](docs/release-notes/v4.0.0.md)
+
+## New in 6.3.0
+
+**Essentials Large** (Settings → Appearance → Essentials): the key values grow until they fill the whole sidebar. **All-in-One designs in 2 to 6 columns**, so the lower values get a whole column. **Nine new live backgrounds** (Aurora, Stars, Rain, Lava, Particles, Matrix, Clouds, Sunset). The **widget options open beside the list**, with a sensor search. Your **sensor choice now stays** as you set it, and values no longer jump with Full motion in the classic designs.
+
+<img src="docs/images/v6.3.0/essentials-large.png" width="700" alt="Essentials Large">
+
+<img src="docs/images/v6.3.0/aio-columns.png" width="700" alt="All-in-One design in columns">
+
+[6.3.0 release notes](docs/release-notes/v6.3.0.md) · [Previous release 6.2.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.2.0)
 
 ## New in 6.2.0
 

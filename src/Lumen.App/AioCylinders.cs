@@ -15,7 +15,7 @@ namespace Lumen.App;
 /// </summary>
 public sealed partial class AioTile
 {
-    private static readonly Color PumpColour = Color.Parse("#2FD6E0");
+    private static readonly Color PumpColour = Color.Parse("#12A4B4"); // 6.2 audit: deeper teal, so the white value on the liquid stays readable
 
     private Control? CylinderCores()
     {
@@ -27,7 +27,7 @@ public sealed partial class AioTile
     }
 
     // 6.2: a soft dark shadow under the white texts that stand on the light liquid surface (cyan, lilac: about 1.4 : 1 without it).
-    private static Avalonia.Media.DropShadowEffect Shade() => new() { BlurRadius = 6, OffsetX = 0, OffsetY = 1, Color = Color.FromArgb(190, 0, 0, 0) };
+    private static Avalonia.Media.DropShadowEffect Shade() => new() { BlurRadius = 5, OffsetX = 0, OffsetY = 1, Color = Color.FromArgb(230, 0, 0, 0) };
 
     private void CylinderTop(List<(AioReading R, string Caption, string Art, int Colour)> items, HashSet<string> top, NeoDesigns.Family? layout = null)
     {

@@ -135,7 +135,8 @@ public sealed partial class AioTile
                 // Holo cards: every part a collectible card in a rainbow foil frame; processor and graphics as wide cards.
                 Control Card((AioReading R, string Caption, string Art, int Colour) i, bool wide)
                 {
-                    var head = Ui.Columns("*,Auto", Caption(i.Caption, nInk, wide ? 12 : 10.5, 2), new AioReferenceValue(GValue(i.R, wide ? 28 : 20)) { HorizontalAlignment = HorizontalAlignment.Right });
+                    // The caption keeps its room; the value shrinks rather than push it out (Essentials values are larger, 6.2 audit).
+                    var head = Ui.Columns("Auto,*", Caption(i.Caption, nInk, wide ? 12 : 10.5, 2), FitRight(new AioReferenceValue(GValue(i.R, wide ? 28 : 20)) { HorizontalAlignment = HorizontalAlignment.Right }));
                     head.ColumnSpacing = 6; ((Control)head.Children[0]).VerticalAlignment = VerticalAlignment.Center;
                     double ah = (wide ? 104 : 70) * g;
                     var art = new Border

@@ -82,11 +82,19 @@ public sealed class FillBarsTile : SummaryTile
 	private void Fill(int i, string label, string value, double fraction, Color c)
 	{
 		Color color = Color.FromArgb(byte.MaxValue, c.R, c.G, c.B);
-		rows[i].Back.Animate(fraction, color);
 		rows[i].Name.Text = label;
 		rows[i].Value.Text = value;
-		// 6.2: the text takes the colour for the fill only when the fill really reaches past its end. With a fixed share
-		// (22 %) a long name ("Hot spot", "Power") stood half on the empty track in dark letters.
+		int row = i;
+		rows[i].Back.Moved = () => Recolour(row, color);
+		rows[i].Back.Animate(fraction, color);
+		Recolour(i, color);
+	}
+
+	// 6.2: the text takes the colour for the fill only where the fill is drawn under it right now (while it glides too).
+	// With a fixed share (22 %) a long name ("Hot spot", "Power") stood half on the empty track in dark letters.
+	private void Recolour(int i, Color color)
+	{
+		double fraction = rows[i].Back.Fraction;
 		double width = rows[i].Back.Bounds.Width;
 		bool nameOnFill = fraction > 0.22, valueOnFill = fraction > 0.85;
 		if (width > 0)

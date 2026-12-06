@@ -15,6 +15,9 @@ public sealed class FillBack : Control, IColourGraph
 
 	public Color Track { get; set; }
 
+	/// <summary>Called at every step of the fill's motion (6.2: the text on it changes colour when the fill passes under it).</summary>
+	public Action? Moved { get; set; }
+
 	public double Radius { get; set; } = 12.0;
 
 	public void Animate(double fraction, Color fill)
@@ -30,6 +33,7 @@ public sealed class FillBack : Control, IColourGraph
 		{
 			Fraction = from + (fraction - from) * t;
 			InvalidateVisual();
+			Moved?.Invoke();
 		});
 	}
 

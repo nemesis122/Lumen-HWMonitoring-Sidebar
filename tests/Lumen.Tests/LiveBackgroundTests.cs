@@ -36,7 +36,8 @@ public class LiveBackgroundTests
     public void Off_by_default_and_only_known_backgrounds_survive()
     {
         Assert.Equal("off", new Settings().LiveBackground);
-        var s = new Settings { LiveBackground = "lava" }; Settings.Normalize(s); Assert.Equal("off", s.LiveBackground);
+        var s = new Settings { LiveBackground = "volcano" }; Settings.Normalize(s); Assert.Equal("off", s.LiveBackground);
+        s.LiveBackground = "lava"; Settings.Normalize(s); Assert.Equal("lava", s.LiveBackground);
         s.LiveBackground = "ocean"; Settings.Normalize(s); Assert.Equal("ocean", s.LiveBackground);
     }
 

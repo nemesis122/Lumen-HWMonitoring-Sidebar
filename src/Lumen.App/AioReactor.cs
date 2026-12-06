@@ -125,7 +125,7 @@ public sealed partial class AioTile
                 var boxes = parts.Select(p => (Control)new Border
                 {
                     CornerRadius = new CornerRadius(8), Padding = new Thickness(4, 5), BorderThickness = new Thickness(1), BorderBrush = Palette.Brush(BlackDraw.A(p.Tint, .45)),
-                    Background = Palette.Brush(SeeThrough(Color.Parse("#0B0E14"))), Child = Stack(0, Centred(Fit(Value(p.R, 16))), Centred(Caption(p.Caption, nLabel, 10.5)))
+                    Background = Palette.Brush(SeeThrough(Color.Parse("#0B0E14"))), Child = Stack(0, Centred(Fit(Value(p.R, 16))), Centred(Fit(Caption(p.Caption, nLabel, 10.5))))
                 }).ToArray();
                 body.Children.Add(NGrid(boxes, Math.Min(5, boxes.Length), 5));
                 body = Stack(0, Glass(body));

@@ -582,6 +582,8 @@ public sealed class InfoTile : Border, IWidget, INamed
 		{
 			var label = Text("", caps ? 8.5 : 10, style is WidgetStyle.NeonTiles ? new[] { Accent("#22d3ee"), Accent("#ec4899"), Accent("#f59e0b") }[i % 3] : P.Soft, caps ? FontWeight.Bold : FontWeight.Normal);
 			var value = Text("", 12.5, P.Ink, FontWeight.DemiBold, numbers: true);
+			// A long name in a wide font (FEELS LIKE in capitals) takes a second line instead of being cut (6.2 audit).
+			label.TextWrapping = TextWrapping.Wrap; label.MaxLines = 2;
 			bool centered = style is WidgetStyle.NeonTiles or WidgetStyle.PillRow or WidgetStyle.PillRowGraph or WidgetStyle.FillBars or WidgetStyle.FillBarsGraph or WidgetStyle.Pill;
 			if (centered)
 			{

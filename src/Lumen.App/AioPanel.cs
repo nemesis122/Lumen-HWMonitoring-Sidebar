@@ -73,6 +73,8 @@ public sealed partial class AioTile
             if (graphs.Count > 0) body.Children.Add(FixedCols(graphs.Count, graphs.ToArray()));
             var values = rows.Where(r => (PanelPlain || (r != temp && r != load)) && !gaugeKeys.Contains(r.Key)).OrderBy(r => r == temp ? 0 : r == load ? 1 : 2).Select(r => PanelValue(r)).ToArray();
             if (values.Length > 0) body.Children.Add(PanelValueGrid(values));
+            // Essentials: temperature and load are already in the gauges above; a section with nothing left is left out.
+            if (body.Children.Count == 0 && style == WidgetStyle.AioPanel) { index++; continue; }
             string fallback = "GPU" + (index == 0 ? "" : " " + (index + 1));
             PanelSection("gpu", PanelName(WidgetKind.Gpu, index, snapshot.Gpus.FirstOrDefault(g => g.Id == gpu.Key)?.Name ?? "", fallback),
                 Naming.Title(owner, index, fallback), body, temp, load);
@@ -218,7 +220,7 @@ public sealed partial class AioTile
     {
         Control left;
         Control? header = null;
-        var nameText = TextFonts.Mark(PanelText(name, 8.4, ink), TextRole.Title); nameText.TextAlignment = TextAlignment.Center; nameText.HorizontalAlignment = HorizontalAlignment.Center; nameText.TextWrapping = TextWrapping.NoWrap;
+        var nameText = TextFonts.Mark(PanelText(name, 8.4, ink), TextRole.Title); nameText.TextAlignment = TextAlignment.Center; nameText.HorizontalAlignment = HorizontalAlignment.Center; nameText.TextWrapping = TextWrapping.Wrap; nameText.MaxLines = 2; // 6.2 audit: "Ryzen 9 5900X" on two lines instead of cut
         bool gauge = style != WidgetStyle.AioPanel && !PanelPlain && (temp != null || load != null);
         if (gauge && style == WidgetStyle.AioPanelRings)
             left = Stack(4, PanelTwin(temp, load, null, 92), nameText);
@@ -233,7 +235,7 @@ public sealed partial class AioTile
             left = Stack(4, new PanelArt { Kind = art, Theme = panel }, nameText);
             if (gauge && style == WidgetStyle.AioPanelHeader) header = PanelHeader(label, temp, load);
         }
-        var columns = new Grid { ColumnDefinitions = new ColumnDefinitions(gauge && style is WidgetStyle.AioPanelRings or WidgetStyle.AioPanelBadges ? "0.31*,0.69*" : "0.25*,0.75*") };
+        var columns = new Grid { ColumnDefinitions = new ColumnDefinitions(gauge && style is WidgetStyle.AioPanelRings or WidgetStyle.AioPanelBadges ? "0.31*,0.69*" : "0.29*,0.71*") }; // 6.2 audit: room for STORAGE and NETWORK under the picture
         var leftBox = new Border
         {
             Child = new Border { VerticalAlignment = VerticalAlignment.Center, Child = left },
@@ -300,6 +302,8 @@ public sealed partial class AioTile
     private string PanelName(WidgetKind kind, int index, string model, string fallback)
     {
         string name = PartModel(kind, index, model);
+        // The narrow column under the picture: "Radeon 780M Graphics" as "Radeon 780M" (the word would not fit on its line).
+        if (name.EndsWith(" Graphics", StringComparison.OrdinalIgnoreCase)) name = name[..^9];
         return name.Length > 0 ? name : fallback;
     }
     private static string PanelCaption(AioReading r) => r.Key switch
@@ -324,7 +328,7 @@ public sealed partial class AioTile
     private Control PanelValueGrid(Control[] values, int columns = 2) => FixedCols(Math.Min(columns, Math.Max(1, values.Length)), values);
     private Control PanelLine(string label, AioReading r)
     {
-        var line = Ui.Columns("*,Auto", FitLeft(PanelText(label.ToUpperInvariant(), 9, muted)), PanelV(r, 11, ink)); line.ColumnSpacing = 6; return line;
+        var line = Ui.Columns("Auto,*", PanelText(label.ToUpperInvariant(), 9, muted), FitRight(PanelV(r, 11, ink))); line.ColumnSpacing = 6; return line; // the value shrinks rather than leave a narrow card
     }
     private Control PanelGraphAndValues(Control? graph, List<Control> values)
     {

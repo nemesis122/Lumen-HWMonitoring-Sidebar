@@ -221,6 +221,8 @@ public sealed partial class AioTile
                 case NeoDesigns.Family.Mission:
                 {
                     var name = NHeading(title, part);
+                    // A long name ("FLIGHT COMPUTER · CPU") wraps instead of ending in "…" beside the status (6.2 audit).
+                    name.TextTrimming = TextTrimming.None; name.TextWrapping = TextWrapping.Wrap;
                     // The part's name in a text of its own (as the hardware or the user names it), between title and status.
                     Control left = name;
                     if (!string.IsNullOrEmpty(model))
