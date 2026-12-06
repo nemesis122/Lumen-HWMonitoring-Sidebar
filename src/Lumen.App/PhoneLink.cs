@@ -56,7 +56,7 @@ public sealed class PhoneLink : IDisposable
         string key = System.Text.Json.JsonSerializer.Serialize(phone) + palette.Dark;
         if (key == phoneBuiltFor && phoneView != null) return;
         phoneBuiltFor = key;
-        phoneView = new SidebarView(phone, palette);
+        phoneView = new SidebarView(phone, palette, growValues: false);
         phoneWindow ??= new Window
         {
             Width = 420, Height = 910, ShowInTaskbar = false, ShowActivated = false, SystemDecorations = SystemDecorations.None,

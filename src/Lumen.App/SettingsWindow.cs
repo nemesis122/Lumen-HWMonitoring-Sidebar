@@ -46,6 +46,11 @@ public sealed partial class SettingsWindow : Window
 
 	private readonly ScrollViewer scroller = new ScrollViewer();
 
+	// 6.2: "Customise" opens the widget's settings in a panel beside the widget list, instead of under its row, so the
+	// list stays in place and nothing has to be scrolled past.
+	private readonly StackPanel detailBody = new StackPanel { Spacing = 10.0 };
+	private readonly Border detailHost = new Border { Width = 420.0, Tag = "widget-detail", CornerRadius = new CornerRadius(12.0), Padding = new Thickness(16.0), VerticalAlignment = VerticalAlignment.Top, BorderThickness = new Thickness(1.0) };
+
 	private static int pageIndex;
 
 	// Which register the "Style for all widgets" buttons apply to: 0 = every register.
@@ -68,6 +73,42 @@ public sealed partial class SettingsWindow : Window
 	private readonly TextBox search;
 
 	private readonly HashSet<WidgetKind> expanded = new HashSet<WidgetKind>();
+
+	// The sensor search of the open widget (kept while the list is rebuilt after each tick).
+	private static string sensorQuery = "";
+
+	/// <summary>
+	/// 6.2: the settings of the opened widget go to the panel beside the list: a title, jump buttons (Sensors, Size,
+	/// Colours, Name) and the sections, sensors first. The row in the list stays one line.
+	/// </summary>
+	private void MoveToPanel(WidgetSlot slot, StackPanel rowContent, Control rowLine)
+	{
+		var parts = rowContent.Children.Where(c => c != rowLine).ToList();
+		foreach (var c in parts) { rowContent.Children.Remove(c); c.Margin = new Thickness(0, c.Margin.Top, 0, c.Margin.Bottom); }
+		int Order(Control c) => (c.Tag as string) switch { "detail-sensors" => 0, "detail-size" => 1, "detail-colours" => 2, "detail-name" => 3, _ => 4 };
+		parts = parts.OrderBy(Order).ToList();
+		string name = slot.Name.Length > 0 ? slot.Name : Cards.Name(slot.Kind);
+		var where = new List<string>();
+		if (s.Pages > 1) where.Add(RegisterLabel(s.EffectivePage(slot)));
+		if (Settings.HasStyles(slot.Kind)) where.Add(StyleName(slot.Style));
+		var close = new Button { Content = "✕", Padding = new Thickness(9, 3), Tag = "detail-close" };
+		ToolTip.SetTip(close, L.T("Close"));
+		close.Click += delegate { expanded.Clear(); Build(); };
+		var head = Ui.Columns("*,Auto", Ui.Stack(2, Ui.Text(name, 18, p.Ink, FontWeight.SemiBold), Ui.Text(string.Join(" · ", where), 11.5, p.Soft)), close);
+		var jumps = new WrapPanel();
+		foreach (var (tag, label) in new[] { ("detail-sensors", L.T("Sensors")), ("detail-size", L.T("Size")), ("detail-colours", L.T("Colours")), ("detail-name", L.T("Name")) })
+		{
+			var target = parts.FirstOrDefault(c => c.Tag as string == tag);
+			if (target == null) continue;
+			var b = new Button { Content = label, Padding = new Thickness(12, 5), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(8) };
+			b.Classes.Add(tag == "detail-sensors" ? "accent" : "plain");
+			b.Click += delegate { target.BringIntoView(); };
+			jumps.Children.Add(b);
+		}
+		detailBody.Children.Add(head);
+		detailBody.Children.Add(jumps);
+		foreach (var c in parts) detailBody.Children.Add(c);
+	}
 
 	private string weatherStatus = "";
 
@@ -385,6 +426,11 @@ public sealed partial class SettingsWindow : Window
 		resetPage.Content = L.T("Reset this page");
 		done.Content = L.T("Done");
 		content.Children.Clear();
+		detailBody.Children.Clear();
+		detailHost.Child = null;
+		(detailHost.Parent as Panel)?.Children.Remove(detailHost);
+		detailHost.Background = Palette.Brush(p.Dark ? Color.Parse("#151A22") : Color.Parse("#F3F6F9"));
+		detailHost.BorderBrush = Palette.Brush(p.Stroke);
 		pageProps.Clear();
 		searchIndex.Clear();
 		List<(string, string, Control[])> list = new List<(string, string, Control[])>();
@@ -599,6 +645,7 @@ public sealed partial class SettingsWindow : Window
 			nav.Children.Add(button4);
 		}
 		resetPage.IsEnabled = text.Length == 0 && pageProps.TryGetValue(pageIndex, out List<string> value) && value.Any(IsChanged);
+
 		if (text.Length > 0)
 		{
 			content.Children.Add(SearchResults(text, list.Select<(string, string, Control[]), string>(((string Name, string Glyph, Control[] Body) x) => x.Name).ToList()));
@@ -606,6 +653,24 @@ public sealed partial class SettingsWindow : Window
 		}
 		content.Children.Add(PageHeading(list[pageIndex].Item1, pageIndex));
 		Control[] item2 = list[pageIndex].Item3;
+		if (pageIndex == 0 && detailBody.Children.Count > 0)
+		{
+			// 6.2: the opened widget's settings beside the widget list (the design picker above keeps the full width).
+			var left = new StackPanel { Spacing = content.Spacing };
+			int first = Array.FindIndex(item2, c => c.Tag as string == "widget-group");
+			if (first < 0) first = 0;
+			foreach (Control item3 in item2.Take(first)) content.Children.Add(item3);
+			var rest = item2.Skip(first).ToList();
+			foreach (Control item3 in rest.Where(c => c.Tag as string is "widget-group" or "widget-hidden")) left.Children.Add(item3);
+			detailHost.Child = detailBody;
+			var both = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 16.0 };
+			Grid.SetColumn(detailHost, 1);
+			both.Children.Add(left); both.Children.Add(detailHost);
+			content.Children.Add(both);
+			foreach (Control item3 in rest.Where(c => c.Tag as string is not ("widget-group" or "widget-hidden"))) content.Children.Add(item3);
+			if (Width < 1240.0) Width = 1240.0;
+			return;
+		}
 		foreach (Control item3 in item2)
 		{
 			content.Children.Add(item3);
@@ -751,11 +816,13 @@ public sealed partial class SettingsWindow : Window
 			note.TextWrapping = TextWrapping.Wrap;
 			note.IsVisible = styleRegister > 0;
 			string title = styleRegister > 0 ? L.T("Style per register") + " · " + RegisterLabel(styleRegister) : L.T("Style for all widgets");
-			list5.Add(Ui.Stack(10.0, SectionTitle(title), Ui.Row(8.0, Ui.Text(L.T("Register"), 12.5, p.Soft), pick), note, uniformGrid));
+			var picker = Ui.Stack(10.0, SectionTitle(title), Ui.Row(8.0, Ui.Text(L.T("Register"), 12.5, p.Soft), pick), note, uniformGrid); picker.Tag = "design-picker";
+			list5.Add(picker);
 		}
 		else
 		{
-			list5.Add(Ui.Stack(10.0, SectionTitle(L.T("Style for all widgets")), uniformGrid));
+			var picker = Ui.Stack(10.0, SectionTitle(L.T("Style for all widgets")), uniformGrid); picker.Tag = "design-picker";
+			list5.Add(picker);
 		}
 		List<Control> list6 = list5;
 		for (int register = 1; register <= s.Pages; register++)
@@ -794,8 +861,13 @@ public sealed partial class SettingsWindow : Window
 					BorderThickness = new Thickness(1.0)
 				});
 			}
-			list6.Add(Ui.Stack(10.0, Ui.Columns("*,Auto", SectionTitle(L.T("Hidden")), Ui.Text(L.T("Tick to show"), 12.0, p.Soft)), wrapPanel));
+			var hidden = Ui.Stack(10.0, Ui.Columns("*,Auto", SectionTitle(L.T("Hidden")), Ui.Text(L.T("Tick to show"), 12.0, p.Soft)), wrapPanel); hidden.Tag = "widget-hidden";
+			list6.Add(hidden);
 		}
+		// 6.2: the widget list comes first, the long design picker below it – the widgets and their settings are at the
+		// top of the page instead of after 399 designs.
+		var designs = list6.FirstOrDefault(c => c.Tag as string == "design-picker");
+		if (designs != null) { list6.Remove(designs); list6.Add(designs); }
 		return list6.ToArray();
 	}
 
@@ -815,7 +887,11 @@ public sealed partial class SettingsWindow : Window
 			hint.TextWrapping = TextWrapping.Wrap;
 			stackPanel.Children.Add(hint);
 		}
-		return Ui.Stack(10.0, Ui.Columns("*,Auto", SectionTitle(name), Ui.Text(count, 12.0, p.Soft)), stackPanel);
+		var styles = slots.Where(w => Settings.HasStyles(w.Kind)).Select(w => AioCompanionTile.ResolveStyle(w, s)).Distinct().ToList();
+		var heading = Ui.Stack(2.0, Ui.Columns("*,Auto", SectionTitle(name), Ui.Text(count, 12.0, p.Soft)));
+		if (styles.Count == 1) { var d = Ui.Text(L.F("Design: {0}", StyleName(styles[0])), 12.0, p.Cool, FontWeight.Medium); d.Tag = "group-design"; heading.Children.Add(d); }
+		var groupBox = Ui.Stack(10.0, heading, stackPanel); groupBox.Tag = "widget-group";
+		return groupBox;
 	}
 
 	private string RegisterLabel(int page) => s.PageName(page) == page.ToString()
@@ -1697,24 +1773,25 @@ public sealed partial class SettingsWindow : Window
 			Dispatcher.UIThread.Post(Build);
 		};
 		bool flag = expanded.Contains(slot.Kind);
-		Button button = Small(Ui.Text(L.T("Customise") + (flag ? "  ▴" : "  ▾"), 12.0, p.Ink, FontWeight.Medium), L.T("Customise"), enabled: true, delegate
+		Button button = Small(Ui.Text(L.T("Customise") + (flag ? "  ›" : "  ›"), 12.0, p.Ink, FontWeight.Medium), L.T("Customise"), enabled: true, delegate
 		{
+			// 6.2: one widget at a time, in the panel beside the list.
 			if (!expanded.Remove(slot.Kind))
 			{
+				expanded.Clear();
 				expanded.Add(slot.Kind);
 			}
 			Build();
 		});
+		// 6.2: the row names only a pinned column or a design of its own; the register and the shared design stand once
+		// above the group, so every row stays one short line.
 		List<string> list = new List<string>();
-		if (s.Pages > 1)
-		{
-			list.Add(RegisterLabel(s.EffectivePage(slot)));
-		}
 		if (s.ColumnsInUse > 1 && slot.Column > 0)
 		{
 			list.Add(s.Horizontal ? L.F("Row {0}", Math.Min(slot.Column, s.ColumnsInUse)) : L.F("Column {0}", Math.Min(slot.Column, s.ColumnsInUse)));
 		}
-		if (Settings.HasStyles(slot.Kind))
+		var shared = group.Where(w => Settings.HasStyles(w.Kind)).Select(w => w.Style).Distinct().ToList();
+		if (Settings.HasStyles(slot.Kind) && shared.Count > 1)
 		{
 			list.Add(StyleName(slot.Style));
 		}
@@ -1833,6 +1910,7 @@ public sealed partial class SettingsWindow : Window
 				slot.Essentials = i switch { 1 => true, 2 => false, _ => null };
 			}, rebuild: true, small: true)));
 			stackPanel2.Margin = new Thickness(28.0, 0.0, 0.0, 6.0);
+			stackPanel2.Tag = "detail-name";
 			stackPanel.Children.Add(stackPanel2);
 			WrapPanel wrapPanel = new WrapPanel
 			{
@@ -1936,10 +2014,14 @@ public sealed partial class SettingsWindow : Window
                 Ui.Columns("140,*", Ui.Text(L.T("Value size"), 12.5, p.Soft), Slide(0.5, 2.0, 0.05, slot.ValueScale, v => slot.ValueScale = v, v => $"{v * 100:0} %")),
                 Ui.Columns("140,*", Ui.Text(L.T("Label size"), 12.5, p.Soft), Slide(0.5, 2.0, 0.05, slot.LabelScale, v => slot.LabelScale = v, v => $"{v * 100:0} %")));
             sizing.Margin = new Thickness(28, 8, 0, 8);
+            sizing.Tag = "detail-size";
             stackPanel.Children.Add(sizing);
-            stackPanel.Children.Add(WidgetColourSection(slot));
-            var sensors = new StackPanel { Spacing = 2, Margin = new Thickness(28, 4, 0, 8) };
+            var colours = WidgetColourSection(slot); colours.Tag = "detail-colours";
+            stackPanel.Children.Add(colours);
+            var sensors = new StackPanel { Spacing = 2, Margin = new Thickness(28, 4, 0, 8), Tag = "detail-sensors" };
             sensors.Children.Add(SectionTitle(L.T("Sensor values")));
+            // 6.2: every choice of the list, so "All" and "None" can set them in one go (one rebuild, not one per value).
+            var sensorChoices = new List<(Action<bool> Select, CheckBox Box)>();
             var recommended = new Button { Name = "sensor-recommended-" + slot.Kind, Content = L.T("Recommended selection"), Padding = new Thickness(10, 5), Margin = new Thickness(0, 4, 0, 8) };
             ToolTip.SetTip(recommended, L.T("Select the essential values for this widget. Additional values remain individually selectable."));
             recommended.Click += (_, _) =>
@@ -1948,6 +2030,7 @@ public sealed partial class SettingsWindow : Window
                 if(slot.Kind==WidgetKind.Overview)
                 {
                     slot.AioEnabledSensors.Clear();
+                    slot.AioDefaults = AioDesigns.Contains(slot.Style) ? slot.Style.ToString() : "";
                     slot.HiddenSensors.RemoveAll(key=>key.StartsWith("aio."));
                     s.HiddenValues.RemoveAll(key=>key.StartsWith("aio."));
                 }
@@ -2000,7 +2083,7 @@ public sealed partial class SettingsWindow : Window
             if (aioStyle is WidgetStyle aioCardStyle && aioOverview != null)
             {
                 sensors.Children.Remove(recommended);
-                var aioSlot = new WidgetSlot { Kind = WidgetKind.Overview, Style = aioCardStyle, HiddenSensors = aioOverview.HiddenSensors, AioEnabledSensors = aioOverview.AioEnabledSensors ??= new() };
+                var aioSlot = new WidgetSlot { Kind = WidgetKind.Overview, Style = aioCardStyle, HiddenSensors = aioOverview.HiddenSensors, AioEnabledSensors = aioOverview.AioEnabledSensors ??= new(), AioDefaults = aioOverview.AioDefaults };
                 // General AIO switches (e.g. history graphs) belong to no widget: they are listed with the CPU.
                 // What the card shows right now: a fan that never turned is listed but unticked until the user ticks it.
                 var aioShown = sensorSnapshot == null ? new HashSet<string>() : AioReadings.For(sensorSnapshot, s.ForSlot(aioSlot)).Select(r => r.Key).ToHashSet();
@@ -2029,6 +2112,7 @@ public sealed partial class SettingsWindow : Window
                         WidgetSensors.Select(s, aioOverview, aioKey, aioCheck.IsChecked == true, this.snapshot());
                         changed(); Build();
                     };
+                    sensorChoices.Add((v => { if (IntegratedExtra(aioKey)) s.ShowIntegratedGpu = v; WidgetSensors.Select(s, aioOverview, aioKey, v, this.snapshot()); }, aioCheck));
                     sensors.Children.Add(SensorColourRow(slot, aioKey, aioCheck));
                 }
             }
@@ -2060,8 +2144,41 @@ public sealed partial class SettingsWindow : Window
                     // Refresh group checkboxes too; enabling a child also opens its legacy parent.
                     Build();
                 };
+                sensorChoices.Add((v => WidgetSensors.Select(s, slot, sensorKey, v, this.snapshot()), sensorCheck));
                 sensors.Children.Add(SensorColourRow(slot, sensorKey, sensorCheck));
             }
+            }
+            if (sensorChoices.Count > 0)
+            {
+                // A search over the values and "All" / "None", above the list.
+                var find = new TextBox { Watermark = L.T("Find a sensor …"), Tag = "sensor-search", Margin = new Thickness(0, 4, 0, 4), Text = sensorQuery };
+                void Filter()
+                {
+                    var words = (find.Text ?? "").Trim();
+                    foreach (var (_, box) in sensorChoices)
+                    {
+                        Control row = box; while (row.Parent is Control up && up != sensors) row = up;
+                        row.IsVisible = words.Length == 0 || (box.Content?.ToString() ?? "").Contains(words, StringComparison.CurrentCultureIgnoreCase)
+                            || (box.Tag as string ?? "").Contains(words, StringComparison.OrdinalIgnoreCase);
+                    }
+                }
+                find.TextChanged += delegate { sensorQuery = find.Text ?? ""; Filter(); };
+                Button Bulk(string label, bool value)
+                {
+                    var b = new Button { Content = label, Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 6, 0), Tag = value ? "sensors-all" : "sensors-none" };
+                    b.Click += delegate
+                    {
+                        foreach (var (select, box) in sensorChoices) if (box.IsVisible || !string.IsNullOrEmpty(find.Text)) select(value);
+                        changed(); Build();
+                    };
+                    return b;
+                }
+                int at = sensors.Children.IndexOf(recommended) is int r && r >= 0 ? r : 1;
+                var bulk = new WrapPanel { Margin = new Thickness(0, 4, 0, 4), Children = { Bulk(L.T("All"), true), Bulk(L.T("None"), false) } };
+                if (recommended.Parent == sensors) { sensors.Children.Remove(recommended); recommended.Margin = new Thickness(0); bulk.Children.Add(recommended); }
+                sensors.Children.Insert(Math.Min(at, sensors.Children.Count), bulk);
+                sensors.Children.Insert(Math.Min(at, sensors.Children.Count), find);
+                Filter();
             }
             if (sensors.Children.Count == 1) sensors.Children.Add(Ui.Text(L.T("No sensor values for this widget."), 12, p.Soft));
             stackPanel.Children.Add(sensors);
@@ -2100,6 +2217,7 @@ public sealed partial class SettingsWindow : Window
 				grid3.Margin = new Thickness(28.0, 6.0, 0.0, 4.0);
 				stackPanel.Children.Add(grid3);
 			}
+			MoveToPanel(slot, stackPanel, grid);
 		}
 		return card;
 		void MoveTo(WidgetSlot target)
@@ -2342,13 +2460,16 @@ public sealed partial class SettingsWindow : Window
 			Section(L.T("Effects"), Row(L.T("Glass effect"), Toggle(s.Glass, delegate(bool v)
 			{
 				s.Glass = v;
-			}, notify: true, rebuild: true), L.T("Translucent background with blur"), "Glass"), control, Row(L.T("Live background"), Choice(new[] { L.T("Off"), L.T("Ocean") }, s.LiveBackground == "ocean" ? 1 : 0, i => s.LiveBackground = i == 1 ? "ocean" : "off", rebuild: true), L.T("Animated water behind the cards: the water level follows the CPU temperature, waves and bubbles follow the load."), "LiveBackground"), Row(L.T("Modern look"), Toggle(s.Modern, delegate(bool v)
+			}, notify: true, rebuild: true), L.T("Translucent background with blur"), "Glass"), control, Row(L.T("Live background"), Choice(new[] { L.T("Off"), L.T("Ocean"), L.T("Aurora"), L.T("Stars and nebula"), L.T("Rain on glass"), L.T("Lava"), L.T("Particles"), L.T("Matrix rain"), L.T("Clouds"), L.T("Synthwave sunset") },
+				Math.Max(0, Array.IndexOf(Settings.LiveBackgrounds, s.LiveBackground)), i => s.LiveBackground = Settings.LiveBackgrounds[i], rebuild: true),
+				L.T("A moving picture behind the cards that follows your PC: it moves faster with the load and warms its colours with the temperature. Ocean: the water level is the CPU temperature."), "LiveBackground"), Row(L.T("Modern look"), Toggle(s.Modern, delegate(bool v)
 			{
 				s.Modern = v;
-			}, notify: true, rebuild: true), L.T("Cards without borders, rounder corners, icons in tinted circles, bolder numbers."), "Modern"), Row(L.T("Essentials"), Toggle(s.Essentials, delegate(bool v)
+			}, notify: true, rebuild: true), L.T("Cards without borders, rounder corners, icons in tinted circles, bolder numbers."), "Modern"), Row(L.T("Essentials"), Choice(new[] { L.T("Off"), L.T("Essentials"), L.T("Essentials Large") }, !s.Essentials ? 0 : s.EssentialsLarge ? 2 : 1, i =>
 			{
-				s.Essentials = v;
-			}, notify: true, rebuild: true), L.T("Every design shows only the key values, larger: temperatures, load, cores, RAM, drive temperatures, network and fans. Each widget can follow this or set it in its own options."), "Essentials"), Row(L.T("Motion"), Choice(new[] { L.T("Off"), L.T("Subtle"), L.T("Full") }, Settings.MotionOf(s) switch { "off" => 0, "subtle" => 1, _ => 2 }, i =>
+				s.Essentials = i > 0;
+				s.EssentialsLarge = i == 2;
+			}, rebuild: true), L.T("Every design shows only the key values, larger: temperatures, load, cores, RAM, drive temperatures, network and fans. Essentials Large: the values grow until they fill the whole height of the sidebar. Each widget can follow this or set it in its own options."), "Essentials"), Row(L.T("Motion"), Choice(new[] { L.T("Off"), L.T("Subtle"), L.T("Full") }, Settings.MotionOf(s) switch { "off" => 0, "subtle" => 1, _ => 2 }, i =>
 			{
 				s.MotionLevel = i switch { 0 => "off", 1 => "subtle", _ => "full" };
 				s.SmoothTransitions = i > 0;

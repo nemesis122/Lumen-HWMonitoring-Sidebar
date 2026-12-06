@@ -95,16 +95,21 @@ public sealed class Settings
 	/// <summary>6.0: only the essential values, drawn larger, in every design (a widget can override it).</summary>
 	public bool Essentials { get; set; }
 
+	/// <summary>6.2: Essentials Large: the Essentials values grow until the sidebar is full from top to bottom.</summary>
+	public bool EssentialsLarge { get; set; }
+
 	/// <summary>Whether Essentials applies to the widget being drawn.</summary>
 	[JsonIgnore] public bool EssentialsNow => ActiveWidget?.Essentials ?? Essentials;
 
-	private Settings Boosted() { if (ActiveWidget != null) ActiveWidget.Boost = EssentialsNow ? Lumen.Core.Essentials.ValueBoost : 1.0; return this; }
+	private Settings Boosted() { if (ActiveWidget != null) ActiveWidget.Boost = EssentialsNow ? Lumen.Core.Essentials.ValuesNow : 1.0; return this; }
 
 	/// <summary>The motion level, "full" when the stored value is unknown.</summary>
 	public static string MotionOf(Settings s) => s.MotionLevel is "off" or "subtle" or "full" ? s.MotionLevel : "full";
 
 	/// <summary>Animated background behind the cards: "off" or "ocean" (water level = CPU temperature, waves = load).</summary>
 	public string LiveBackground { get; set; } = "off";
+	/// <summary>6.2: every live background ("off" first).</summary>
+	public static readonly string[] LiveBackgrounds = { "off", "ocean", "aurora", "stars", "rain", "lava", "particles", "matrix", "clouds", "sunset" };
 
 	public bool Modern { get; set; } = true;
 
@@ -383,7 +388,7 @@ public sealed class Settings
         if (Unreported?.Invoke(value) == true) return false;
         if (EssentialsNow && Lumen.Core.Essentials.Detail(value)) return false;
         if (value.StartsWith("aio.") && ActiveWidget is WidgetSlot aio && AioDesigns.Contains(aio.Style)
-            && !AioDesigns.SensorDefault(aio.Style,value) && !(aio.AioEnabledSensors?.Contains(value) ?? false)
+            && !AioDesigns.SensorDefault(aio.DefaultsStyle,value) && !(aio.AioEnabledSensors?.Contains(value) ?? false)
             && !(value.StartsWith("aio.cpu.core.")&&(aio.AioEnabledSensors?.Contains("aio.cpu.cores")??false))
             // A board temperature ticked by hand (before 5.7.0) keeps the Mainboard part on.
             && !(value=="aio.board"&&(aio.AioEnabledSensors?.Any(k=>k.StartsWith("aio.board."))??false))) return false;
@@ -535,7 +540,7 @@ public sealed class Settings
 		s.IntervalMs = Math.Clamp(s.IntervalMs, 500, 5000);
 		s.TemperatureWarning = (double.IsFinite(s.TemperatureWarning) ? Math.Clamp(s.TemperatureWarning, 50.0, 110.0) : 85.0);
 		s.Opacity = (double.IsFinite(s.Opacity) ? Math.Clamp(s.Opacity, 0.2, 1.0) : 0.55);
-		s.LiveBackground = s.LiveBackground == "ocean" ? "ocean" : "off";
+		s.LiveBackground = LiveBackgrounds.Contains(s.LiveBackground) ? s.LiveBackground : "off";
 		s.TextScale = (double.IsFinite(s.TextScale) ? Math.Clamp(s.TextScale, 0.5, 2.0) : 1.0);
 		s.Screen = Math.Max(0, s.Screen);
 		s.FloatPositions = (s.FloatPositions ?? new Dictionary<string, double[]>()).Where((KeyValuePair<string, double[]> kv) => kv.Value != null && kv.Value.Length == 2 && kv.Value.All(double.IsFinite)).ToDictionary((KeyValuePair<string, double[]> kv) => kv.Key, (KeyValuePair<string, double[]> kv) => kv.Value);
@@ -618,6 +623,9 @@ public sealed class Settings
             widget.HeroScale = double.IsFinite(widget.HeroScale) ? Math.Clamp(widget.HeroScale, 0.5, 2.0) : 1.0;
             widget.HiddenSensors = (widget.HiddenSensors ?? new List<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToList();
             widget.AioEnabledSensors = (widget.AioEnabledSensors ?? new List<string>()).Where(k=>!string.IsNullOrWhiteSpace(k)&&k.StartsWith("aio.")).Distinct().ToList();
+            // 6.2: the first AIO design sets the starting sensor selection once; later designs keep it.
+            if (!(Enum.TryParse<WidgetStyle>(widget.AioDefaults, out var baseline) && AioDesigns.Contains(baseline)))
+                widget.AioDefaults = AioDesigns.Contains(widget.Style) ? widget.Style.ToString() : "";
             widget.HiddenSensors.RemoveAll(k => k.StartsWith("cpu.core:", StringComparison.Ordinal));
             // Earlier versions treated every newly offered SMART statistic as selected. Apply the
             // requested compact drive selection once, independently of the chosen design.
@@ -687,6 +695,38 @@ public sealed class Settings
 		return s;
 	}
 
+	/// <summary>Order and rough height of the AIO parts, for spreading them over the columns.</summary>
+	private static readonly (WidgetKind Kind, double Height)[] AioPartOrder =
+		{ (WidgetKind.Cpu, 3), (WidgetKind.Gpu, 3), (WidgetKind.Memory, 1), (WidgetKind.Drives, 2), (WidgetKind.Network, 1.5), (WidgetKind.Cooling, 1.5), (WidgetKind.Power, 1) };
+
+	/// <summary>
+	/// 6.2: with 2–6 columns an AIO sidebar design is no longer one long card in one column: its parts are spread over the
+	/// columns in their usual order (CPU, GPU, RAM | drives, network, fans …), each column a card of the same design, so
+	/// every value has the room of a whole column. Full-screen and dashboard designs stay one piece.
+	/// </summary>
+	private List<WidgetSlot> SplitAio(List<WidgetSlot> visible, int n)
+	{
+		int at = visible.FindIndex(w => w.Kind == WidgetKind.Overview && AioDesigns.Contains(w.Style) && !AioDesigns.Desktop(w.Style) && !AioDesigns.Dashboard(w.Style) && w.AioParts == null);
+		if (at < 0) return visible;
+		var aio = visible[at];
+		var parts = AioPartOrder.Where(p => !AioWidgetSwitches || Widgets.FirstOrDefault(w => w.Kind == p.Kind)?.Visible != false).ToList();
+		int groups = Math.Min(n, parts.Count);
+		if (groups < 2) return visible;
+		// Contiguous groups of about equal height.
+		double total = parts.Sum(p => p.Height), share = total / groups, sum = 0;
+		var split = new List<List<WidgetKind>> { new() };
+		for (int i = 0; i < parts.Count; i++)
+		{
+			int left = parts.Count - i, open = groups - split.Count;
+			if (split[^1].Count > 0 && (sum + parts[i].Height / 2 > share * split.Count || left <= open) && split.Count < groups) split.Add(new());
+			split[^1].Add(parts[i].Kind); sum += parts[i].Height;
+		}
+		var result = new List<WidgetSlot>(visible);
+		result.RemoveAt(at);
+		result.InsertRange(at, split.Select((g, i) => aio.PartOf(g, i + 1)));
+		return result;
+	}
+
 	public static double Weight(WidgetSlot w)
 	{
 		double num2 = w.Style switch
@@ -744,6 +784,7 @@ public sealed class Settings
 		{
 			return new List<List<WidgetSlot>> { visible };
 		}
+		visible = SplitAio(visible, n);
 		double[] array = new double[n];
 		foreach (WidgetSlot item in visible.Where((WidgetSlot w) => Pinned(w) >= 0))
 		{

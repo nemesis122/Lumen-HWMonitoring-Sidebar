@@ -139,6 +139,12 @@ if(args.Contains("--motion-video")) {
     double HeatAt(double t,int i){t-=i*0.3;if(t<1)return 0;if(t<6.5){var x=(t-1)/5.5;return x*x*(3-2*x);}if(t<9)return 1;var y=Math.Min((t-9)/3,1);return 1-0.8*y*y*(3-2*y);}
     var src=new DemoSource();var hist=new History();Snapshot cur=src.Read();for(int i=0;i<120;i++){cur=Heat(src.Read(),0,i);hist.Record(cur);}
     var row=new StackPanel{Orientation=Orientation.Horizontal,Spacing=20,Margin=new Thickness(20,0)};var cards=new List<Control>();
+    if(Environment.GetEnvironmentVariable("LUMEN_ESS_FIT")=="1"&&list.Length==1){
+        double Tall(bool ess){var s0=new Settings{Language="en",Glass=false,ShowNames=true,Essentials=ess};var c=Cards.Create(WidgetKind.Overview,Enum.Parse<WidgetStyle>(list[0]),0,dark,Metrics.For(Density.Fit),s0);((IWidget)c).Update(cur,hist);var b=new Border{Width=360,Padding=new Thickness(10),Child=c};b.Measure(new Size(360,double.PositiveInfinity));return b.DesiredSize.Height;}
+        Lumen.Core.Essentials.Fill=1;double goal=Math.Min(Tall(false),990);double lo=1,hi=2.2;
+        if(Tall(true)<goal-4){for(int it=0;it<14;it++){double m=(lo+hi)/2;Lumen.Core.Essentials.Fill=m;if(Tall(true)<=goal)lo=m;else hi=m;}Lumen.Core.Essentials.Fill=lo;}
+        Console.WriteLine($"fill {Lumen.Core.Essentials.Fill:0.00} goal {goal:0} got {Tall(true):0}");
+    }
     foreach(var name in list){var vs=new Settings{Language="en",Glass=false,ShowNames=true,Essentials=Environment.GetEnvironmentVariable("LUMEN_ESSENTIALS")=="1"};var card=Cards.Create(WidgetKind.Overview,Enum.Parse<WidgetStyle>(name),0,dark,Metrics.For(Density.Fit),vs);((IWidget)card).Update(cur,hist);
         cards.Add(card);row.Children.Add(new Border{Width=360,Padding=new Thickness(10),Background=Palette.Brush(dark.Surface),CornerRadius=new CornerRadius(16),Child=card,VerticalAlignment=VerticalAlignment.Top});}
     var window=new Window{Content=new Border{Background=Brushes.Black,Child=row},Width=list.Length*380+20,Height=1500};window.Show();

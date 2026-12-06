@@ -13,6 +13,12 @@ public static class Essentials
     /// <summary>Values get this much larger, labels a little.</summary>
     public const double ValueBoost = 1.25, LabelBoost = 1.1;
 
+    /// <summary>Extra enlargement of the Essentials values for Essentials Large (1 = ordinary Essentials); the sidebar raises it
+    /// while room is left below the last widget, and the gallery tool sets it for videos.</summary>
+    public static double Fill { get; set; } = 1.0;
+    public static double ValuesNow => ValueBoost * Fill;
+    public static double LabelsNow => LabelBoost * (1 + (Fill - 1) * 0.6);
+
     private static readonly Regex AioDetail = new(
         @"^aio\.(rails(\..*)?|board(\..*)?|performance\..*|cpu\.(clock|voltage|power)|gpu\.[^.]+\.(hotspot|junction|voltage|power|clock|vram)" +
         @"|system\.ram\.(used|free|total|history)|drives\.[^.]+\.(read|write|used|life|hours|activity)|drives\.history|network\.(link|ping|jitter|loss|history)" +

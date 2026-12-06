@@ -79,10 +79,11 @@ public sealed class SidebarView : Border
 
 	public event Action? ElevateRequested;
 
-	public SidebarView(Settings settings, Palette palette)
+	public SidebarView(Settings settings, Palette palette, bool growValues = true)
 	{
 		SidebarView sidebarView = this;
 		p = palette;
+		this.growValues = growValues;
 		this.settings = settings;
 		this.metrics = Metrics.For(settings.Density);
 		Ui.Modern = settings.Modern;
@@ -189,6 +190,9 @@ public sealed class SidebarView : Border
 		bool desktop = settings.FullScreen && !settings.Horizontal && settings.Widgets.Any(w => w.Visible && NeoDesigns.Contains(w.Style) && NeoDesigns.For(w.Style).Kind == NeoDesigns.Family.Desk);
 		bool flag2 = (settings.Density == Density.Fit || settings.Horizontal) && !desktop;
 		fit = new FitPanel(lists, settings.TextScale, flag2, metrics.Gap);
+		// Essentials Large (6.2): the values grow until the sidebar is full.
+		essentialsFill = growValues && settings.EssentialsLarge && flag2 && (settings.Essentials || settings.Widgets.Any(w => w.Visible && w.Essentials == true));
+		essentialsScale = essentialsFill ? rememberedScale : 1.0;
 		BuildCards();
 		Control item = (settings.Horizontal ? barRows : (flag2 ? ((Control)fit) : ((Control)new ScrollViewer
 		{
@@ -300,6 +304,7 @@ public sealed class SidebarView : Border
 		Dispatcher.UIThread.Post(delegate
 		{
 			metrics = next;
+			fillSteps = 0;
 			BuildCards();
 			if (last != null)
 			{
@@ -315,7 +320,19 @@ public sealed class SidebarView : Border
 		return Math.Min(maximumWidth, (s.Width * (double)columnCount + (double)(columnCount - 1) * Metrics.For(s.Density).Gap) * num);
 	}
 
+	// The grown Essentials values: the widgets read them while they are built and on every update.
+	private double essentialsScale = 1.0;
+	private static double rememberedScale = 1.0;
+
 	private void BuildCards()
+	{
+		// Only the sidebar itself grows them (the phone picture shares the setting).
+		if (essentialsFill) Lumen.Core.Essentials.Fill = essentialsScale;
+		else if (growValues) Lumen.Core.Essentials.Fill = 1.0;
+		BuildCardsNow();
+	}
+
+	private void BuildCardsNow()
 	{
 		Diagnostics.SetLayout(settings, page, $"build widgets; compacted={compacted}");
 		widgets.Clear();
@@ -646,8 +663,37 @@ public sealed class SidebarView : Border
 		}
 	}
 
+	private bool essentialsFill;
+	private readonly bool growValues;
+	private int fillSteps;
+	private double fillHeight;
+
+	// Essentials Large: the values take the room the design leaves. They grow while the whole sidebar still fits at about
+	// its own size (up to about a tenth smaller), and step back once it would have to shrink more than that.
+	private bool GrowEssentials()
+	{
+		if (!essentialsFill || fit == null || last == null) return false;
+		// A new sidebar height starts the search again; otherwise a few steps settle it and the values stay put.
+		if (Math.Abs(fit.Bounds.Height - fillHeight) > 2) { fillHeight = fit.Bounds.Height; fillSteps = 0; }
+		if (fillSteps >= 12) return false;
+		double f = essentialsScale, next = f;
+		if (fit.LastScale < 0.90) next = Math.Max(1.0, f * Math.Max(0.85, fit.LastScale + 0.05));
+		else if (fit.LastScale > 0.94 || fit.LastSpare > 0.02) next = Math.Min(2.2, f * (1.0 + Math.Max(0.0, fit.LastScale - 0.92) * 2.5 + fit.LastSpare));
+		if (Math.Abs(next - f) < 0.01) { fillSteps = 12; return false; }
+		fillSteps++;
+		essentialsScale = rememberedScale = next;
+		return true;
+	}
+
 	public void Update(Snapshot s, History h)
 	{
+		// Several steps at once (each one built and laid out), so the values settle within a second or two.
+		for (int k = 0; k < 4 && GrowEssentials(); k++)
+		{
+			BuildCards();
+			foreach (IWidget widget in widgets) widget.Update(last!, lastHistory);
+			UpdateLayout();
+		}
 		last = s;
 		lastHistory = h;
 		backdrop?.Feed(s);

@@ -28,6 +28,9 @@ public sealed class FitPanel : Panel
 
 	private readonly double scale;
 
+	/// <summary>Essentials Large reads these after each measure: the scale used against the one set, and the share of the height left free.</summary>
+	public double LastSpare { get; private set; }
+	public double LastScale { get; private set; } = 1.0;
 	private readonly bool fill;
 
 	private readonly bool stretchContent;
@@ -535,6 +538,8 @@ public sealed class FitPanel : Panel
 		bool scaleChanged = !double.IsFinite(applied) || Math.Abs(s - applied) > 0.001;
         // Arrange must use the exact scale used for measuring, even below the notification threshold.
         applied = s;
+		LastScale = s / Math.Max(0.01, scale);
+		LastSpare = flag && height > 0 ? Math.Max(0.0, (height - natural * s) / height) : 0.0;
 		if (scaleChanged)
 		{
 			this.Fitted?.Invoke(s);

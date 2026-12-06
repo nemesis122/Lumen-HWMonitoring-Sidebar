@@ -78,10 +78,12 @@ public class ThemeAndSizeReachTests
         var slot = s.Widgets.First(w => w.Kind == WidgetKind.Overview);
         var win = new SettingsWindow(s, Palette.For(true, false), () => { }, () => new[] { "Demo" }, new IntegratedGraphicsOptionTests.TestPlatform());
         var field = typeof(SettingsWindow).GetField("expanded", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static)!;
-        var open = (HashSet<WidgetKind>)field.GetValue(field.IsStatic ? null : win)!; open.Add(WidgetKind.Overview);
+        var open = (HashSet<WidgetKind>)field.GetValue(field.IsStatic ? null : win)!; open.Add(WidgetKind.Overview); open.Add(WidgetKind.Cpu);
         var rows = (Control)typeof(SettingsWindow).GetMethod("WidgetRow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(win, new object[] { new List<WidgetSlot> { slot }, 0, new StackPanel() })!;
-        bool found = rows.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text == "Graphic size");
+        // The widget's settings open in the panel beside the list (6.2).
+        typeof(SettingsWindow).GetMethod("Build", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(win, null);
+        bool found = win.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text == "Graphic size");
         win.Close();
         return found;
     }

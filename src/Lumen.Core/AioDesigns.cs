@@ -186,8 +186,11 @@ public static class AioDesigns
     /// <summary>An AIO card shows a part only while its widget is switched on.</summary>
     public static bool SwitchedOn(Settings settings,string key)
     {
+        var kind=SwitchFor(key);
+        // 6.2: one of several AIO cards (columns) shows only its own parts.
+        if(kind!=null&&settings.ActiveWidget?.AioParts is {Count:>0} parts&&!parts.Contains(kind.Value))return false;
         if(!settings.AioWidgetSwitches)return true;
-        var kind=SwitchFor(key);if(kind==null)return true;
+        if(kind==null)return true;
         var widget=settings.Widgets.FirstOrDefault(w=>w.Kind==kind);return widget==null||widget.Visible;
     }
     /// <summary>Choosing an AIO design shows every hardware part; the user then switches parts off.</summary>
@@ -257,7 +260,7 @@ public static class AioDesigns
                 ShowTitle = presentation.ShowTitle, ShowHardware = presentation.ShowHardware,
                 Name = presentation.Name, HardwareName = presentation.HardwareName, Accent = presentation.Accent,
                 HiddenSensors = (overview ?? slot).HiddenSensors.Where(k => k.StartsWith("aio.")).ToList(),
-                AioEnabledSensors = (overview ?? slot).AioEnabledSensors?.ToList() ?? new() });
+                AioEnabledSensors = (overview ?? slot).AioEnabledSensors?.ToList() ?? new(), AioDefaults = (overview ?? slot).AioDefaults });
         }
         return result;
     }

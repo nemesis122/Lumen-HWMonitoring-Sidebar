@@ -14,7 +14,7 @@ namespace Lumen.App;
 /// to orange as it gets hot. Every change glides, so the picture never jumps. Draws nothing the cards need; it only paints
 /// under them and never takes clicks.
 /// </summary>
-public sealed class LiveBackdrop : Control, IMotionArt
+public sealed partial class LiveBackdrop : Control, IMotionArt
 {
 	private sealed class Bubble
 	{
@@ -81,6 +81,7 @@ public sealed class LiveBackdrop : Control, IMotionArt
 		energy += (energyTarget - energy) * ease;
 		heat += (heatTarget - heat) * ease;
 		phase += dt * (0.8 + 3.2 * energy);
+		if (kind != "ocean") { MoveScene(dt); InvalidateVisual(); return; }
 		double height = Math.Max(1.0, Bounds.Height);
 		double surface = 1.0 - level;
 		foreach (Bubble b in bubbles)
@@ -107,6 +108,7 @@ public sealed class LiveBackdrop : Control, IMotionArt
 	{
 		double w = Bounds.Width, h = Bounds.Height;
 		if (w <= 0.0 || h <= 0.0) return;
+		if (kind != "ocean") { DrawScene(context, w, h); return; }
 		context.FillRectangle(new LinearGradientBrush
 		{
 			StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),

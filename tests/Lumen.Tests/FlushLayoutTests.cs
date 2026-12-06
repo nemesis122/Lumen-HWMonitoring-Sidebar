@@ -56,7 +56,8 @@ public class FlushLayoutTests
             window.Close();
             return (ends, most, h, string.Join("\n", log));
         });
-        Assert.Equal(AioDesigns.Contains(style)?1:2, bottoms.Count);
+        // 6.2: an AIO design is spread over both columns too; only full-screen and dashboard designs stay one piece.
+        Assert.Equal(AioDesigns.Contains(style)&&(AioDesigns.Desktop(style)||AioDesigns.Dashboard(style))?1:2, bottoms.Count);
         if(bottoms.Count==2)Assert.True(Math.Abs(bottoms[0] - bottoms[1]) <= 4.0, $"{style}: bottoms {bottoms[0]:0.0} / {bottoms[1]:0.0}");
         Assert.True(bottoms.Min() >= height - 20, $"{style}: columns end at {bottoms.Min():0.0} of {height:0}");
         Assert.True(move <= 4.0, $"{style}: widgets moved by {move:0.0} px between updates\n{trace}");

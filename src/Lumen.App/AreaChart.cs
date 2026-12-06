@@ -33,7 +33,9 @@ public sealed class AreaChart : Control, IColourGraph
 		Values = values;
 		Color = color;
 		double target = Max ?? Math.Max(1E-09, values.Where(double.IsFinite).DefaultIfEmpty(1.0).Max() * 1.15);
-		double from = shownMax.GetValueOrDefault(target);
+		// 6.2: a higher reading takes the new top of the scale at once; only a lower one glides. Gliding up from the old,
+		// smaller top drew the new value far above the chart for a moment ("the values jump so high" with Full motion).
+		double from = Math.Max(shownMax.GetValueOrDefault(target), target);
 		double fromShift = (flag ? 1.0 : shift);
 		Motion.Run(this, flag ? Motion.ScrollDuration : Motion.Duration, delegate(double t)
 		{

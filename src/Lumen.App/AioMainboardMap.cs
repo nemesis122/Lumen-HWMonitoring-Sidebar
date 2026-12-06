@@ -359,7 +359,7 @@ public sealed class MainboardMapWindow : Window
     {
         var original=settings.Widgets.FirstOrDefault(w=>w.Kind==WidgetKind.Overview);
         var slot=new WidgetSlot{Kind=WidgetKind.Overview,Style=WidgetStyle.AioMainboardMap,
-            HiddenSensors=original?.HiddenSensors.ToList()??new(),AioEnabledSensors=original?.AioEnabledSensors.ToList()??new()};
+            HiddenSensors=original?.HiddenSensors.ToList()??new(),AioEnabledSensors=original?.AioEnabledSensors.ToList()??new(),AioDefaults=original?.AioDefaults??""};
         card=new AioTile(slot.Style,palette,Metrics.For(settings.Density),settings);card.Own(slot,0);
         Background=Palette.Brush(palette.Surface);
         Content=new ScrollViewer{Content=new StackPanel{Margin=new Thickness(12),Children={card}},

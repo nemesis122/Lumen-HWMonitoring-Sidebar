@@ -18,7 +18,7 @@ public class RegisterTests
     static IEnumerable<T> Within<T>(Control root) where T : class => root.GetLogicalDescendants().OfType<T>();
     static string[] Names(Control group) => Within<CheckBox>(group).Where(c => c.Name?.StartsWith("widget-") == true).Select(c => (string)c.Content!).ToArray();
     static string[] Text(Control root) => Within<TextBlock>(root).Select(t => t.Text ?? "").ToArray();
-    static Control[] Groups(SettingsWindow window) => Call<Control[]>(window, "WidgetsPage").Skip(2).ToArray();
+    static Control[] Groups(SettingsWindow window) => Call<Control[]>(window, "WidgetsPage").Where(c => c.Tag as string is "widget-group" or "widget-hidden").ToArray();
     static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     static SettingsWindow Editor(Settings s, Action? changed = null)
     {
@@ -117,10 +117,12 @@ public class RegisterTests
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(2, s.Widgets.Single(w => w.Kind == WidgetKind.Cooling).Page);
             // Page heading, introduction and design picker come before the register groups.
-            var groups = content.Children.Skip(3).ToArray();
+            // 6.2: with a widget opened, the list and its settings panel stand side by side in one grid.
+            var page = content.Children.Skip(1).SelectMany(c => c is Grid both && both.Children.Count == 2 && both.Children[0] is StackPanel left ? left.Children.ToList() : new List<Control> { c }).ToList();
+            var groups = page.Where(c => c.Tag as string == "widget-group").ToArray();
             Assert.Empty(Names(groups[0]));
             Assert.Equal(new[] { "Cooling and mainboard" }, Names(groups[1]));
-            Assert.Contains(Text(groups[1]), t => t.StartsWith("Register 2: Same ·"));
+            Assert.Contains(Text(content), t => t.StartsWith("Register 2: Same ·"));
 
             s.PageNames[1] = "Information";
             Call<object?>(window, "Build");

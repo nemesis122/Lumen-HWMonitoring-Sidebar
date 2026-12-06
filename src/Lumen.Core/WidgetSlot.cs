@@ -34,9 +34,26 @@ public sealed class WidgetSlot
 
     [System.Text.Json.Serialization.JsonIgnore] public double Hero => HeroScale * WidgetScale * Boost;
 
-    [System.Text.Json.Serialization.JsonIgnore] public double Labels => LabelScale * WidgetScale * (Boost > 1 ? Lumen.Core.Essentials.LabelBoost : 1);
+    [System.Text.Json.Serialization.JsonIgnore] public double Labels => LabelScale * WidgetScale * (Boost > 1 ? Lumen.Core.Essentials.LabelsNow : 1);
 
     public List<string> HiddenSensors { get; set; } = new();
+    /// <summary>6.2: the design whose starting selection of sensors the AIO keeps ("" until the first AIO design is chosen).
+    /// It stays when the design changes, so the sensors the user picked stay picked; "Recommended selection" sets it anew.</summary>
+    public string AioDefaults { get; set; } = "";
+    /// <summary>6.2: with 2–6 columns an AIO design is shown as several cards, each with some of the parts (CPU, GPU …);
+    /// null for the whole AIO. Never saved.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public List<WidgetKind>? AioParts { get; set; }
+    /// <summary>The same widget (same settings, same sensor lists) showing only <paramref name="parts"/>, in column <paramref name="column"/>.</summary>
+    public WidgetSlot PartOf(IEnumerable<WidgetKind> parts, int column)
+    {
+        var copy = (WidgetSlot)MemberwiseClone();
+        copy.AioParts = parts.ToList(); copy.Column = column;
+        return copy;
+    }
+    /// <summary>The design whose starting selection counts: the remembered one, else the current design.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public WidgetStyle DefaultsStyle => Enum.TryParse<WidgetStyle>(AioDefaults, out var d) && AioDesigns.Contains(d) ? d : Style;
     public List<string> AioEnabledSensors { get; set; } = new();
 
 	public int Column { get; set; }

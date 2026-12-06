@@ -50,7 +50,7 @@ public sealed partial class AioTile : Border, IWidget, INamed
         if(slot==null||slot.Style!=designStyle)
         {
             var original=slot??new WidgetSlot {Kind=WidgetKind.Overview};
-            slot=new WidgetSlot {Kind=WidgetKind.Overview,Style=designStyle,HiddenSensors=original.HiddenSensors,AioEnabledSensors=original.AioEnabledSensors,
+            slot=new WidgetSlot {Kind=WidgetKind.Overview,Style=designStyle,HiddenSensors=original.HiddenSensors,AioEnabledSensors=original.AioEnabledSensors,AioDefaults=original.AioDefaults,
                 WidgetScale=original.WidgetScale,HeroScale=original.HeroScale,GraphicScale=original.GraphicScale,ValueScale=original.ValueScale,
                 LabelScale=original.LabelScale,ShowHardware=original.ShowHardware,ShowTitle=original.ShowTitle,Name=original.Name,
                 HardwareName=original.HardwareName,Accent=original.Accent,DriveOrder=original.DriveOrder};
