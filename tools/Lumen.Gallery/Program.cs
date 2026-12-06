@@ -124,6 +124,40 @@ if(args.Contains("--desk-video")) {
     }
     return;
 }
+if(args.Contains("--sidebar-video")) {
+    // 6.3 video: the whole sidebar as the app draws it while the load climbs and falls.
+    // LUMEN_SV = name:style:essentials(0 off,1 on,2 large):columns:live background:frames:height, several separated by ';'.
+    L.Use("en");Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;Motion.Enabled=true;MotionClock.Animate=true;MotionClock.BatteryProbe=()=>false;MotionClock.Covered=false;
+    Snapshot Hot(Snapshot b,double h,int i){
+        var r=new Random(i*31+7);var cores=b.Cpu!.CoreLoads.Select((c,k)=>Math.Clamp(h*100*(0.75+0.5*r.NextDouble())+(k%5==0?8:0),1,100)).ToArray();
+        var cpu=b.Cpu with{Temperature=36+58*h,Load=4+94*h,CoreLoads=cores,ClockMhz=3700+1100*h,PowerW=35+110*h,FanRpm=700+1500*h};
+        var g=b.Gpus.ToArray();g[0]=g[0] with{Temperature=36+50*h,HotSpot=46+58*h,Load=3+96*h,PowerW=30+290*h,FanRpm=h>0.15?900+1900*h:0,ClockMhz=1500+500*h};
+        var fans=b.Fans?.Select(f=>f with{Rpm=f.Rpm<=0?0:f.Rpm*(0.6+1.6*h)}).ToArray();
+        return b with{Cpu=cpu,Gpus=g,Fans=fans!,Memory=b.Memory! with{UsedGb=9+19*h},Network=b.Network! with{DownloadBytesPerSecond=3e6+110e6*h*r.NextDouble()+20e6*h}};
+    }
+    foreach(var spec in Environment.GetEnvironmentVariable("LUMEN_SV")!.Split(';',StringSplitOptions.RemoveEmptyEntries)){
+        var f=spec.Split(':');string name=f[0];var style=Enum.Parse<WidgetStyle>(f[1]);int ess=int.Parse(f[2]),cols=int.Parse(f[3]);string live=f[4];int frames=int.Parse(f[5]);double height=double.Parse(f[6]);
+        var dir=Path.Combine(output,name);Directory.CreateDirectory(dir);
+        var s=Settings.Starter();s.Language="en";s.Glass=false;DesignWidgetSelection.Apply(s,style);s.Width=340;s.Columns=cols;s.Essentials=ess>0;s.EssentialsLarge=ess==2;s.LiveBackground=live;
+        var hardware=new[]{WidgetKind.Cpu,WidgetKind.Gpu,WidgetKind.Memory,WidgetKind.Drives,WidgetKind.Network,WidgetKind.Cooling,WidgetKind.Overview};
+        foreach(var w in s.Widgets) if(!hardware.Contains(w.Kind)) w.Visible=false;
+        bool fs=f.Length>7&&f[7]=="fs";
+        if(fs){s.HiddenValues.Clear();AioDesigns.ShowAllParts(s);foreach(var w in s.Widgets)w.HiddenSensors.Clear();foreach(var slot in s.Widgets.Where(w=>AioDesigns.Hardware(w.Kind)))slot.Style=style;s.FullScreen=true;s.Floating=false;s.Columns=1;}
+        Settings.Normalize(s);
+        var p=Palette.For(s,true,null);var src=new DemoSource();var hist=new History();for(int i=0;i<120;i++)hist.Record(Hot(src.Read(),.25,i));
+        var view=new SidebarView(s,p);
+        var window=new Window{Content=view,Width=fs?1920:SidebarView.WindowWidth(s),Height=height,SystemDecorations=SystemDecorations.None,Background=Brushes.Black};window.Show();
+        for(int k=0;k<4;k++){view.Update(Hot(src.Read(),.25,k),hist);Dispatcher.UIThread.RunJobs();}
+        for(int j=0;j<frames;j++){
+            double t=j/(double)frames,h=.2+.75*Math.Sin(Math.PI*t);
+            if(j%15==0){var snap=Hot(src.Read(),h,j);hist.Record(snap);view.Update(snap,hist);}
+            MotionClock.Step(1.0/30);Motion.Pump();Dispatcher.UIThread.RunJobs();
+            using var frame=window.CaptureRenderedFrame()!;frame.Save(Path.Combine(dir,$"f{j:0000}.png"));
+        }
+        window.Close();Console.WriteLine(name);
+    }
+    return;
+}
 if(args.Contains("--motion-video")) {
     // Frames of the animated designs as the app draws them: readings climb from idle to full load and back once per second,
     // every frame advances the motion clock by 1/30 s.

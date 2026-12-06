@@ -6,7 +6,7 @@ A portable hardware-monitoring sidebar for Windows 10 and 11 with **399 designs*
 
 ## New in 6.3.1
 
-**Core bars are back:** the CPU cores are bars again that fill with the load (Isometric, Case, Black/Redline and dashboard designs). [6.3.1 release notes](docs/release-notes/v6.3.1.md)
+**Core bars are back:** the CPU cores are bars again that fill with the load (all sidebar designs; the full-screen designs keep their tiles). [6.3.1 release notes](docs/release-notes/v6.3.1.md)
 
 ## New in 6.3.0
 

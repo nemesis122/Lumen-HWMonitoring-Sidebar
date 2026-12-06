@@ -229,7 +229,7 @@ public sealed partial class AioTile
     private Control? CyberCores()
     {
         if (lastCoreLoads.Count < 2 || !AioReadings.Selected(settings, "aio.cpu.coreloads") || Rs("CPU").Length == 0) return null;
-        coreBars = new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tint = NA, Heatmap = true, Tag = "graphic" };
+        coreBars = new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tint = NA, Tag = "graphic" }; // 6.3.1: bars that fill with the load (the full-screen designs keep their tiles)
         TextColours.Bind(coreBars, "aio.cpu.coreloads");
         var caption = NText(Cyber ? "THREAD_MATRIX" : Upper ? L.T("Cores").ToUpperInvariant() : L.T("Cores"), 10.5, Cyber || Glowing ? NA : nLabel, true); TextFonts.Mark(caption, TextRole.Title);
         return Stack(6, caption, coreBars);
