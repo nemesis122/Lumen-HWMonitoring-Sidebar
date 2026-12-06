@@ -129,7 +129,7 @@ public sealed partial class AioTile
         var list = rows.ToArray();
         TextBlock Label(AioReading r)
         {
-            var label = Text(IsoLabel(r), size - 2, muted); label.TextWrapping = TextWrapping.NoWrap; label.VerticalAlignment = VerticalAlignment.Center;
+            var label = Text(IsoLabel(r), size >= 12 ? size - 1 : size - 2, muted); // 6.2: 11 at 12 (10 showed at 8 px in the red variant) label.TextWrapping = TextWrapping.NoWrap; label.VerticalAlignment = VerticalAlignment.Center;
             label.MaxWidth = center ? 92 : 62; label.TextTrimming = TextTrimming.CharacterEllipsis; return label;
         }
         TextBlock Value(AioReading r)
@@ -165,7 +165,7 @@ public sealed partial class AioTile
 
     private TextBlock IsoModel(string model, bool center)
     {
-        var m = Text(model, 10, muted); m.TextTrimming = TextTrimming.CharacterEllipsis; m.TextWrapping = TextWrapping.NoWrap;
+        var m = Text(model, 10, muted); m.TextTrimming = TextTrimming.CharacterEllipsis; m.TextWrapping = TextWrapping.Wrap; m.MaxLines = 2; // 6.2: a long name ("Radeon 780M Graphics") takes a second line instead of "…"
         if (center) { m.HorizontalAlignment = HorizontalAlignment.Center; m.TextAlignment = TextAlignment.Center; }
         return m;
     }

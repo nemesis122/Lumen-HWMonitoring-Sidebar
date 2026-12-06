@@ -566,7 +566,7 @@ public sealed partial class AioTile
             var value = NV(f, Cyber ? 20 : Fam == NeoDesigns.Family.Matrix ? 19 : 17); formats[value] = row => row.Number.HasValue ? Format.Number(row.Number) : "—"; value.Text = formats[value](f);
             value.HorizontalAlignment = HorizontalAlignment.Center;
             var name = NText(Upper ? Naming.Short(Translate(L.T(f.Label))).ToUpperInvariant() : Naming.Short(Translate(L.T(f.Label))), 9.5, nLabel, true); name.HorizontalAlignment = HorizontalAlignment.Center;
-            name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.NoWrap;
+            name.TextTrimming = TextTrimming.CharacterEllipsis; name.TextWrapping = TextWrapping.Wrap; name.MaxLines = 2; name.TextAlignment = TextAlignment.Center; // 6.2: "CHIP FAN" on two lines in the wide 8-bit font instead of "CHIP FA…"
             var cell = Stack(2);
             if (neo.Parts && Cyber) cell.Children.Add(NPart(FanArt[i % FanArt.Length], 36));
             cell.Children.Add(Fit(value)); cell.Children.Add(name);

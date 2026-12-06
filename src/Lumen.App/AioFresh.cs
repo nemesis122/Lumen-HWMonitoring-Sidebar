@@ -342,7 +342,7 @@ public sealed partial class AioTile
                 {
                     if (i.R == null) return;
                     var b = ArtCoolantLoop.Blocks[at];
-                    var text = Stack(0, Centred(Fit(GValue(i.R, 30))), Centred(Caption(i.Caption + (at == 0 ? " BLOCK" : " BLOCK"), NAcc(i.Colour), 10, 1.6)));
+                    var text = Stack(0, Centred(Fit(GValue(i.R, 30))), Centred(Caption(i.Caption + (at == 0 ? " BLOCK" : " BLOCK"), NAcc(i.Colour), 10.5, 1.6)));
                     text.VerticalAlignment = VerticalAlignment.Center;
                     var frame = new Border { Width = b.Width - 16, Height = b.Height - 12, Child = text };
                     Canvas.SetLeft(frame, b.X + 8); Canvas.SetTop(frame, b.Y + 6); canvas.Children.Add(frame);

@@ -315,7 +315,7 @@ public sealed partial class AioTile
             var head = Ui.Columns("Auto,*", Text(title, 15, color), temp == null ? new Border() : FitRight(MainTemp(temp, 26, color))); head.ColumnSpacing = 6;
             // CPU and GPU art share one slot of the same height, so both titles and readings start on the same line.
             var body = Stack(5, ArtSlot(cpu ? "cpu" : "gpu", 86), head);
-            if (model.Length > 0) { var m = Text(model, 10, muted); m.TextTrimming = TextTrimming.CharacterEllipsis; m.TextWrapping = TextWrapping.NoWrap; body.Children.Add(m); }
+            if (model.Length > 0) { var m = Text(model, 10, muted); m.TextTrimming = TextTrimming.CharacterEllipsis; m.TextWrapping = TextWrapping.Wrap; m.MaxLines = 2; body.Children.Add(m); }
             if (load != null) body.Children.Add(LoadLine(load, color, 13));
             var pills = rows.Where(r => r.Key.EndsWith(".hotspot") || r.Key.EndsWith(".junction")).ToArray();
             foreach (var pill in pills) body.Children.Add(Pill(pill, pill.Key.EndsWith(".hotspot") ? Coral : Purple, 13));

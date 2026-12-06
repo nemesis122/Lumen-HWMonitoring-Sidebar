@@ -149,7 +149,7 @@ public sealed partial class AioTile
                     if (ram.R != null) { At(c, RigPart("ram", 70, 52), 10, 104); Spoke(new Point(70, 140)); At(c, Box(ram.R, "RAM", 76, 19), 8, 50); }
                     if (gpu.R != null) { At(c, RigPart("gpu", 76, 58), 246, 100); Spoke(new Point(256, 140)); At(c, Box(gpu.R, Name(gpu, "GPU"), 76, 19), 246, 46); }
                     if (ssd.R != null) { At(c, RigPart("ssd", 70, 46), 14, 240); Spoke(new Point(70, 250)); At(c, Box(ssd.R, Name(ssd, "SSD"), 76, 19), 8, 292); }
-                    if (fan != null) { At(c, RigPart("fan0", 62, 56), 254, 232); Spoke(new Point(262, 250)); At(c, Box(fan, fanName, 84, 15), 240, 292); }
+                    if (fan != null) { At(c, RigPart("fan0", 62, 56), 254, 232); Spoke(new Point(262, 250)); At(c, Box(fan, fanName, 88, 16), 238, 292); }
                 }));
                 break;
             default: // RedBank

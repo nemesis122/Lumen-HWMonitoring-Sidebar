@@ -88,7 +88,7 @@ public sealed partial class AioTile
         var kind=EditionKind(part.Id);var owner=source.Widgets.FirstOrDefault(w=>w.Kind==kind);
         if(part.Model.Length>0 && settings.ShowNames && slot?.ShowHardware!=false && owner?.ShowHardware!=false)
         {
-            var model=EditionText(part.Model,9,C("#9FB0BE"));model.TextWrapping=TextWrapping.Wrap;ToolTip.SetTip(model,part.Model);stack.Children.Add(model);
+            var model=EditionText(part.Model,9.5,C("#9FB0BE"));model.TextWrapping=TextWrapping.Wrap;ToolTip.SetTip(model,part.Model);stack.Children.Add(model);
         }
         stack.Children.Add(body);
         var frame=new Border{Child=stack,Padding=new Thickness(10),CornerRadius=new CornerRadius(look.Layout==Edition.Nvidia?10:look.Layout==Edition.Intel?5:7),

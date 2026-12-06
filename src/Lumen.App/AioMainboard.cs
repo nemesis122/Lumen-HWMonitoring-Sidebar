@@ -37,7 +37,7 @@ public sealed partial class AioTile
             if (model.Length > 0)
             {
                 var name = Text(model, 10, muted);
-                name.TextWrapping = TextWrapping.NoWrap;
+                name.TextWrapping = TextWrapping.Wrap; name.MaxLines = 2; // 6.2: second line instead of "…"
                 name.TextTrimming = TextTrimming.CharacterEllipsis;
                 ToolTip.SetTip(name, model);
                 body.Children.Add(name);
