@@ -17,7 +17,7 @@ public sealed partial class AioTile
     private Control? ReactorCores()
     {
         if (lastCoreLoads.Count < 2 || !AioReadings.Selected(settings, "aio.cpu.coreloads") || Rs("CPU").Length == 0) return null;
-        coreBars = new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Rings = true, Tag = "graphic" };
+        coreBars = new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tag = "graphic" }; // 6.3.1: bars, as in the other designs
         TextColours.Bind(coreBars, "aio.cpu.coreloads");
         var caption = NText(L.T("CPU cores").ToUpperInvariant(), 10.5, nLabel, true); caption.LetterSpacing = 1.6; TextFonts.Mark(caption, TextRole.Title);
         return Stack(8, caption, coreBars);

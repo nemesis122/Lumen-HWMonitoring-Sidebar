@@ -75,8 +75,11 @@ public sealed partial class AioTile
         }
         if (lastCoreLoads.Count >= 2 && AioReadings.Selected(settings, "aio.cpu.coreloads") && Rs("CPU").Length > 0)
         {
-            mainboardCores = new MainboardCoreGrid(ink, muted, track, Cyan) { Loads = lastCoreLoads,PreferSingleRow=wideCores };
-            var module=Module("CORES", "cpu", new Control[] { Text("Load %", 10, muted), mainboardCores });
+            // 6.3.1: bars, as in the other designs; the full-screen Mainboard keeps its core grid.
+            Control cores;
+            if (AioDesigns.Desktop(style)) cores = mainboardCores = new MainboardCoreGrid(ink, muted, track, Cyan) { Loads = lastCoreLoads,PreferSingleRow=wideCores };
+            else cores = coreBars = new AioCoreBars(ink, muted, track) { Loads = lastCoreLoads, Tint = Cyan, Tag = "graphic" };
+            var module=Module("CORES", "cpu", new Control[] { Text("Load %", 10, muted), cores });
             if(wideCores)coreRow=module;else right.Children.Add(module);
         }
         if (R("ram", "System") is { } ram)

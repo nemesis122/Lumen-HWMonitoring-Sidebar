@@ -24,8 +24,7 @@ public class MainboardMapTests
             foreach(double width in new[]{440d,360d,260d,440d})
             {
                 window.Width=width;Dispatcher.UIThread.RunJobs();using var frame=window.CaptureRenderedFrame();
-                var bars=card.GetLogicalDescendants().OfType<MainboardCoreGrid>().Single();
-                Assert.True(bars.PreferSingleRow);Assert.Equal(width>=360?16:8,bars.VisibleColumns);
+                var bars=card.GetLogicalDescendants().OfType<AioCoreBars>().Single(); // 6.3.1: the cores as bars
                 Assert.Equal(expected,card.GetLogicalDescendants().OfType<TextBlock>().Select(SensorDetails.KeyOf).Where(k=>k.Length>0).Order());
                 Border Module(string key)=>card.GetLogicalDescendants().OfType<TextBlock>().Single(t=>SensorDetails.KeyOf(t)==key)
                     .GetLogicalAncestors().OfType<Border>().First(b=>Equals(b.Tag,"aio-section"));
@@ -38,9 +37,9 @@ public class MainboardMapTests
                 Assert.True(bars.Bounds.Width>card.Bounds.Width*.8);
             }
             card.Update(snapshot with{Cpu=snapshot.Cpu! with{CoreLoads=Enumerable.Repeat(73d,16).ToArray()}},history);
-            Assert.All(card.GetLogicalDescendants().OfType<MainboardCoreGrid>().Single().Loads,v=>Assert.Equal(73,v));
+            Assert.All(card.GetLogicalDescendants().OfType<AioCoreBars>().Single().Loads,v=>Assert.Equal(73,v));
             WidgetSensors.Select(settings,slot,"aio.cpu.coreloads",false,snapshot);card.Update(snapshot,history);
-            Assert.Empty(card.GetLogicalDescendants().OfType<MainboardCoreGrid>());
+            Assert.Empty(card.GetLogicalDescendants().OfType<AioCoreBars>());
             Assert.Contains("aio.cpu.temp",SensorDetails.VisibleKeys(card));
         }
         finally{window.Close();}

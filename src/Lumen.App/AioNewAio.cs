@@ -18,13 +18,13 @@ public sealed partial class AioTile
         if (lastCoreLoads.Count < 2 || !AioReadings.Selected(settings, "aio.cpu.coreloads") || Rs("CPU").Length == 0) return null;
         var bars = Fam switch
         {
-            NeoDesigns.Family.AioRx => new AioCoreBars(nInk, nLabel, nTrack) { Rings = true },
-            NeoDesigns.Family.AioCockpit => new AioCoreBars(nInk, nLabel, nTrack) { Needles = true },
-            NeoDesigns.Family.AioPower or NeoDesigns.Family.AioCans or NeoDesigns.Family.AioLava => new AioCoreBars(nInk, nLabel, nTrack) { Cells = true },
-            NeoDesigns.Family.AioCyl or NeoDesigns.Family.AioCoffee => new AioCoreBars(nInk, nLabel, nTrack) { Cylinders = true },
-            NeoDesigns.Family.AioThermo => new AioCoreBars(nInk, nLabel, nTrack) { LightStyle = "neon" },
-            NeoDesigns.Family.AioSolar => new AioCoreBars(nInk, nLabel, nTrack) { LightStyle = "bulbs" },
-            _ => new AioCoreBars(nInk, nLabel, nTrack) { LightStyle = "leds", Tint = Color.Parse("#FF8A2A") }
+            NeoDesigns.Family.AioRx => new AioCoreBars(nInk, nLabel, nTrack),   // 6.3.1: bars in every family (the user's choice)
+            NeoDesigns.Family.AioCockpit => new AioCoreBars(nInk, nLabel, nTrack),
+            NeoDesigns.Family.AioPower or NeoDesigns.Family.AioCans or NeoDesigns.Family.AioLava => new AioCoreBars(nInk, nLabel, nTrack),
+            NeoDesigns.Family.AioCyl or NeoDesigns.Family.AioCoffee => new AioCoreBars(nInk, nLabel, nTrack),
+            NeoDesigns.Family.AioThermo => new AioCoreBars(nInk, nLabel, nTrack),
+            NeoDesigns.Family.AioSolar => new AioCoreBars(nInk, nLabel, nTrack),
+            _ => new AioCoreBars(nInk, nLabel, nTrack) { Tint = Color.Parse("#FF8A2A") }
         };
         bars.Loads = lastCoreLoads; bars.Tag = "graphic"; coreBars = bars;
         TextColours.Bind(coreBars, "aio.cpu.coreloads");
