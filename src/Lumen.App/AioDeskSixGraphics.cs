@@ -134,7 +134,10 @@ public sealed class ArtSynthwave : ArtMotion
 		c.DrawRectangle(BlackDraw.B(Color.Parse("#07020E")), null, new Rect(0.0, num, width, height - num));
 		double num2 = Math.Min(width, height) * 0.2;
 		Point center = new Point(width / 2.0, num - num2 * 0.35);
+		// 6.2: the sun and the grid shine through the cards: at half strength the white values on top of them stay readable
+		// (at full strength "69 °C" stood white on yellow, 1.3 : 1).
 		using (c.PushClip(new Rect(0.0, 0.0, width, num)))
+		using (c.PushOpacity(0.5))
 		{
 			c.DrawEllipse(BlackDraw.V(Color.Parse("#FFD23A"), Color.Parse("#FF3FA8")), null, center, num2, num2);
 			for (int i = 0; i < 6; i++)
@@ -143,7 +146,7 @@ public sealed class ArtSynthwave : ArtMotion
 				c.DrawRectangle(BlackDraw.B(Color.Parse("#4A0C58")), null, new Rect(center.X - num2, y, num2 * 2.0, 3.0 + (double)i * 1.6));
 			}
 		}
-		Pen pen = new Pen(BlackDraw.B(Color.FromArgb(170, byte.MaxValue, 79, 216)), 1.5);
+		Pen pen = new Pen(BlackDraw.B(Color.FromArgb(110, byte.MaxValue, 79, 216)), 1.5);
 		for (int j = -14; j <= 14; j++)
 		{
 			c.DrawLine(pen, new Point(width / 2.0 + (double)j * width * 0.02, num), new Point(width / 2.0 + (double)j * width * 0.16, height));

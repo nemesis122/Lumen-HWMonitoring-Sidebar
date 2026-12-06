@@ -204,7 +204,7 @@ public static class Ui
 	{
 		StackPanel stackPanel = new StackPanel();
 		stackPanel.Spacing = spacing;
-		stackPanel.Children.AddRange(children);
+		stackPanel.Children.AddRange(children.Where(c => c != null)); // a row left out (null) is skipped
 		return stackPanel;
 	}
 

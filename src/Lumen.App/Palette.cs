@@ -81,13 +81,23 @@ public sealed class Palette
 	public Color Calm => Ramp[1];
 
 	/// <summary>The same palette with a design's accent and card colour (extras beside a Panel or Black design).</summary>
-	public Palette Themed(Color accent, Color? card = null)
+	public Palette Themed(Color accent, Color? card = null, bool cardShown = false)
 	{
 		var ramp = (Color[])Ramp.Clone();
 		ramp[0] = Mix(accent, Colors.White, 0.35); ramp[1] = accent;
 		var c = card is Color k && !OwnBackground ? Color.FromArgb(Card.A, k.R, k.G, k.B) : Card;
-		return new Palette { Dark = Dark, Surface = Surface, Card = c, Stroke = Stroke, Ink = Ink, Soft = Soft, Faint = Faint, Track = Track, Ramp = ramp,
-			OwnBackground = OwnBackground, Chosen = accent };
+		// 6.2: a design that keeps its own dark card in the light theme (Panel, Red, Case editions …) needs the light text of
+		// the dark theme on it, and a light card in the dark theme the dark text: the theme's own text was 1.1 : 1 on it.
+		// Only where that card is really drawn behind the content (cardShown): other extras keep the theme's own card.
+		Palette? other = null;
+		if (cardShown && card is Color own && !OwnBackground)
+		{
+			double luma = (0.2126 * own.R + 0.7152 * own.G + 0.0722 * own.B) / 255.0;
+			if (!Dark && luma < 0.35) other = For(true, false);
+			else if (Dark && luma > 0.65) other = For(false, false);
+		}
+		return new Palette { Dark = other?.Dark ?? Dark, Surface = Surface, Card = c, Stroke = other?.Stroke ?? Stroke, Ink = other?.Ink ?? Ink, Soft = other?.Soft ?? Soft,
+			Faint = other?.Faint ?? Faint, Track = other?.Track ?? Track, Ramp = ramp, OwnBackground = OwnBackground, Chosen = accent };
 	}
 
 	public static Palette For(bool dark, bool glass)

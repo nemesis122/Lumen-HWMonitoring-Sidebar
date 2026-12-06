@@ -1930,7 +1930,8 @@ public sealed partial class SettingsWindow : Window
             }
             var sizing = Ui.Stack(8,
                 Ui.Columns("140,*", Ui.Text(L.T("Widget size"), 12.5, p.Soft), Slide(0.5, 2.0, 0.05, slot.WidgetScale, v => slot.WidgetScale = v, v => $"{v * 100:0} %")),
-                Ui.Columns("140,*", Ui.Text(L.T("Graphic size"), 12.5, p.Soft), Slide(0.5, 2.0, 0.05, slot.GraphicScale, v => slot.GraphicScale = v, v => $"{v * 100:0} %")),
+                // 6.2: not for the full-screen designs: they always fill the screen, so a larger picture would change nothing.
+                AioDesigns.Desktop(slot.Style) ? null : Ui.Columns("140,*", Ui.Text(L.T("Graphic size"), 12.5, p.Soft), Slide(0.5, 2.0, 0.05, slot.GraphicScale, v => slot.GraphicScale = v, v => $"{v * 100:0} %")),
                 Ui.Columns("140,*", Ui.Text(L.T("Main value size"), 12.5, p.Soft), Slide(0.5, 2.0, 0.05, slot.HeroScale, v => slot.HeroScale = v, v => $"{v * 100:0} %")),
                 Ui.Columns("140,*", Ui.Text(L.T("Value size"), 12.5, p.Soft), Slide(0.5, 2.0, 0.05, slot.ValueScale, v => slot.ValueScale = v, v => $"{v * 100:0} %")),
                 Ui.Columns("140,*", Ui.Text(L.T("Label size"), 12.5, p.Soft), Slide(0.5, 2.0, 0.05, slot.LabelScale, v => slot.LabelScale = v, v => $"{v * 100:0} %")));

@@ -133,7 +133,9 @@ public static class WidgetPresentation
                 if (double.IsFinite(original.MaxWidth)) control.MaxWidth = original.MaxWidth * graphics;
                 if (double.IsFinite(original.MaxHeight)) control.MaxHeight = original.MaxHeight * graphics;
             }
-            if (control is GradientBar or SegmentBar or RingBar or LevelBar)
+            // 6.2: the small pictures in the titles (clock, calendar, weather, drive icons …) follow "Graphic size" too;
+            // in the info widgets they were the only graphic, so the slider changed nothing there.
+            if (control is GradientBar or SegmentBar or RingBar or LevelBar or AioMeter || control is Avalonia.Controls.Shapes.Path && root is not AioTile)
             {
                 if (double.IsFinite(original.Height)) control.Height = original.Height * graphics;
                 if (double.IsFinite(original.Width)) control.Width = original.Width * graphics;

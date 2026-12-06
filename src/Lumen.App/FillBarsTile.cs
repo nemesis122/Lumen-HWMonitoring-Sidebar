@@ -85,8 +85,18 @@ public sealed class FillBarsTile : SummaryTile
 		rows[i].Back.Animate(fraction, color);
 		rows[i].Name.Text = label;
 		rows[i].Value.Text = value;
-		rows[i].Name.Foreground = Palette.Brush((fraction > 0.22) ? Readings.TextOn(color, P) : P.Ink);
-		rows[i].Value.Foreground = Palette.Brush((fraction > 0.85) ? Readings.TextOn(color, P) : P.Ink);
+		// 6.2: the text takes the colour for the fill only when the fill really reaches past its end. With a fixed share
+		// (22 %) a long name ("Hot spot", "Power") stood half on the empty track in dark letters.
+		double width = rows[i].Back.Bounds.Width;
+		bool nameOnFill = fraction > 0.22, valueOnFill = fraction > 0.85;
+		if (width > 0)
+		{
+			rows[i].Name.Measure(Size.Infinity); rows[i].Value.Measure(Size.Infinity);
+			nameOnFill = width * fraction >= 11 + rows[i].Name.DesiredSize.Width + 2;
+			valueOnFill = width * fraction >= width - 9;
+		}
+		rows[i].Name.Foreground = Palette.Brush(nameOnFill ? Readings.TextOn(color, P) : P.Ink);
+		rows[i].Value.Foreground = Palette.Brush(valueOnFill ? Readings.TextOn(color, P) : P.Ink);
 	}
 
 	protected override void Show(Summary sum)

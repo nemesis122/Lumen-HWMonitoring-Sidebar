@@ -1,8 +1,18 @@
-# Lumen 6.1.0 – Full Screen, Prism Gold and Motion for Every Design
+# Lumen 6.2.0 – Lumen on Your Phone, Design Search and Favourites
 
 A portable hardware-monitoring sidebar for Windows 10 and 11 with **399 designs**, including All-in-One designs that show the whole PC in one card. Every widget – hardware and info alike – takes the look of the design you choose. Use it vertically at either side of your desktop or horizontally at the top or bottom, in dark or light.
 
-**[Download Lumen 6.1.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.1.0)** · [All releases](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases) · [Design gallery](docs/style-gallery.md) · [Release notes 6.0.0](docs/release-notes/v6.0.0.md) · [4.5.2](docs/release-notes/v4.5.2.md) · [4.5.0](docs/release-notes/v4.5.0.md) · [What's new in 4.0.0](docs/release-notes/v4.0.0.md)
+**[Download Lumen 6.2.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.2.0)** · [All releases](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases) · [Design gallery](docs/style-gallery.md) · [Release notes 6.0.0](docs/release-notes/v6.0.0.md) · [4.5.2](docs/release-notes/v4.5.2.md) · [4.5.0](docs/release-notes/v4.5.0.md) · [What's new in 4.0.0](docs/release-notes/v4.0.0.md)
+
+## New in 6.2.0
+
+**Lumen on your phone:** Settings → Extras → Phone and tablet – scan the QR code, enter the PIN once, and the phone or tablet shows the sidebar full screen (home network only, optionally in its own favourite design). **Design search** by name, colour or style, **★ favourites** at the top, and the sidebar can change to the next favourite every hour or day. Every design was checked again while it moves, in the dark and the light theme and with larger text and graphics: no value shown twice, no cut words, readable in both themes.
+
+<img src="docs/images/v6.2.0/phone-settings.png" width="700" alt="Lumen on the phone">
+
+<img src="docs/images/v6.2.0/design-search.png" width="700" alt="Design search and favourites">
+
+[6.2.0 release notes](docs/release-notes/v6.2.0.md) · [Previous release 6.1.0](https://github.com/nemesis122/Lumen-HWMonitoring-Sidebar/releases/tag/v6.1.0)
 
 ## New in 6.1.0
 

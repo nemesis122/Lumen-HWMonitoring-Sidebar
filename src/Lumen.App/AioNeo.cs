@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Lumen.Core;
 
@@ -395,6 +396,9 @@ public sealed partial class AioTile
     private Control HeatCell(AioReading fan, Control cell)
     {
         var border = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(4, 6), Child = cell };
+        // 6.2: on a hot (orange, yellow) cell the grey name was hard to read: a soft shadow under the texts of the cell.
+        foreach (var text in cell.GetLogicalDescendants().OfType<TextBlock>())
+            text.Effect = new DropShadowEffect { BlurRadius = 5, OffsetX = 0, OffsetY = 1, Color = Color.FromArgb(200, 0, 0, 0) };
         void Paint(AioReading? row) => border.Background = HeatBrush(row?.Number is double n ? .15 + n / 3200 : null);
         Paint(fan); watchers.Add((fan.Key, Paint));
         return border;

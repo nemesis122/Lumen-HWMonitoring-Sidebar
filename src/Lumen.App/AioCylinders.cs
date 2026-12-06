@@ -26,6 +26,9 @@ public sealed partial class AioTile
         return Stack(8, caption, coreBars);
     }
 
+    // 6.2: a soft dark shadow under the white texts that stand on the light liquid surface (cyan, lilac: about 1.4 : 1 without it).
+    private static Avalonia.Media.DropShadowEffect Shade() => new() { BlurRadius = 6, OffsetX = 0, OffsetY = 1, Color = Color.FromArgb(190, 0, 0, 0) };
+
     private void CylinderTop(List<(AioReading R, string Caption, string Art, int Colour)> items, HashSet<string> top, NeoDesigns.Family? layout = null)
     {
         double g = settings.ActiveWidget?.Graphics ?? 1;
@@ -37,12 +40,12 @@ public sealed partial class AioTile
 
         TextBlock Caption(string text, Color colour, double size = 10.5)
         {
-            var t = NText(text.ToUpperInvariant(), size, colour, true); t.TextTrimming = TextTrimming.CharacterEllipsis; t.LetterSpacing = 1.6; return t;
+            var t = NText(text.ToUpperInvariant(), size, colour, true); t.TextTrimming = TextTrimming.CharacterEllipsis; t.LetterSpacing = 1.6; t.Effect = Shade(); return t;
         }
         Control Centred(Control c) { c.HorizontalAlignment = HorizontalAlignment.Center; return c; }
         TextBlock Value(AioReading r, double size)
         {
-            var t = GValue(r, size);
+            var t = GValue(r, size); t.Effect = Shade();
             if (r.Group == "Cooling") { formats[t] = row => row.Number.HasValue ? Format.Number(row.Number) + " rpm" : "—"; t.Text = formats[t](r); }
             return t;
         }

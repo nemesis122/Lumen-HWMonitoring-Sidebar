@@ -42,7 +42,9 @@ public class HardwareWidgetTitleTests
             var values = card.GetLogicalDescendants().OfType<TextBlock>().Where(t => SensorDetails.Visible(t, card)
                 && (SensorDetails.KeyOf(t).EndsWith(":read") || SensorDetails.KeyOf(t).EndsWith(":write")));
             Assert.NotEmpty(values);
-            foreach (var value in values) Assert.Equal(palette.Ink, Assert.IsAssignableFrom<ISolidColorBrush>(value.Foreground).Color);
+            // 6.2: on a design card that stays dark in the light theme (Panel, Red, Black, Case) the normal value colour is the light one.
+            var ink = AioCompanionTile.Themed(style, palette, settings).Ink;
+            foreach (var value in values) Assert.Equal(ink, Assert.IsAssignableFrom<ISolidColorBrush>(value.Foreground).Color);
             window.Close();
         }
         return true;
