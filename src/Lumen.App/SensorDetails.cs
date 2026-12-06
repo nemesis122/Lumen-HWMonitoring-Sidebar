@@ -157,7 +157,12 @@ public sealed class SensorDetails : StackPanel
         var native = root.GetLogicalDescendants().OfType<Control>()
             .Where(c => c != excluded && (excluded == null || !c.GetLogicalAncestors().Contains(excluded)) && !c.GetLogicalAncestors().OfType<SensorDetails>().Any() && Visible(c, root) && HasText(c))
             .SelectMany(c => KeyOf(c).Split('|', StringSplitOptions.RemoveEmptyEntries)).ToHashSet();
-        var missing = rows.Where(r => !native.Contains(r.Key)).ToArray();
+        // World clocks: each native row carries the generic key ("world.time"); the city name beside it tells which clock it is.
+        var nativeTexts = kind == WidgetKind.WorldClocks ? root.GetLogicalDescendants().OfType<TextBlock>()
+            .Where(t => !t.GetLogicalAncestors().OfType<SensorDetails>().Any() && Visible(t, root) && !string.IsNullOrWhiteSpace(t.Text)).Select(t => t.Text!.Trim()).ToHashSet() : null;
+        bool Covered(CompleteReading r) => native.Contains(r.Key)
+            || nativeTexts != null && native.Contains(r.SensorKey) && nativeTexts.Contains(r.Label.Split(" · ")[0]);
+        var missing = rows.Where(r => !Covered(r)).ToArray();
         if (collectOnly) return missing;
         bool coreFallback = kind == WidgetKind.Cpu && settings.Shows("cpu.cores") && !root.GetLogicalDescendants().OfType<Control>()
             .Any(c => !c.GetLogicalAncestors().OfType<SensorDetails>().Any() && Visible(c, root) && (c is Skyline or CoreBars || c.GetType().Name == "ThreadBars"));

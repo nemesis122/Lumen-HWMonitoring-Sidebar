@@ -42,6 +42,8 @@ public sealed partial class AioTile
         referenceUsed.Add(r.Key);var t=Value(r,size,color);
         if(r.Group=="Cooling"){formats[t]=row=>row.Number.HasValue?Format.Number(row.Number)+" rpm":"—";t.Text=formats[t](r);}return t;
     }
+    /// <summary>A label that keeps its word on one line (it shrinks a little in a narrow sidebar instead of breaking).</summary>
+    private static TextBlock NoWrap(TextBlock t){t.TextWrapping=TextWrapping.NoWrap;return t;}
     private Control Fit(Control c)=>c is TextBlock text?new AioReferenceValue(text):new AioFit{Child=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Stretch,Child=new AioWidest{Child=c}}};
     /// <summary>A label that never breaks inside a word: it shrinks to its column instead, aligned left.</summary>
     private Control FitLeft(TextBlock text){var fit=Fit(text);if(fit is Decorator{Child:Viewbox box})box.HorizontalAlignment=HorizontalAlignment.Left;return fit;}
@@ -534,8 +536,9 @@ public sealed partial class AioTile
             left.Children.Add(Text("CPU · "+Translate("Core temperatures")+" ("+Format.TemperatureUnit(settings.Fahrenheit)+")",12));
             left.Children.Add(new StatPanel(Array.Empty<double>(),cores.Select((r,i)=>
             {
-                var label=Text("C"+(i+1),12);label.TextAlignment=TextAlignment.Center;var value=V(r,22);formats[value]=row=>Format.Temperature(row.Number,settings.Fahrenheit)+"°";value.Text=formats[value](r);value.TextAlignment=TextAlignment.Center;
-                var box=new Border{Padding=new Thickness(2,12),Margin=new Thickness(0,0,3,0),BorderBrush=Palette.Brush(track),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(3),Child=Stack(1,label,value)};heat.Add((r.Key,box));return (Control)box;
+                var label=Text("C"+(i+1),12);label.TextAlignment=TextAlignment.Center;var value=V(r,22);formats[value]=row=>Format.Temperature(row.Number,settings.Fahrenheit)+"°";value.Text=formats[value](r);value.TextAlignment=TextAlignment.Center;value.TextWrapping=TextWrapping.NoWrap;
+                // 6.2: "49°" stays on one line (the degree sign wrapped under the number in a narrow sidebar).
+                var box=new Border{Padding=new Thickness(2,12),Margin=new Thickness(0,0,3,0),BorderBrush=Palette.Brush(track),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(3),Child=Stack(1,label,Fit(value))};heat.Add((r.Key,box));return (Control)box;
             }).ToArray()){MaxColumns=4,MinimumColumnWidth=43,RespectIntrinsicWidth=false,RowSpacing=4});
         }
         foreach(var r in referenceRows.Where(r=>r.Key.EndsWith(".voltage")||r.Key.EndsWith(".power")||r.Group=="Rails"))
@@ -593,13 +596,13 @@ public sealed partial class AioTile
             {
                 if(load!=null)details.Children.Insert(0,RefRow(load));
                 // Narrow sidebar: the history goes below, so the detail labels keep a readable width.
-                if(settings.Width<340){body.Children.Add(Cols(2,lead,details));if(temp!=null)body.Children.Add(HistoryPlot(temp,48));}
+                if(settings.Width<420){body.Children.Add(Cols(2,lead,details));if(temp!=null)body.Children.Add(HistoryPlot(temp,48));}
                 else body.Children.Add(Cols(3,lead,temp==null?new Border():HistoryPlot(temp,68),details));
             }
             else
             {
                 if(pop)lead=new AioReferenceSurface{Alpha=cardAlpha/255d,Mode="pop",Dark=!lightSurface,Tint=C("#253CFE"),Padding=new Thickness(10,12),Child=Stack(0,Text("CPU",16,Colors.White),lead)};
-                Control side=load==null?details:settings.Width<340?Stack(6,Gauge(load,83,L.T("Load")),details):FixedCols(2,Gauge(load,83,L.T("Load")),details);
+                Control side=load==null?details:settings.Width<420?Stack(6,Gauge(load,83,L.T("Load")),details):FixedCols(2,Gauge(load,83,L.T("Load")),details);
                 if(pop)side=new AioReferenceSurface{Alpha=cardAlpha/255d,Mode="pop",Dark=!lightSurface,Tint=C("#DAFF14"),Padding=new Thickness(10,14),Child=side};
                 if(load!=null)referenceUsed.Add(load.Key);body.Children.Add(new StatPanel(new[]{1d,1.8d},new[]{lead,side}){MaxColumns=2,MinimumColumnWidth=110,RowSpacing=6});
             }
@@ -609,7 +612,7 @@ public sealed partial class AioTile
         {
             var rows=group.ToArray();var temp=rows.FirstOrDefault(r=>r.Key.EndsWith(".temp"));var load=rows.FirstOrDefault(r=>r.Key.EndsWith(".load"));
             var body=Stack(7);if(!pop)body.Children.Add(Header("GPU",snapshot.Gpus.FirstOrDefault(g=>g.Id==group.Key)?.Name));
-            var specials=Stack(8,rows.Where(r=>r.Key.EndsWith(".hotspot")||r.Key.EndsWith(".junction")).Select(r=>(Control)new Border{Background=Palette.Brush(SeeThrough(C("#26243A"))),CornerRadius=new CornerRadius(14),BorderBrush=Palette.Brush(Palette.Mix(Accent(r),back,.5)),BorderThickness=new Thickness(1),Padding=new Thickness(9,4),Child=Ui.Columns("*,Auto",Text(L.T(r.Label),11,C("#D3CBE8")),V(r,18,Amber))}).ToArray());
+            var specials=Stack(8,rows.Where(r=>r.Key.EndsWith(".hotspot")||r.Key.EndsWith(".junction")).Select(r=>(Control)new Border{Background=Palette.Brush(SeeThrough(C("#26243A"))),CornerRadius=new CornerRadius(14),BorderBrush=Palette.Brush(Palette.Mix(Accent(r),back,.5)),BorderThickness=new Thickness(1),Padding=new Thickness(9,4),Child=red?Stack(0,NoWrap(Text(L.T(r.Label),11,C("#D3CBE8"))),FitLeft(V(r,18,Amber))):Ui.Columns("*,Auto",FitLeft(NoWrap(Text(L.T(r.Label),11,C("#D3CBE8")))),V(r,18,Amber))}).ToArray());
             Control main=temp==null?new Border():MainTemp(temp,68,pop?(lightSurface?C("#17121C"):C("#FFB27A")):carbon?Purple:C("#DA62EF"));
             if(pop)main=new AioReferenceSurface{Alpha=cardAlpha/255d,Mode="pop",Dark=!lightSurface,Tint=C("#FF8B2E"),Padding=new Thickness(9,8),Child=Stack(0,Text("GPU",16,ink),main)};
             if(carbon&&load!=null)

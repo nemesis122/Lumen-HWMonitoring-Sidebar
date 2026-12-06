@@ -144,9 +144,9 @@ public sealed partial class AioTile
 
     private static readonly string[] FanArt = { "fan0", "fan4", "fan1", "fan2", "fan3" };
 
-    private Control FanGrid(AioReading[] fans, double art, bool rpmBelow, bool uniform = false,bool twoTone=false)
+    private Control FanGrid(AioReading[] fans, double art, bool rpmBelow, bool uniform = false,bool twoTone=false,int columns=4)
     {
-        return Cols(4, fans.Select((r, i) =>
+        return Cols(columns, fans.Select((r, i) =>
         {
             var value = V(r, 16);
             if (rpmBelow) { formats[value] = row => row.Number.HasValue ? Format.Number(row.Number) : "—"; value.Text = formats[value](r); }

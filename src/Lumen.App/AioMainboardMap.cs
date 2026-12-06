@@ -109,7 +109,13 @@ public sealed partial class AioTile
             mainboardCores=new MainboardCoreGrid(ink,muted,track,Cyan){Loads=lastCoreLoads,TwoTone=true};
             bottom.Children.Add(Box("CORE LOAD · %","cpu",new Control[]{mainboardCores},new Point(.43,.30),identify:false));
         }
-        if(Rs("Cooling").Length>0) bottom.Children.Add(Box("FANS","fan0",new[]{FanGrid(Rs("Cooling"),40,true,true,true)},new Point(.72,.98)));
+        if(Rs("Cooling").Length>0)
+        {
+            // 6.2: full screen, the fans stand in one wide row; four per row made a big PC (10 fans, 32 cores) so tall that
+            // the whole screen shrank to 6 px text.
+            var fans=Rs("Cooling");int columns=style==WidgetStyle.AioMainboardDesktop?Math.Clamp(fans.Length,4,10):4;
+            bottom.Children.Add(Box("FANS","fan0",new[]{FanGrid(fans,40,true,true,true,columns)},new Point(.72,.98)));
+        }
         if(Rs("Cores").Length>0) bottom.Children.Add(Box("CORE TEMP","cpu",Rs("Cores").Select(Row),new Point(.43,.30),identify:false));
         var image=new Image{Source=mapArtwork.Value,Stretch=Stretch.Uniform,Tag="mainboard-artwork"};
         var drives=new MainboardDriveGrid(driveCards);

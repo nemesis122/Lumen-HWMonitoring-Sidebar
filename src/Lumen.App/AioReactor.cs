@@ -109,7 +109,7 @@ public sealed partial class AioTile
                     {
                         var art = new ArtReactor(p.Tint, k + 2) { Width = 96, Height = 96, Thickness = .12, Scale = false };
                         Part(art, p);
-                        return Face(art, 96, Centred(Fit(Value(p.R, 17))), Centred(Caption(p.Caption, nLabel, 10)));
+                        return Face(art, 96, Centred(Fit(Value(p.R, 17))), Centred(Caption(p.Caption, nLabel, 10.5)));
                     }).ToArray(), Math.Min(3, rest.Count), 8));
                 body = Stack(0, Glass(body));
                 break;
@@ -125,7 +125,7 @@ public sealed partial class AioTile
                 var boxes = parts.Select(p => (Control)new Border
                 {
                     CornerRadius = new CornerRadius(8), Padding = new Thickness(4, 5), BorderThickness = new Thickness(1), BorderBrush = Palette.Brush(BlackDraw.A(p.Tint, .45)),
-                    Background = Palette.Brush(SeeThrough(Color.Parse("#0B0E14"))), Child = Stack(0, Centred(Fit(Value(p.R, 16))), Centred(Caption(p.Caption, nLabel, 10)))
+                    Background = Palette.Brush(SeeThrough(Color.Parse("#0B0E14"))), Child = Stack(0, Centred(Fit(Value(p.R, 16))), Centred(Caption(p.Caption, nLabel, 10.5)))
                 }).ToArray();
                 body.Children.Add(NGrid(boxes, Math.Min(5, boxes.Length), 5));
                 body = Stack(0, Glass(body));
@@ -148,13 +148,13 @@ public sealed partial class AioTile
                     var p = shown[k]; double a = angles[k] * Math.PI / 180, size = 64;
                     var art = new ArtReactor(p.Tint, k + 2) { Width = size, Height = size, Thickness = .13, Scale = false };
                     Part(art, p);
-                    var moon = Stack(1, Face(art, size, Centred(Fit(Value(p.R, 13)))), Centred(Caption(p.Caption, p.Tint, 10)));
+                    var moon = Stack(1, Face(art, size, Centred(Fit(Value(p.R, 13)))), Centred(Caption(p.Caption, p.Tint, 10.5)));
                     moon.Width = 76;
                     Canvas.SetLeft(moon, 160 + 118 * Math.Cos(a) - 38); Canvas.SetTop(moon, 150 + 112 * Math.Sin(a) - 38); canvas.Children.Add(moon);
                 }
                 body.Children.Add(Centred(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, MaxWidth = 320 * g, Child = canvas }));
                 if (spare.Count > 0)
-                    body.Children.Add(NGrid(spare.Select(p => (Control)Stack(0, Caption(p.Caption, p.Tint, 9.5), FitLeft(Value(p.R, 16)))).ToArray(), Math.Min(3, spare.Count), 8));
+                    body.Children.Add(NGrid(spare.Select(p => (Control)Stack(0, Caption(p.Caption, p.Tint, 10), FitLeft(Value(p.R, 16)))).ToArray(), Math.Min(3, spare.Count), 8));
                 body = Stack(0, Glass(body));
                 break;
             }

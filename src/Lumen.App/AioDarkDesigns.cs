@@ -149,11 +149,10 @@ public sealed partial class AioTile
             if (adjacent == null) values.Children.Add(primary);
             else
             {
-                var next = new Viewbox { Child = adjacent, StretchDirection = StretchDirection.DownOnly,
-                    HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
-                var pair = Ui.Columns("Auto,*", primary, next);
-                pair.ColumnSpacing = 5;
-                values.Children.Add(pair);
+                // 6.2: the load badge goes under the number when there is no room beside it, instead of shrinking to 7 px.
+                adjacent.VerticalAlignment = VerticalAlignment.Center; adjacent.Margin = new Thickness(0, 2, 0, 2);
+                primary.Margin = new Thickness(0, 0, 5, 0);
+                values.Children.Add(new WrapPanel { Children = { primary, adjacent } });
             }
             var detail = new WrapPanel();
             foreach (var row in part.Rows.Where(r => r != lead && r != load))

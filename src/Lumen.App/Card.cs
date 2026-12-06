@@ -48,7 +48,7 @@ public abstract class Card : Border, IWidget, INamed
 		{
 			aside.Text = value;
             if (S.ActiveWidget is { } widget)
-                SensorDetails.Value(aside, widget.Kind switch { WidgetKind.Cpu => "cpu.clock", WidgetKind.Gpu => "gpu.clock", WidgetKind.Network => "net.link", WidgetKind.Drives => "drives.count", _ => "" });
+                SensorDetails.Value(aside, widget.Kind switch { WidgetKind.Cpu => "cpu.clock", WidgetKind.Gpu => "gpu.clock", WidgetKind.Network => "net.link", WidgetKind.Drives => "drives.count", WidgetKind.Clock => "clock.week", WidgetKind.Calendar => "calendar.week", WidgetKind.Weather => "weather.place", _ => "" });
             if (S.ActiveWidget?.Kind is WidgetKind.Cpu or WidgetKind.Gpu)
                 aside.IsVisible = S.Shows(S.ActiveWidget.Kind == WidgetKind.Cpu ? "cpu.clock" : "gpu.clock");
             if (S.ActiveWidget?.Kind is WidgetKind.Clock or WidgetKind.Calendar or WidgetKind.Drives)

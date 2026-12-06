@@ -402,7 +402,7 @@ public sealed class ThermostatTile : DashTile
 		device.MaxWidth = 150;
 		// The dial is drawn at 250 px and scaled down to the card (about half): captions are drawn larger so they
 		// stay readable after scaling.
-		caption = Text("", 15, Soft, FontWeight.DemiBold);
+		caption = Text("", 17, Soft, FontWeight.DemiBold);
 		caption.LetterSpacing = 1;
 		caption.HorizontalAlignment = HorizontalAlignment.Center;
 		value = Text("", 46, Ink, FontWeight.DemiBold, null, true);
@@ -411,7 +411,7 @@ public sealed class ThermostatTile : DashTile
 		unit.Margin = new Thickness(2, 6, 0, 0);
 		number = Ui.Row(0, value, unit);
 		number.HorizontalAlignment = HorizontalAlignment.Center;
-		sub = Text("", 15, Soft);
+		sub = Text("", 17, Soft);
 		sub.HorizontalAlignment = HorizontalAlignment.Center;
 		var center = Ui.Stack(0, caption, number, sub, pairHost);
 		center.VerticalAlignment = VerticalAlignment.Center;
@@ -446,10 +446,11 @@ public sealed class ThermostatTile : DashTile
 		caption.Text = (sum.HeroLabel.Length > 0 ? sum.HeroLabel : WidgetSensors.PrimaryLabel(Kind)).ToUpper(L.Culture);
 		caption.IsVisible = caption.Text.Length > 0;
 		value.Text = sum.Value;
-		BindPrimary(value);
+		BindPrimary(value); BindPrimary(ring);
 		unit.Text = none ? "" : sum.Unit.Replace("°C", "°").Replace("°F", "°");
 		sub.Text = sum.SecondLabel.Length > 0 ? sum.SecondLabel + " " + WidgetSensors.SecondaryLabel(Kind) : "";
 		sub.IsVisible = sub.Text.Length > 0;
+		SensorDetails.Value(sub, sum.SecondLabel.Length > 0 ? WidgetSensors.SecondaryKey(Kind) : "");
 		ring.Set(none ? 0 : sum.Fraction, Accent("#f6b25a"), Accent("#7cc4f5"), P.Dark ? Color.Parse("#23262e") : P.Track);
 		var rates = Rates();
 		pairHost.IsVisible = rates != null;
@@ -630,7 +631,8 @@ public sealed class SmartPanelTile : DashTile
 			var cap = Text(label, 10, Soft);
 			cap.TextTrimming = TextTrimming.CharacterEllipsis;
 			var (num, u) = Format.Split(value);
-			var big = Ui.Row(0, Text(num, 19, heat ?? Ink, FontWeight.DemiBold, null, true), Text(u.Length > 0 ? " " + u : "", 10, Soft, FontWeight.Medium));
+			// 6.2: a long value ("5.5 GB / 10.0") is set smaller from the start, so its unit does not shrink to 6 px in a third of the card.
+			var big = Ui.Row(0, Text(num, num.Length > 6 ? 14 : 19, heat ?? Ink, FontWeight.DemiBold, null, true), Text(u.Length > 0 ? " " + u : "", 10, Soft, FontWeight.Medium));
             SensorDetails.Value(big.Children[0], SensorDetails.LabelKey(Kind, label, CompleteReadings.For(Kind, Index, Last.Snap, Last.History, S, P), value));
 			((Control)big.Children[1]).VerticalAlignment = VerticalAlignment.Bottom;
 			((Control)big.Children[1]).Margin = new Thickness(0, 0, 0, 3);
@@ -925,12 +927,14 @@ public sealed class SciFiTile : DashTile
 		bool none = sum.Value == "—";
 		bool level = Kind is WidgetKind.Memory or WidgetKind.Volumes or WidgetKind.Battery;
 		value.Text = sum.Value;
-		BindPrimary(value);
+		BindPrimary(value); BindPrimary(ring);
 		value.FontSize = 66;
 		unit.Text = none ? "" : sum.Unit;
 		bool second = sum.Second.HasValue && sum.SecondLabel.Length > 0;
 		load.Text = second ? sum.SecondLabel + " " + WidgetSensors.SecondaryLabel(Kind).ToUpper(L.Culture) : Which(sum).ToUpper(L.Culture);
 		load.Foreground = Palette.Brush(main);
+		// 6.2: the load line and the line under it say which readings they show, so the list below does not repeat them.
+		SensorDetails.Value(load, second ? WidgetSensors.SecondaryKey(Kind) : "");
 		var rates = Rates();
 		// Network: download and upload as two digital numbers of the same size inside the ring.
 		number.IsVisible = rates == null;
@@ -959,6 +963,7 @@ public sealed class SciFiTile : DashTile
 			? Format.Number(snap.Memory!.UsedGb, "0.0") + " / " + Format.Gigabytes(snap.Memory.TotalGb) + " " + L.T("Used").ToUpper(L.Culture)
 			: string.Join(feet.Sum(r => Short(r.Label).Length + r.Value.Length) > 18 ? "\n" : "  |  ", feet.Select(r => Short(r.Label).ToUpper(L.Culture) + " " + r.Value)); // long pairs on two lines instead of tiny
 		foot.IsVisible = foot.Text.Length > 0;
+		SensorDetails.Value(foot, memoryFoot ? "mem.used|mem.total" : string.Join("|", feet.Select(r => r.Key).Where(k => k.Length > 0)));
 		divider.IsVisible = false;
 		var track = P.Dark ? Color.Parse("#2a2c33") : P.Track;
 		if (rates is var (d, u))

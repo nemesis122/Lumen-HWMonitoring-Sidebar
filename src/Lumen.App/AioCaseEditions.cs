@@ -150,7 +150,11 @@ public sealed partial class AioTile
                 body.Children.Add(Stack(6,dial,Stack(4,rows.Where(r=>r!=load).Select(EditionLine).ToArray())));foreach(var row in rows)used.Add(row.Key);
             }
             else if(look.Layout==Edition.Intel)
-            {body.Children.Add(FixedCols(2,rows.Select(r=>EditionTile(r,accent,18)).ToArray()));foreach(var row in rows)used.Add(row.Key);}
+            {
+                // 6.2: label and value per line, like the GPU beside it: as 2 × 2 tiles in the half-width card "Available" broke
+                // over two lines and the amounts shrank below 9 px.
+                body.Children.Add(Stack(4,rows.Select(EditionLine).ToArray()));foreach(var row in rows)used.Add(row.Key);
+            }
             else if(load!=null){body.Children.Add(EditionBar(load,accent));}
         }
         if(part.Id=="cpu" && look.Layout==Edition.Intel)

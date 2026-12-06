@@ -86,7 +86,7 @@ public sealed partial class AioTile
             }
             case NeoDesigns.Family.Scada:
             {
-                var title = NText("PLANT OVERVIEW · ALL SYSTEMS NOMINAL", 10, nLabel, true); title.LetterSpacing = 1.6; title.TextTrimming = TextTrimming.CharacterEllipsis;
+                var title = NText("PLANT OVERVIEW · ALL SYSTEMS NOMINAL", 10, nLabel, true); title.LetterSpacing = 1.6; title.TextTrimming = TextTrimming.None; title.TextWrapping = TextWrapping.Wrap; // 6.2: wraps after the dot instead of ending in "…"
                 TextFonts.Mark(title, TextRole.Title);
                 var tanks = items.Select(i =>
                 {

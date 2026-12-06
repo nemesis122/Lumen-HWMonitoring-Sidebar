@@ -198,7 +198,7 @@ public sealed partial class AioTile
                     BoxShadow = new BoxShadows(new BoxShadow { Blur = 10, Color = BlackDraw.A(colour, .45) })
                 };
                 Canvas.SetLeft(planet, x - 25); Canvas.SetTop(planet, y - 25); canvas.Children.Add(planet);
-                var label = NText(caption, 9.5, nLabel, true); label.Width = 60; label.TextAlignment = TextAlignment.Center; label.TextTrimming = TextTrimming.CharacterEllipsis;
+                var label = NText(caption, 10.5, nLabel, true); label.Width = 60; label.TextAlignment = TextAlignment.Center; // 6.2: 10.5 (9.5 showed below 9 px in the scaled orbit) label.TextTrimming = TextTrimming.CharacterEllipsis;
                 Canvas.SetLeft(label, x - 30); Canvas.SetTop(label, y + 25); canvas.Children.Add(label);
                 spin.Add(planet, label, radii[orbit], a, orbit);
             }

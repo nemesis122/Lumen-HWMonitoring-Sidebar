@@ -99,12 +99,13 @@ public sealed partial class AioTile
                     TextColours.Parse(settings.ValueColor) ?? (refined || first && look.LargeValues ? Colors.White : accent));
                 value.TextWrapping = TextWrapping.NoWrap;
                 if (look.Terminal) value.FontFamily = Ui.DesignFont(Ui.FamilyFor("mono"));
-                var line = new Grid { ColumnDefinitions = new ColumnDefinitions(first && look.LargeValues ? "*" : refined ? ".46*,.54*" : ".85*,1.15*"), ColumnSpacing = 6 };
+                // 6.2: half for the label, which shrinks a little rather than being cut ("Availa…", "Install…").
+                var line = new Grid { ColumnDefinitions = new ColumnDefinitions(first && look.LargeValues ? "*" : refined ? ".5*,.5*" : ".85*,1.15*"), ColumnSpacing = 6 };
                 if (first && look.LargeValues)
                 {
                     var hero = Stack(1, label, FitLeft(value)); line.Children.Add(hero);
                 }
-                else { line.Children.Add(label); Grid.SetColumn(label, 0); var fit = refined ? FitLeft(value) : FitRight(value); line.Children.Add(fit); Grid.SetColumn(fit, 1); }
+                else { Control labelCell = refined ? FitLeft(label) : label; line.Children.Add(labelCell); Grid.SetColumn(labelCell, 0); var fit = refined ? FitLeft(value) : FitRight(value); line.Children.Add(fit); Grid.SetColumn(fit, 1); }
                 body.Children.Add(line); first = false;
             }
             var cores = part.Rows.Where(r => r.Group == "Cores").ToArray();

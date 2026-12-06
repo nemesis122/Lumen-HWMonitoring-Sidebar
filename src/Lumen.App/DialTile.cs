@@ -79,7 +79,7 @@ public sealed class DialTile : SummaryTile
 		dialValue = Ui.Text("", 40, p.Ink, FontWeight.DemiBold, numbers: true);
 		dialValue.LetterSpacing = -1;
 		dialValue.HorizontalAlignment = HorizontalAlignment.Center;
-		dialLabel = Ui.Text("", 10, p.Soft, FontWeight.Medium);
+		dialLabel = Ui.Text("", 13, p.Soft, FontWeight.Medium); // 6.2: 13 in the scaled dial (10 showed at 7 px)
 		dialLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		StackPanel center = Ui.Stack(0, dialValue, dialLabel);
 		center.VerticalAlignment = VerticalAlignment.Center;

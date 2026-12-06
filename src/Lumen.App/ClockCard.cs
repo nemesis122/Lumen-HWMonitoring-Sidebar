@@ -47,6 +47,9 @@ public sealed class ClockCard : Card
 		Body.Children.Add(dayBlock);
         TextColours.Bind(day,"clock.day");
         WidgetPresentation.Sensor(time, "clock.time");
+        WidgetPresentation.Sensor(seconds, "clock.seconds");
+        WidgetPresentation.Sensor(date, "clock.date");
+        WidgetPresentation.Sensor(dayText, "clock.day");
 	}
 
 	protected override void UpdateReadings(Snapshot s, History h)

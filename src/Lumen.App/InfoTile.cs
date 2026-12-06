@@ -710,6 +710,8 @@ public sealed class InfoTile : Border, IWidget, INamed
 		};
 		string name = Naming.Title(slot, slotIndex, builtIn);
 		title.Text = Upper ? name.ToUpper(L.Culture) : name;
+		// 6.2: the place in the title counts as shown, so the list below does not repeat it.
+		if (kind == WidgetKind.Weather) SensorDetails.Value(title, S.Shows("weather.place") && s.Weather != null && name == s.Weather.Place ? "weather.place" : "");
 		switch (kind)
 		{
 		case WidgetKind.Clock:
