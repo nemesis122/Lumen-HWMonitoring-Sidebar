@@ -17,7 +17,7 @@ public sealed partial class AioTile
     {
         if (lastCoreLoads.Count < 2 || !AioReadings.Selected(settings, "aio.cpu.coreloads") || Rs("CPU").Length == 0) return null;
         string kind = Fam switch { NeoDesigns.Family.LightBulbs => "bulbs", NeoDesigns.Family.LightNeon => "neon", _ => "leds" };
-        coreBars = new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tag = "graphic" }; // 6.3.1: bars, as in the other designs
+        coreBars = new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, LightStyle = kind, Tag = "graphic" };
         TextColours.Bind(coreBars, "aio.cpu.coreloads");
         var caption = NText(L.T("CPU cores").ToUpperInvariant(), 10.5, nLabel, true); caption.LetterSpacing = 1.6; TextFonts.Mark(caption, TextRole.Title);
         return Stack(8, caption, coreBars);

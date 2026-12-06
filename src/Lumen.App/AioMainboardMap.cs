@@ -107,11 +107,8 @@ public sealed partial class AioTile
         }
         if(lastCoreLoads.Count>=2 && AioReadings.Selected(settings,"aio.cpu.coreloads") && Rs("CPU").Length>0)
         {
-            // 6.3.1: bars, as in the other designs; the full-screen Mainboard keeps its core grid.
-            Control cores;
-            if(AioDesigns.Desktop(style)) cores=mainboardCores=new MainboardCoreGrid(ink,muted,track,Cyan){Loads=lastCoreLoads,TwoTone=true};
-            else cores=coreBars=new AioCoreBars(ink,muted,track){Loads=lastCoreLoads,Tint=Cyan,Tag="graphic"};
-            bottom.Children.Add(Box("CORE LOAD · %","cpu",new Control[]{cores},new Point(.43,.30),identify:false));
+            mainboardCores=new MainboardCoreGrid(ink,muted,track,Cyan){Loads=lastCoreLoads,TwoTone=true};
+            bottom.Children.Add(Box("CORE LOAD · %","cpu",new Control[]{mainboardCores},new Point(.43,.30),identify:false));
         }
         if(Rs("Cooling").Length>0)
         {
