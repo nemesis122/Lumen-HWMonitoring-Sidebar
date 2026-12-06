@@ -125,7 +125,7 @@ public class DarkAioTests
         Assert.NotEmpty(children.OfType<AioMeter>());
         Assert.All(children.OfType<AioMeter>(), meter => Assert.Contains(meter.GetLogicalAncestors(),
             element => element is Border b && Equals(b.Tag, "dashboard-part:ssd")));
-        Assert.True(Assert.Single(children.OfType<AioCoreBars>()).NumbersOnly);
+        Assert.False(Assert.Single(children.OfType<AioCoreBars>()).NumbersOnly); // 6.3.1: the cores as bars
         var power = Assert.Single(children.OfType<Border>().Where(b => Equals(b.Tag, "dashboard-part:power")));
         var net = Assert.Single(children.OfType<Border>().Where(b => Equals(b.Tag, "dashboard-part:net")));
         Assert.Equal(power.Bounds.Height, net.Bounds.Height, 1);

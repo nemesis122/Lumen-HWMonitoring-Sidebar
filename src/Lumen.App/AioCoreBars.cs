@@ -21,8 +21,8 @@ public sealed partial class AioTile
         coreBars = null;
         var loads = lastCoreLoads;
         if (loads.Count < 2 || !AioReadings.Selected(settings, "aio.cpu.coreloads") || !referenceRows.Any(r => r.Group == "CPU")) return;
-        // 6.3: the bars that fill with the load, as before 5.0.2 (the user's choice); Isometric Atlas / Tiles keep their heatmap.
-        coreBars = new AioCoreBars(ink, muted, track) { Loads = loads, Heatmap = style is WidgetStyle.AioIsometricAtlas or WidgetStyle.AioIsometricTiles };
+        // 6.3.1: the bars that fill with the load, as before 5.0.2, in every Isometric design (the user's choice).
+        coreBars = new AioCoreBars(ink, muted, track) { Loads = loads, Heatmap = false };
         var section = new Border { Padding = new Thickness(9, 4, 9, 8), Child = coreBars, Tag = "aio-section" };
         // Right after the part of the design that shows the CPU values; otherwise after the hardware names.
         var cpuTexts = fields.Where(f => f.Key.StartsWith("aio.cpu.")).SelectMany(f => f.Value).ToHashSet();

@@ -273,7 +273,7 @@ public sealed partial class AioTile
         {
             var accent = DarkAccent(look, WidgetKind.Cpu);
             coreBars = new AioCoreBars(ink, muted, DarkSurface(.03)) { Loads = lastCoreLoads, Tint = accent,
-                NumbersOnly = true, Compact = true, Tag = "graphic" };
+                Tag = "graphic" }; // 6.3.1: bars, as in the other designs (the user's choice)
             content.Children.Add(DarkCard(Stack(5, DarkCaption(L.T("Cores"), ink, 13, true),
                 TextColours.Bind(coreBars, "aio.cpu.coreloads")), "cpu"));
         }

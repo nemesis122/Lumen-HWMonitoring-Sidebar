@@ -152,7 +152,7 @@ public sealed partial class AioTile
         if (readings.Length > 0) body.Children.Add(AmberInstruments ? Stack(3, readings) : InstrumentColumns(2, readings));
         if (kind == WidgetKind.Cpu && lastCoreLoads.Count >= 2 && AioReadings.Selected(settings,"aio.cpu.coreloads"))
         {
-            coreBars = new AioCoreBars(ink, muted, track) { Loads = lastCoreLoads, Tint = InstrumentAccent(kind), NumbersOnly = true, Compact = true, Tag = "graphic" };
+            coreBars = new AioCoreBars(ink, muted, track) { Loads = lastCoreLoads, Tint = InstrumentAccent(kind), Tag = "graphic" };
             body.Children.Add(TextColours.Bind(coreBars,"aio.cpu.coreloads"));
         }
         return InstrumentModule(part.Id, part.Title, Glyphs.Cpu, BodyInset(body), kind);

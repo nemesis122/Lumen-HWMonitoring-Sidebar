@@ -42,7 +42,7 @@ public class Lumen501DesignTests
         var texts = card.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
         Assert.Contains("RTX 3080", texts);
         Assert.DoesNotContain(texts, t => t != null && t.StartsWith("NVIDIA GeForce"));
-        Assert.True(card.GetLogicalDescendants().OfType<AioCoreBars>().Single().Heatmap);
+        Assert.False(card.GetLogicalDescendants().OfType<AioCoreBars>().Single().Heatmap); // 6.3.1: bars again, the user's choice
         return true;
     });
 
