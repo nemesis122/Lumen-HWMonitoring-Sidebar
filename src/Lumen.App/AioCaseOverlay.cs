@@ -100,7 +100,7 @@ public sealed partial class AioTile
                 value.TextWrapping = TextWrapping.NoWrap;
                 if (look.Terminal) value.FontFamily = Ui.DesignFont(Ui.FamilyFor("mono"));
                 // 6.2: half for the label, which shrinks a little rather than being cut ("Availa…", "Install…").
-                var line = new Grid { ColumnDefinitions = new ColumnDefinitions(first && look.LargeValues ? "*" : refined ? ".5*,.5*" : ".85*,1.15*"), ColumnSpacing = 6 };
+                var line = new Grid { ColumnDefinitions = new ColumnDefinitions(first && look.LargeValues ? "*" : refined ? ".44*,.56*" : ".85*,1.15*"), ColumnSpacing = 6 };
                 if (first && look.LargeValues)
                 {
                     var hero = Stack(1, label, FitLeft(value)); line.Children.Add(hero);
