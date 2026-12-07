@@ -106,7 +106,7 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
             if (loads.Count == 0) return new Size(width, 0);
             int across = TubesAcross(loads.Count, width);
             int down = (int)Math.Ceiling(loads.Count / (double)across);
-            return new Size(width, down * 112 + (down - 1) * 8);
+            return new Size(width, down * TubeRow + (down - 1) * 8);
         }
         if (Cylinders || Cells)
         {
@@ -241,18 +241,19 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
     /// readable tubes also in wide panels (6.3.1, Lab Tubes Glass Edition).</summary>
     private static int TubesAcross(int n, double w) => Math.Max(1, Math.Min(Math.Min(n, (int)Math.Floor((w + 4) / (12 + 4))), Math.Max(8, (int)Math.Ceiling(n / 2.0))));
 
+    /// <summary>6.3.1 (the user's choice, variant D): short tubes and large values, without the "C1 … C16" names.</summary>
+    private const double TubeBottom = 46, TubeValue = 18, TubeRow = TubeBottom + 4 + TubeValue + 3;
+
     private void RenderTubes(DrawingContext c, double w)
     {
         int n = loads.Count, across = TubesAcross(n, w);
         int down = (int)Math.Ceiling(n / (double)across); int per = (int)Math.Ceiling(n / (double)down);
         double col = (w - 4 * (per - 1)) / per, tw = Math.Min(col, 16);
-        var typeface = new Typeface(Ui.GraphFont, FontStyle.Normal, FontWeight.Medium);
         var number = new Typeface(Ui.GraphFont, FontStyle.Normal, FontWeight.SemiBold);
-        double size = Math.Clamp(col * .5, 7, 10);
         var rim = new Pen(Palette.Brush(Color.FromArgb(110, 255, 255, 255)), 1);
         for (int i = 0; i < n; i++)
         {
-            double cx = (i % per) * (col + 4) + col / 2, top = (i / per) * 120 + (i % 2) * 4, bottom = (i / per) * 120 + 86;
+            double row = (i / per) * (TubeRow + 8), cx = (i % per) * (col + 4) + col / 2, top = row + (i % 2) * 3, bottom = row + TubeBottom;
             var tube = new Rect(cx - tw / 2, top, tw, bottom - top);
             double f = double.IsFinite(loads[i]) ? Math.Clamp(loads[i] / 100, 0, 1) : 0;
             var colour = Tint is Color tint ? RedSkin.Tint(Heat(f), tint, OneColour) : Heat(f);
@@ -273,13 +274,12 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
             c.DrawLine(new Pen(Palette.Brush(Color.FromArgb(120, 255, 255, 255)), Math.Max(1, tw * .16)), new Point(tube.X + tw * .3, top + tw * .6), new Point(tube.X + tw * .3, bottom - tw * .6));
             void Centered(string text, Typeface face, Color color, double y)
             {
-                var ft = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, size, Palette.Brush(color));
+                var ft = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, TubeValue, Palette.Brush(color));
                 double s = ft.Width > col + 3 ? (col + 3) / ft.Width : 1;
                 using (c.PushTransform(Matrix.CreateTranslation(-cx, -y) * Matrix.CreateScale(s, s) * Matrix.CreateTranslation(cx, y)))
                     c.DrawText(ft, new Point(cx - ft.Width / 2, y));
             }
-            Centered("C" + (i + 1), typeface, LabelInk is Color li ? li : muted, (i / per) * 120 + 90);
-            Centered(double.IsFinite(loads[i]) ? Math.Round(loads[i]).ToString("0") : "—", number, ValueInk ?? ink, (i / per) * 120 + 101);
+            Centered(double.IsFinite(loads[i]) ? Math.Round(loads[i]).ToString("0") : "—", number, ValueInk ?? ink, row + TubeBottom + 4);
         }
     }
 
