@@ -20,7 +20,7 @@ public sealed partial class AioTile
     private bool Reactor => Fam >= NeoDesigns.Family.RxRings && Fam <= NeoDesigns.Family.RxColumn;
     private bool Cells => Fam >= NeoDesigns.Family.CellVertical && Fam <= NeoDesigns.Family.CellRound;
     /// <summary>6.0: the animated glass designs.</summary>
-    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.Rocket;
+    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.GStairs;
 
     /// <summary>How busy a part is (0..1) for the speed of an animated drawing: the processor's or graphics card's load, else its reading.</summary>
     private double? Load((AioReading R, string Caption, string Art, int Colour) i) => i.Art switch
@@ -329,6 +329,11 @@ public sealed partial class AioTile
                 or NeoDesigns.Family.Cryo or NeoDesigns.Family.Rocket:
                 TubeDesigns(items, large, Caption, Centred);
                 break;
+            case NeoDesigns.Family.GDome or NeoDesigns.Family.GPyramid or NeoDesigns.Family.GBlock or NeoDesigns.Family.GCapsule or NeoDesigns.Family.GDonut or NeoDesigns.Family.GGoblet or NeoDesigns.Family.GBottle or NeoDesigns.Family.GBulb
+                or NeoDesigns.Family.GVase or NeoDesigns.Family.GGem or NeoDesigns.Family.GHeart or NeoDesigns.Family.GMug or NeoDesigns.Family.GLava or NeoDesigns.Family.GBundle or NeoDesigns.Family.GSlant or NeoDesigns.Family.GShelf
+                or NeoDesigns.Family.GGiant or NeoDesigns.Family.GPortSpace or NeoDesigns.Family.GPortLava or NeoDesigns.Family.GPortReef or NeoDesigns.Family.GPortStorm or NeoDesigns.Family.GFan or NeoDesigns.Family.GArch or NeoDesigns.Family.GStairs:
+                ShapeDesigns(items, large, Caption);
+                break;
             case NeoDesigns.Family.Spheres:
             {
                 // Glass Spheres (6.0): processor and graphics in large glass balls, every other part in a small one beneath.
@@ -534,6 +539,10 @@ public sealed partial class AioTile
             case NeoDesigns.Family.TachShift:
             case NeoDesigns.Family.LightBulbs or NeoDesigns.Family.LightNeon or NeoDesigns.Family.LightStrip:
             case NeoDesigns.Family.Liquid:
+            case NeoDesigns.Family.GDome or NeoDesigns.Family.GPyramid or NeoDesigns.Family.GBlock or NeoDesigns.Family.GCapsule or NeoDesigns.Family.GDonut or NeoDesigns.Family.GGoblet:
+            case NeoDesigns.Family.GBottle or NeoDesigns.Family.GBulb or NeoDesigns.Family.GVase or NeoDesigns.Family.GGem or NeoDesigns.Family.GHeart or NeoDesigns.Family.GMug:
+            case NeoDesigns.Family.GLava or NeoDesigns.Family.GBundle or NeoDesigns.Family.GSlant or NeoDesigns.Family.GShelf or NeoDesigns.Family.GGiant or NeoDesigns.Family.GPortSpace:
+            case NeoDesigns.Family.GPortLava or NeoDesigns.Family.GPortReef or NeoDesigns.Family.GPortStorm or NeoDesigns.Family.GFan or NeoDesigns.Family.GArch or NeoDesigns.Family.GStairs:
                 // Dark glass: a faint light along the top edge.
                 panel.CornerRadius = new CornerRadius(18); panel.Background = BlackDraw.V(SeeThrough(Color.Parse("#0E1218")), SeeThrough(Color.Parse("#06080B")));
                 panel.BorderBrush = Palette.Brush(Color.Parse("#232A33"));

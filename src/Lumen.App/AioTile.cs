@@ -114,6 +114,7 @@ public sealed partial class AioTile : Border, IWidget, INamed
         string next=string.Join('|',list.Select(r=>r.Key+":"+r.Label))+"|"+snap.Cpu?.Name+"|"+string.Join('|',snap.Gpus.Select(g=>g.Name))
             +"|"+(slot?.ShowTitle??true)+(slot?.ShowHardware??true)+(slot?.Name??"")+"|"+L.Language+"|"+settings.Fahrenheit+"|"+(AioDesigns.Panel(style)?settings.PanelTheme+settings.PanelGauges+slot?.Accent:"")+(AioDesigns.Black(style)?AioDesigns.BlackLookOf(settings,style)+slot?.Accent:"");
         if((snap.Cpu?.CoreLoads.Count??0)>=2)lastCoreLoads=snap.Cpu!.CoreLoads;
+        if (tubeBundle != null) tubeBundle.Loads = lastCoreLoads;   // 6.3.1: Tube Bundle
         next+="|"+lastCoreLoads.Count+AioReadings.Selected(settings,"aio.cpu.coreloads");
         next+="|"+settings.ShowNames+AioReadings.GraphState(settings)+slot?.HardwareName+"|"+string.Join('|',source.Widgets.Select(w=>w.Name+w.HardwareName+w.ShowHardware+w.ShowTitle+w.Accent+(AioDesigns.Switches.Contains(w.Kind)?w.Visible:true)));
         if (IsDashboard) next += "|columns:" + source.Columns;

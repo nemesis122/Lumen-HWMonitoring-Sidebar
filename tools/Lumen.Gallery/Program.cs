@@ -151,7 +151,7 @@ if(args.Contains("--sidebar-video")) {
         var window=new Window{Content=view,Width=fs?1920:SidebarView.WindowWidth(s),Height=height,SystemDecorations=SystemDecorations.None,Background=Brushes.Black};window.Show();
         for(int k=0;k<4;k++){view.Update(Hot(src.Read(),.25,k),hist);Dispatcher.UIThread.RunJobs();}
         for(int j=0;j<frames;j++){
-            double t=j/(double)frames,h=.2+.75*Math.Sin(Math.PI*t);
+            double t=j/(f.Length>9&&int.TryParse(f[9],out var span)?span:(double)frames),h=.2+.75*Math.Sin(Math.PI*t);
             if(j%15==0){var snap=Hot(src.Read(),h,j);hist.Record(snap);view.Update(snap,hist);}
             MotionClock.Step(1.0/30);Motion.Pump();Dispatcher.UIThread.RunJobs();
             using var frame=window.CaptureRenderedFrame()!;frame.Save(Path.Combine(dir,$"f{j:0000}.png"));

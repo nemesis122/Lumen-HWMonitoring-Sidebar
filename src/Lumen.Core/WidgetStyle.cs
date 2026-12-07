@@ -691,7 +691,32 @@ public enum WidgetStyle
     AioHydroponics,
     AioMoonJars,
     AioCryoTubes,
-    AioGlassRockets
+    AioGlassRockets,
+    // 6.3.1: twenty-four designs from the drafts 145–168 (glass shapes with the value inside, portholes, tube arrangements).
+    AioGlassDomes,
+    AioGlassPyramids,
+    AioGlassBlocks,
+    AioWideCapsules,
+    AioGlassDonuts,
+    AioGoblets,
+    AioApothecary,
+    AioGlassBulbs,
+    AioDesignVases,
+    AioDiamonds,
+    AioGlassHearts,
+    AioBeerMugs,
+    AioLavaLampTrio,
+    AioTubeBundle,
+    AioSlantedTubes,
+    AioTubeShelf,
+    AioGiantTube,
+    AioPortholeSpace,
+    AioPortholeLava,
+    AioPortholeReef,
+    AioPortholeStorm,
+    AioTubeFan,
+    AioTubeArch,
+    AioTubeStairs
 }
 
 
