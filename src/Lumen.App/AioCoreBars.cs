@@ -244,6 +244,15 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
     /// <summary>6.3.1 (the user's choice, variant D): short tubes and large values, without the "C1 … C16" names.</summary>
     private const double TubeBottom = 46, TubeValue = 18, TubeRow = TubeBottom + 4 + TubeValue + 3;
 
+    private static bool problemWritten;
+    /// <summary>6.3.1: a drawing problem of one tube no longer stops the others; the first one is written to
+    /// %TEMP%\Lumen-render-problem.txt (the phone picture showed only the first tube on one PC).</summary>
+    private static void Problem(Exception e)
+    {
+        if (problemWritten) return; problemWritten = true;
+        try { System.IO.File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Lumen-render-problem.txt"), DateTime.Now + "\n" + e); } catch { }
+    }
+
     private void RenderTubes(DrawingContext c, double w)
     {
         int n = loads.Count, across = TubesAcross(n, w);
@@ -252,6 +261,7 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
         var number = new Typeface(Ui.GraphFont, FontStyle.Normal, FontWeight.SemiBold);
         var rim = new Pen(Palette.Brush(Color.FromArgb(110, 255, 255, 255)), 1);
         for (int i = 0; i < n; i++)
+        try
         {
             double row = (i / per) * (TubeRow + 8), cx = (i % per) * (col + 4) + col / 2, top = row + (i % 2) * 3, bottom = row + TubeBottom;
             var tube = new Rect(cx - tw / 2, top, tw, bottom - top);
@@ -260,16 +270,16 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
             var glass = new RectangleGeometry(tube, tw / 2, tw / 2);
             c.DrawGeometry(Palette.Brush(Color.FromArgb(18, 255, 255, 255)), null, glass);
             if (f > 0)
-                using (c.PushGeometryClip(glass))
+            {
+                // 6.3.1: the liquid is its own rounded shape – no clip, which the phone picture (RenderTargetBitmap) mixed up.
+                double y = tube.Bottom - 2 - (tube.Height - 4) * Math.Max(.04, f), lh = tube.Bottom - y, r = Math.Min(tw / 2, lh / 2);
+                c.DrawRectangle(new LinearGradientBrush
                 {
-                    double y = tube.Bottom - 2 - (tube.Height - 4) * Math.Max(.04, f);
-                    c.DrawRectangle(new LinearGradientBrush
-                    {
-                        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-                        GradientStops = { new(Palette.Mix(colour, Colors.Black, .35), 0), new(Palette.Mix(colour, Colors.White, .3), .4), new(Palette.Mix(colour, Colors.Black, .4), 1) }
-                    }, null, new Rect(tube.X, y, tw, tube.Bottom - y));
-                    c.DrawRectangle(Palette.Brush(Color.FromArgb(170, 255, 255, 255)), null, new Rect(tube.X + 1, y, tw - 2, 1.2));
-                }
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                    GradientStops = { new(Palette.Mix(colour, Colors.Black, .35), 0), new(Palette.Mix(colour, Colors.White, .3), .4), new(Palette.Mix(colour, Colors.Black, .4), 1) }
+                }.ToImmutable(), null, new Rect(tube.X, y, tw, lh), r, r);
+                c.DrawRectangle(Palette.Brush(Color.FromArgb(170, 255, 255, 255)), null, new Rect(tube.X + r * .5 + 1, y, Math.Max(1, tw - r - 2), 1.2));
+            }
             c.DrawGeometry(null, rim, glass);
             c.DrawLine(new Pen(Palette.Brush(Color.FromArgb(120, 255, 255, 255)), Math.Max(1, tw * .16)), new Point(tube.X + tw * .3, top + tw * .6), new Point(tube.X + tw * .3, bottom - tw * .6));
             // 6.3.1: the number shrinks its font to fit the column (no transform: the phone picture is drawn without one).
@@ -282,6 +292,7 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
             }
             Centered(double.IsFinite(loads[i]) ? Math.Round(loads[i]).ToString("0") : "—", number, ValueInk ?? ink, row + TubeBottom + 4);
         }
+        catch (Exception e) { Problem(e); }
     }
 
     private void RenderCylinders(DrawingContext c, double w)

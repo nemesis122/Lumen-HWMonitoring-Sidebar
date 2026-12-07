@@ -571,6 +571,7 @@ public sealed class Settings
 		s.Opacity = (double.IsFinite(s.Opacity) ? Math.Clamp(s.Opacity, 0.2, 1.0) : 0.55);
 		s.LiveBackground = LiveBackgrounds.Contains(s.LiveBackground) ? s.LiveBackground : "off";
 		s.TextScale = (double.IsFinite(s.TextScale) ? Math.Clamp(s.TextScale, 0.5, 2.0) : 1.0);
+		s.Theme = ThemeMode.Dark;   // 6.3.1: Lumen is dark only (the user's choice) – a light theme set earlier goes back to dark
 		s.Screen = Math.Max(0, s.Screen);
 		s.FloatPositions = (s.FloatPositions ?? new Dictionary<string, double[]>()).Where((KeyValuePair<string, double[]> kv) => kv.Value != null && kv.Value.Length == 2 && kv.Value.All(double.IsFinite)).ToDictionary((KeyValuePair<string, double[]> kv) => kv.Key, (KeyValuePair<string, double[]> kv) => kv.Value);
 		s.Colors = (string.IsNullOrWhiteSpace(s.Colors) ? "state" : s.Colors.Trim());
