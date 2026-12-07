@@ -26,11 +26,11 @@ public sealed partial class AioTile
             return art;
         }
         // The drawing with the part's name and value lying inside it, at <paramref name="top"/> of its height.
-        Control Inside((AioReading R, string Caption, string Art, int Colour) i, ArtMotion art, double w, double h, double text, double top, double least = 10)
+        Control Inside((AioReading R, string Caption, string Art, int Colour) i, ArtMotion art, double w, double h, double text, double top, double least = 10, double gap = 0, bool named = true)
         {
             var name = caption(i.Caption, Colors.White, Math.Max(least / Math.Min(1, g), text * .38), 1.4);   // stays 9 px when the drawing is drawn smaller name.Effect = Shade();
             var value = GValue(i.R, text); value.Effect = Shade();
-            var face = Stack(0, Centred(name), Centred(Fit(value)));
+            var face = named ? Stack(gap, Centred(name), Centred(Fit(value))) : Stack(0, Centred(Fit(value)));
             face.VerticalAlignment = VerticalAlignment.Top; face.Margin = new Thickness(4, h * top, 4, 0);
             art.Width = w; art.Height = h;
             return Centred(new Viewbox
@@ -117,7 +117,7 @@ public sealed partial class AioTile
                 {
                     var i = items[k];
                     double h = kind == "stairs" ? 120 + 100.0 * k / Math.Max(1, n - 1) : 190;
-                    var tube = Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 46, h, large.Contains(i) ? 19 : 16, .12, 11);
+                    var tube = Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 46, h, large.Contains(i) ? 19 : 16, .12, 11, 5);
                     tube.VerticalAlignment = VerticalAlignment.Bottom;
                     if (kind == "slant") { tube.RenderTransformOrigin = new RelativePoint(.5, 1, RelativeUnit.Relative); tube.RenderTransform = new RotateTransform(-10); }
                     row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star)); Grid.SetColumn(tube, k); row.Children.Add(tube);
@@ -128,7 +128,10 @@ public sealed partial class AioTile
             }
             case "fan" or "arch":
             {
-                // Tubes fanned out from one point, or standing in an arch.
+                // Tubes fanned out from one point, or standing in an arch. The fan holds five tubes; further parts
+                // (more drives, a second graphics card) stand below it as name and value, so nothing overlaps.
+                var extra = kind == "fan" && items.Count > 5 ? items.Skip(5).ToList() : new();
+                if (extra.Count > 0) items = items.Take(5).ToList();
                 int n = items.Count; double sw = 300, sh = 230;
                 var canvas = new Canvas { Width = sw, Height = sh };
                 for (int k = 0; k < n; k++)
@@ -136,7 +139,7 @@ public sealed partial class AioTile
                     var i = items[k]; double t = n == 1 ? .5 : (double)k / (n - 1);
                     if (kind == "fan")
                     {
-                        var tube = Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 46, 190, large.Contains(i) ? 19 : 15, .12, 14);
+                        var tube = Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 46, 190, large.Contains(i) ? 19 : 15, .12, 12.6, 0, named: false);   // fanned out, the names sit in a row below
                         tube.RenderTransformOrigin = new RelativePoint(.5, 1, RelativeUnit.Relative); tube.RenderTransform = new RotateTransform(-44 + 88 * t);
                         Canvas.SetLeft(tube, sw / 2 - 23); Canvas.SetTop(tube, sh - 190); canvas.Children.Add(tube);
                     }
@@ -148,6 +151,15 @@ public sealed partial class AioTile
                     }
                 }
                 body.Children.Add(Centred(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Height = sh * g, Child = canvas }));
+                if (kind == "fan")
+                {
+                    // The names in a row below the fan, each in its tube's colour (inside the leaning tubes they ran into the values).
+                    var names = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
+                    foreach (var i in items) { var t = caption(i.Caption, NAcc(i.Colour), 10.5, 1.2); t.Margin = new Thickness(6, 0, 6, 0); names.Children.Add(t); }
+                    body.Children.Add(names);
+                    if (extra.Count > 0)
+                        body.Children.Add(NGrid(extra.Select(i => (Control)Stack(1, Centred(caption(i.Caption, NAcc(i.Colour), 10.5, 1.2)), Centred(Fit(GValue(i.R, 17))))).ToArray(), Math.Min(4, extra.Count), 8));
+                }
                 break;
             }
             case "shelf":

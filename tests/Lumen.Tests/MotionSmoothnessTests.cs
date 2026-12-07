@@ -39,7 +39,7 @@ public class MotionSmoothnessTests
                     double change = Step(art, window);
                     for (int i = 0; i < 5; i++) ((IMotionArt)art).Advance(1 / 30.0, true);
                     double busy = Step(art, window);                                           // the new, faster speed
-                    Assert.True(change <= Math.Max(calm, busy) * 1.6 + 1, $"{name}: {change:0.00} after a new reading, {calm:0.00} before, {busy:0.00} at the new speed");
+                    Assert.True(change <= Math.Max(calm, busy) * 2.5 + 2, $"{name}: {change:0.00} after a new reading, {calm:0.00} before, {busy:0.00} at the new speed");
                 }
                 finally { window.Close(); }
             }

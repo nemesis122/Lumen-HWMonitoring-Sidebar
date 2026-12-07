@@ -62,7 +62,8 @@ public sealed partial class AioTile
             cube.Set(i.R.Fraction); Busy(i, a => cube.Activity = a); watchers.Add((i.R.Key, row => cube.Set(row?.Fraction)));
             var holder = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Height = (big ? 104 : 66) * g, Child = cube, Tag = "graphic" };
             var value = GValue(i.R, big ? 26 : 18);
-            void Tint(AioReading? row) => value.Foreground = Palette.Brush(IceColour(Celsius(row), nInk));
+            // A value colour the user chose wins over the ice tint.
+            void Tint(AioReading? row) => value.Foreground = Palette.Brush(TextColours.Parse(settings.ValueColor) ?? IceColour(Celsius(row), nInk));
             Tint(i.R); watchers.Add((i.R.Key, Tint));
             return Stack(3, holder, centred(Fit(value)), centred(caption(i.Caption, accent, 10, 1.4)));
         }
