@@ -597,7 +597,14 @@ public enum WidgetStyle
     AioDesk6Crystal,
     // 6.1.0: Prism Gold: glowing gold cells with the gold parts; as a full-screen desktop design and as a sidebar design.
     AioDeskPrismGold,
-    AioPrismGold
+    AioPrismGold,
+    // 6.3.1: six animated glass designs from the drafts: Hourglass, Water Cooling, Glass Drops, Ice Cubes, Porthole, Waterfall.
+    AioHourglass,
+    AioWaterCooling,
+    AioGlassDrops,
+    AioIceCubes,
+    AioPorthole,
+    AioWaterfall
 }
 
 

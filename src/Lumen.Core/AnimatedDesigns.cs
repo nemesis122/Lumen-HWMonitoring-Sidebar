@@ -10,6 +10,8 @@ public static class AnimatedDesigns
 {
     private static readonly HashSet<WidgetStyle> styles = new()
     {
+        // 6.3.1: the six glass designs drawn for this version.
+        WidgetStyle.AioHourglass, WidgetStyle.AioWaterCooling, WidgetStyle.AioGlassDrops, WidgetStyle.AioIceCubes, WidgetStyle.AioPorthole, WidgetStyle.AioWaterfall,
         WidgetStyle.AioAmberOrbit, WidgetStyle.AioCellsDual, WidgetStyle.AioCellsHorizontal, WidgetStyle.AioCellsPack,
         WidgetStyle.AioCellsRound, WidgetStyle.AioCellsVertical, WidgetStyle.AioChromeBezels, WidgetStyle.AioClearBars,
         WidgetStyle.AioCoffee, WidgetStyle.AioCoolantLoop, WidgetStyle.AioCylindersCrossSection, WidgetStyle.AioCylindersDualWall,
@@ -40,7 +42,7 @@ public static class AnimatedDesigns
         return category switch
         {
             DesignCategory.Animated => Contains(style),
-            DesignCategory.Glass => aio && name != "AioNeonTubes" && glass.Any(name.Contains),
+            DesignCategory.Glass => aio && name != "AioNeonTubes" && (glass.Any(name.Contains) || style is WidgetStyle.AioHourglass or WidgetStyle.AioWaterCooling or WidgetStyle.AioIceCubes or WidgetStyle.AioPorthole or WidgetStyle.AioWaterfall),
             DesignCategory.Isometric => name.StartsWith("AioIso"),
             DesignCategory.Aio => aio && !desktop,
             DesignCategory.FullScreen => desktop,

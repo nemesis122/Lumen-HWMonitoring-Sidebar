@@ -19,6 +19,8 @@ public static class NeoDesigns
         Liquid,
         /// <summary>6.0: animated glass designs: Glass Spheres, Potion Bottles, Coolant Loop, Hologram Towers, Isometric Flow.</summary>
         Spheres, Bottles, Loop, Towers, Rig,
+        /// <summary>6.3.1: animated glass designs: Hourglass, Water Cooling, Glass Drops, Ice Cubes, Porthole, Waterfall.</summary>
+        Hourglass, WaterCool, Drops, Ice, Porthole, Waterfall,
         /// <summary>6.0: Isometric Rig Red scenes: Exploded Stack, Board Map, Hardware Bay, Component Orbit, Dual Bank.</summary>
         RedStack, RedBoard, RedBay, RedOrbit, RedBank,
         /// <summary>6.0: Glass Cylinders (animated): Tall Rack, Staggered, Horizontal, Dual Wall, Cross Section.</summary>
@@ -175,6 +177,13 @@ public static class NeoDesigns
         new(WidgetStyle.AioClearArcs, "Clear Arcs", Family.ClearArcs, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
         new(WidgetStyle.AioClearBars, "Clear Bars", Family.ClearBars, Arrangement.Dials, new[] { "#FF8A3D", "#3D8BFF", "#3DDC7A", "#B07CFF" }, "#0A0C10"),
         new(WidgetStyle.AioPrismGold, "Prism Gold", Family.Prism, Arrangement.Dials, new[] { "#FFC531", "#FFE08A", "#FF9A2E", "#FFF0C0" }, "#080603"),
+        // 6.3.1: animated glass designs chosen from the drafts. Accents: processor, graphics, memory, drives.
+        new(WidgetStyle.AioHourglass, "Hourglass", Family.Hourglass, Arrangement.Dials, new[] { "#FF8A45", "#4DA3FF", "#3EE08F", "#FFC247" }, "#000000"),
+        new(WidgetStyle.AioWaterCooling, "Water Cooling", Family.WaterCool, Arrangement.Dials, new[] { "#3FD0FF", "#4DA3FF", "#3EE08F", "#FFC247" }, "#000000"),
+        new(WidgetStyle.AioGlassDrops, "Glass Drops", Family.Drops, Arrangement.Dials, new[] { "#FF7A45", "#4DA3FF", "#3EE08F", "#FFC247" }, "#000000"),
+        new(WidgetStyle.AioIceCubes, "Ice Cubes", Family.Ice, Arrangement.Dials, new[] { "#7FE3FF", "#7FE3FF", "#3EE08F", "#C58BFF" }, "#000000"),
+        new(WidgetStyle.AioPorthole, "Porthole", Family.Porthole, Arrangement.Dials, new[] { "#2AA7C9", "#3D8BFF", "#3EE08F", "#FFC247" }, "#000000"),
+        new(WidgetStyle.AioWaterfall, "Waterfall", Family.Waterfall, Arrangement.Dials, new[] { "#2A9AD0", "#4DA3FF", "#3EE08F", "#FFC247" }, "#000000"),
         // 5.8.0: full-screen desktop designs. Accents: processor, graphics, memory, drives.
         new(WidgetStyle.AioDeskBoard, "Desktop Mainboard", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#40DCC8", "#5AA9FF" }, "#05080B"),
         new(WidgetStyle.AioDeskBoardLeft, "Desktop Mainboard Left", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#40DCC8", "#5AA9FF" }, "#05080B"),
