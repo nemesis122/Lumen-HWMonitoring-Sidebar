@@ -272,12 +272,13 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
                 }
             c.DrawGeometry(null, rim, glass);
             c.DrawLine(new Pen(Palette.Brush(Color.FromArgb(120, 255, 255, 255)), Math.Max(1, tw * .16)), new Point(tube.X + tw * .3, top + tw * .6), new Point(tube.X + tw * .3, bottom - tw * .6));
+            // 6.3.1: the number shrinks its font to fit the column (no transform: the phone picture is drawn without one).
             void Centered(string text, Typeface face, Color color, double y)
             {
                 var ft = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, TubeValue, Palette.Brush(color));
-                double s = ft.Width > col + 3 ? (col + 3) / ft.Width : 1;
-                using (c.PushTransform(Matrix.CreateTranslation(-cx, -y) * Matrix.CreateScale(s, s) * Matrix.CreateTranslation(cx, y)))
-                    c.DrawText(ft, new Point(cx - ft.Width / 2, y));
+                double full = ft.Height;
+                if (ft.Width > col + 3) ft = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, Math.Max(7, TubeValue * (col + 3) / ft.Width), Palette.Brush(color));
+                c.DrawText(ft, new Point(cx - ft.Width / 2, y + (full - ft.Height) / 2));
             }
             Centered(double.IsFinite(loads[i]) ? Math.Round(loads[i]).ToString("0") : "—", number, ValueInk ?? ink, row + TubeBottom + 4);
         }

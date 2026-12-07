@@ -229,6 +229,7 @@ public sealed partial class AioTile
     private Control? CyberCores()
     {
         if (lastCoreLoads.Count < 2 || !AioReadings.Selected(settings, "aio.cpu.coreloads") || Rs("CPU").Length == 0) return null;
+        if (Fam == NeoDesigns.Family.GBundle) return null;   // 6.3.1: Tube Bundle shows the cores at the top already
         coreBars = GlassLower ? GlassCores()
             : new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tint = NA, Tag = "graphic" }; // 6.3.1: bars that fill with the load (the full-screen designs keep their tiles)
         TextColours.Bind(coreBars, "aio.cpu.coreloads");

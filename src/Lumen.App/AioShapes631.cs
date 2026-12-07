@@ -26,9 +26,9 @@ public sealed partial class AioTile
             return art;
         }
         // The drawing with the part's name and value lying inside it, at <paramref name="top"/> of its height.
-        Control Inside((AioReading R, string Caption, string Art, int Colour) i, ArtMotion art, double w, double h, double text, double top)
+        Control Inside((AioReading R, string Caption, string Art, int Colour) i, ArtMotion art, double w, double h, double text, double top, double least = 10)
         {
-            var name = caption(i.Caption, Colors.White, Math.Max(9, text * .38), 1.4); name.Effect = Shade();
+            var name = caption(i.Caption, Colors.White, Math.Max(least / Math.Min(1, g), text * .38), 1.4);   // stays 9 px when the drawing is drawn smaller name.Effect = Shade();
             var value = GValue(i.R, text); value.Effect = Shade();
             var face = Stack(0, Centred(name), Centred(Fit(value)));
             face.VerticalAlignment = VerticalAlignment.Top; face.Margin = new Thickness(4, h * top, 4, 0);
@@ -53,6 +53,8 @@ public sealed partial class AioTile
             NeoDesigns.Family.GStairs => "stairs",
             _ => "shape"
         };
+        // Rows, fans and arches of tubes already fill the width: they keep their full size, so the names inside stay readable.
+        if (kind is "slant" or "stairs" or "fan" or "arch") g = settings.ActiveWidget?.Graphics ?? 1;
         GlassShape shape = Fam switch
         {
             NeoDesigns.Family.GDome => GlassShape.Dome, NeoDesigns.Family.GPyramid => GlassShape.Pyramid, NeoDesigns.Family.GBlock => GlassShape.Block,
@@ -115,7 +117,7 @@ public sealed partial class AioTile
                 {
                     var i = items[k];
                     double h = kind == "stairs" ? 120 + 100.0 * k / Math.Max(1, n - 1) : 190;
-                    var tube = Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 46, h, large.Contains(i) ? 19 : 16, .12);
+                    var tube = Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 46, h, large.Contains(i) ? 19 : 16, .12, 11);
                     tube.VerticalAlignment = VerticalAlignment.Bottom;
                     if (kind == "slant") { tube.RenderTransformOrigin = new RelativePoint(.5, 1, RelativeUnit.Relative); tube.RenderTransform = new RotateTransform(-10); }
                     row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star)); Grid.SetColumn(tube, k); row.Children.Add(tube);
@@ -134,7 +136,7 @@ public sealed partial class AioTile
                     var i = items[k]; double t = n == 1 ? .5 : (double)k / (n - 1);
                     if (kind == "fan")
                     {
-                        var tube = Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 46, 190, large.Contains(i) ? 19 : 15, .12);
+                        var tube = Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 46, 190, large.Contains(i) ? 19 : 15, .12, 14);
                         tube.RenderTransformOrigin = new RelativePoint(.5, 1, RelativeUnit.Relative); tube.RenderTransform = new RotateTransform(-44 + 88 * t);
                         Canvas.SetLeft(tube, sw / 2 - 23); Canvas.SetTop(tube, sh - 190); canvas.Children.Add(tube);
                     }

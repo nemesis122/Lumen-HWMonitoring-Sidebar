@@ -67,6 +67,7 @@ public sealed partial class SettingsWindow : Window
 	private string detailKey = "";
 
 	private readonly TextBlock title;
+	private Border? navPanel;   // 6.3.1: repainted when the theme changes
 
 	private readonly TextBlock lead;
 
@@ -261,7 +262,7 @@ public sealed partial class SettingsWindow : Window
 		{
 			Content = nav
 		});
-		Border border2 = new Border
+		Border border2 = navPanel = new Border
 		{
 			Background = Palette.Brush(p.Dark ? Color.Parse("#10141A") : Color.Parse("#E9EDF2")),
 			BorderBrush = Palette.Brush(p.Stroke),
@@ -436,6 +437,11 @@ public sealed partial class SettingsWindow : Window
         bool dark=s.Theme==paletteTheme?p.Dark:s.Theme switch{ThemeMode.Dark=>true,ThemeMode.Light=>false,_=>Application.Current?.ActualThemeVariant!=Avalonia.Styling.ThemeVariant.Light};
         paletteTheme=s.Theme;
         p=Palette.For(s,dark,Application.Current?.PlatformSettings?.GetColorValues().AccentColor1);
+		// 6.3.1: a new theme repaints the whole window, not only the page (the frame stayed dark after "Light").
+		base.Background = Palette.Brush(p.Dark ? Color.Parse("#14181F") : Color.Parse("#F3F5F8"));
+		base.RequestedThemeVariant = p.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
+		if (navPanel != null) { navPanel.Background = Palette.Brush(p.Dark ? Color.Parse("#10141A") : Color.Parse("#E9EDF2")); navPanel.BorderBrush = Palette.Brush(p.Stroke); }
+		title.Foreground = Palette.Brush(p.Ink); lead.Foreground = Palette.Brush(p.Soft);
 		base.Title = "Lumen – " + L.T("Settings");
 		title.Text = L.T("Settings");
 		lead.Text = L.T("Changes apply immediately.");

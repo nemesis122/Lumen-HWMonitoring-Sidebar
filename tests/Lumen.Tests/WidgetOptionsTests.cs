@@ -118,7 +118,7 @@ public class WidgetOptionsTests
             finally { window.Close(); }
         }
         return true;
-    });
+    }, 300);   // every design twice (545 since 6.3.1): more than the default 90 s
 
     [Fact]
     public void IndividualDetectedSensorsAreListedAndFilterOnlyTheirWidget()
