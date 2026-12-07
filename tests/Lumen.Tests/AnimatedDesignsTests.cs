@@ -37,7 +37,13 @@ public class AnimatedDesignsTests
             if (!rests) return MotionClock.Count > 0;
             for (int i = 0; i < 30; i++) MotionClock.Step(1.0 / 30);
             Dispatcher.UIThread.RunJobs();
-            return !before.SequenceEqual(Pixels());
+            var after = Pixels();
+            if (Environment.GetEnvironmentVariable("LUMEN_ANIMATED_FRAMES") is { Length: > 0 } frames)
+            {
+                Directory.CreateDirectory(frames);
+                File.WriteAllBytes(Path.Combine(frames, style + "-a.png"), before); File.WriteAllBytes(Path.Combine(frames, style + "-b.png"), after);
+            }
+            return !before.SequenceEqual(after);
         }
         finally { window.Close(); Motion.Enabled = enabled; MotionClock.GraphicsOnly = only; MotionClock.Animate = animate; MotionClock.BatteryProbe = probe; }
     }

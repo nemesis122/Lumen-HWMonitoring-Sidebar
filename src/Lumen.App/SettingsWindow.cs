@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using Avalonia;
+using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
@@ -59,7 +60,11 @@ public sealed partial class SettingsWindow : Window
 	// 6.2: the search over the designs and the favourites filter of the design list (kept while the window is open).
 	private static string designQuery = "";
 	private static bool onlyFavourites;
-	private static bool onlyAnimated;
+	private static DesignCategory designCategory = DesignCategory.All;
+	// 6.3.1: where the two columns of the Widgets page were scrolled, so a tick (which builds the page again) keeps them.
+	private Vector widgetsOffset, designsOffset, detailOffset;
+	private bool rightShowsDetail;
+	private string detailKey = "";
 
 	private readonly TextBlock title;
 
@@ -441,6 +446,12 @@ public sealed partial class SettingsWindow : Window
 		}
 		resetPage.Content = L.T("Reset this page");
 		done.Content = L.T("Done");
+		if (scroller.Content is Control oldPage)
+			foreach (var sv in oldPage.GetVisualDescendants().OfType<ScrollViewer>())
+			{
+				if (sv.Tag as string == "widgets-scroll") widgetsOffset = sv.Offset;
+				else if (sv.Tag as string == "designs-scroll") { if (rightShowsDetail) detailOffset = sv.Offset; else designsOffset = sv.Offset; }
+			}
 		(content.Parent as Panel)?.Children.Remove(content);
 		if (scroller.Content != content) scroller.Content = content;
 		scroller.VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
@@ -685,6 +696,20 @@ public sealed partial class SettingsWindow : Window
 			else right = designs ?? new Control();
 			var leftScroll = new ScrollViewer { Content = left, Padding = new Thickness(0, 0, 14, 0), Tag = "widgets-scroll" };
 			var rightScroll = new ScrollViewer { Content = right, Padding = new Thickness(0, 0, 14, 0), Tag = "designs-scroll" };
+			bool detail = right == detailHost;
+			string key = string.Join(",", expanded.OrderBy(k => k));
+			if (detail != rightShowsDetail || key != detailKey) detailOffset = default;   // a panel just opened starts at its top
+			detailKey = key;
+			rightShowsDetail = detail;
+			var (wantLeft, wantRight) = (widgetsOffset, detail ? detailOffset : designsOffset);
+			void Restore(ScrollViewer sv, Vector at)
+			{
+				if (at == default) return;
+				EventHandler? once = null;
+				once = (_, _) => { if (sv.Extent.Height <= 0) return; sv.LayoutUpdated -= once; sv.Offset = at; };
+				sv.LayoutUpdated += once;
+			}
+			Restore(leftScroll, wantLeft); Restore(rightScroll, wantRight);
 			var columns = new Grid { ColumnSpacing = 18.0, Margin = new Thickness(content.Margin.Left, 0, content.Margin.Right - 14, 14) };
 			columns.ColumnDefinitions.Add(new ColumnDefinition(2, GridUnitType.Star) { MinWidth = 380, MaxWidth = 560 });
 			columns.ColumnDefinitions.Add(new ColumnDefinition(3, GridUnitType.Star) { MinWidth = 300 });
@@ -1141,12 +1166,31 @@ public sealed partial class SettingsWindow : Window
 			Content = "★ " + L.T("Favourites") + " " + favourites.Count, IsChecked = onlyFavourites, IsEnabled = favourites.Count > 0 || onlyFavourites,
 			CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5), Tag = "favourites-only"
 		};
-		var animButton = new ToggleButton
+		// 6.3.1: a filter bar: one category at a time (All, Animated, Glass & liquid, Isometric, AIO, Full screen, Classic),
+		// with the number of designs in each; the favourites and the search work on top of it.
+		var chips = new WrapPanel { Tag = "design-categories" };
+		var chipButtons = new List<(DesignCategory Category, ToggleButton Button)>();
+		foreach (var (category, label, tip) in new[]
 		{
-			Content = "▶ " + L.T("Animated"), IsChecked = onlyAnimated,
-			CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5), Tag = "animated-only"
-		};
-		ToolTip.SetTip(animButton, L.T("Shows only the designs that move: liquids, bubbles, light and flow (Motion)."));
+			(DesignCategory.All, L.T("All"), L.T("Every design.")),
+			(DesignCategory.Animated, "▶ " + L.T("Animated"), L.T("The designs that move strongly: glass, liquids, lava, bubbles, light and flow (Motion).")),
+			(DesignCategory.Glass, L.T("Glass & liquid"), L.T("Glass, cylinders, tubes, cells and lava.")),
+			(DesignCategory.Isometric, L.T("Isometric"), L.T("The 3D designs seen from above.")),
+			(DesignCategory.Aio, "AIO", L.T("The AIO designs for the sidebar: all hardware in one card.")),
+			(DesignCategory.FullScreen, L.T("Full screen"), L.T("The AIO desktop designs that fill a whole screen.")),
+			(DesignCategory.Classic, L.T("Classic"), L.T("The plain designs: Standard, Table, Bars and more."))
+		})
+		{
+			int n = Settings.Selectable.Count(st => AnimatedDesigns.In(st, category));
+			var chip = new ToggleButton
+			{
+				Content = label + "  " + n, IsChecked = designCategory == category, CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5),
+				Margin = new Thickness(0, 0, 8, 8), Tag = category == DesignCategory.Animated ? "animated-only" : "category-" + category
+			};
+			ToolTip.SetTip(chip, tip);
+			chipButtons.Add((category, chip));
+			chips.Children.Add(chip);
+		}
 		// 6.2: the sidebar can change on its own to the next favourite.
 		var rotation = Choice(new[] { L.T("Design stays"), L.T("Next favourite every hour"), L.T("Next favourite every day") },
 			s.FavouriteRotation switch { "hour" => 1, "day" => 2, _ => 0 }, i => { s.FavouriteRotation = i switch { 1 => "hour", 2 => "day", _ => "off" }; s.LastRotation = DateTime.Now; }, small: true);
@@ -1162,22 +1206,32 @@ public sealed partial class SettingsWindow : Window
 			foreach (var (style, tile) in tiles)
 			{
 				var text = (StyleName(style) + " " + style + (AioDesigns.Desktop(style) ? " desktop full screen fullscreen" : "") + (AnimatedDesigns.Contains(style) ? " animated" : "")).ToLowerInvariant();
-				bool fits = words.All(text.Contains) && (!onlyFavourites || favourites.Contains(style.ToString())) && (!onlyAnimated || AnimatedDesigns.Contains(style));
+				bool fits = words.All(text.Contains) && (!onlyFavourites || favourites.Contains(style.ToString())) && AnimatedDesigns.In(style, designCategory);
 				tile.IsVisible = fits; if (fits) shown++;
 			}
 			bool anyFav = favGrid.Children.Any(c => c.IsVisible), anyAll = allGrid.Children.Any(c => c.IsVisible);
 			favGrid.IsVisible = favHeader.IsVisible = anyFav;
 			allGrid.IsVisible = anyAll; allTitle.IsVisible = anyAll && anyFav;
-			count.Text = words.Length == 0 && !onlyFavourites && !onlyAnimated ? "" : L.F("{0} of {1} designs", shown, tiles.Count);
+			count.Text = words.Length == 0 && !onlyFavourites && designCategory == DesignCategory.All ? "" : L.F("{0} of {1} designs", shown, tiles.Count);
 		}
 		field.TextChanged += (_, _) => { designQuery = field.Text ?? ""; Apply(); };
 		favButton.IsCheckedChanged += (_, _) => { onlyFavourites = favButton.IsChecked == true; Apply(); };
-		animButton.IsCheckedChanged += (_, _) => { onlyAnimated = animButton.IsChecked == true; Apply(); };
-		// 6.3.1: the search field gets its own line, the count and the two filters the line below (fits narrow windows).
+		bool settingChips = false;
+		foreach (var (category, chip) in chipButtons)
+			chip.IsCheckedChanged += (_, _) =>
+			{
+				if (settingChips) return;
+				settingChips = true;
+				designCategory = chip.IsChecked == true || category == DesignCategory.All ? category : DesignCategory.All;
+				foreach (var (c, b) in chipButtons) b.IsChecked = c == designCategory;
+				settingChips = false;
+				Apply();
+			};
+		// 6.3.1: the search field and the favourites on one line, the categories below, then the count.
 		field.MinWidth = 0;
-		Grid.SetColumnSpan(field, 4); Grid.SetRow(count, 1); Grid.SetRow(animButton, 1); Grid.SetRow(favButton, 1);
-		Grid.SetColumn(animButton, 2); Grid.SetColumn(favButton, 3);
-		var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = 10, RowSpacing = 8, Children = { field, count, animButton, favButton } };
+		Grid.SetColumn(favButton, 1); Grid.SetRow(chips, 1); Grid.SetColumnSpan(chips, 2); Grid.SetRow(count, 2); Grid.SetColumnSpan(count, 2);
+		count.HorizontalAlignment = HorizontalAlignment.Left;
+		var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto"), ColumnSpacing = 10, RowSpacing = 8, Children = { field, favButton, chips, count } };
 		Apply();
 		return Ui.Stack(10.0, bar, favHeader, favGrid, allTitle, allGrid);
 	}

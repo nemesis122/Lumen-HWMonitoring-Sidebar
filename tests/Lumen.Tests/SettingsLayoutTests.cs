@@ -116,4 +116,26 @@ public class SettingsLayoutTests
         finally { win.Close(); }
         return true;
     });
+
+    /// <summary>6.3.1: a tick builds the page again; both columns stay where they were scrolled.</summary>
+    [Fact]
+    public void A_tick_keeps_both_columns_where_they_were() => UiHost.Run(() =>
+    {
+        var s = Settings.Starter(); Settings.Normalize(s);
+        var (snap, _) = HardwareVariants.For("demo");
+        var win = Open(s, snap, null, 1100, 700);
+        try
+        {
+            ScrollViewer Col(string tag) => win.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Tag as string == tag);
+            Col("designs-scroll").Offset = new Vector(0, 900); Col("widgets-scroll").Offset = new Vector(0, 120);
+            Dispatcher.UIThread.RunJobs();
+            var box = win.GetVisualDescendants().OfType<CheckBox>().First(c => c.Name?.StartsWith("widget-") == true && c.IsChecked == true);
+            box.IsChecked = false;
+            for (int i = 0; i < 4; i++) Dispatcher.UIThread.RunJobs();
+            Assert.Equal(900, Col("designs-scroll").Offset.Y, 1);
+            Assert.Equal(120, Col("widgets-scroll").Offset.Y, 1);
+        }
+        finally { win.Close(); }
+        return true;
+    });
 }
