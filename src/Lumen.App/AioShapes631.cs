@@ -101,10 +101,16 @@ public sealed partial class AioTile
             case "bundle":
             {
                 // The cores as a bundle of thin tubes; below it every part as a tube with its value inside.
-                tubeBundle = new ArtTubeBundle(NAcc(0), 3) { Height = 150 * g, Loads = lastCoreLoads };
-                if (large.Count > 0) Busy(large[0], a => tubeBundle.Activity = a);
-                var name = caption("CORES", nLabel, 10, 1.6); name.HorizontalAlignment = HorizontalAlignment.Left;
-                body.Children.Add(Stack(4, name, new Border { Child = tubeBundle, Tag = "graphic" }));
+                // The bundle follows the "Core load" choice in Settings like the core bars of the other designs.
+                if (lastCoreLoads.Count >= 2 && AioReadings.Selected(settings, "aio.cpu.coreloads"))
+                {
+                    var bundle = new ArtTubeBundle(NAcc(0), 3) { Height = 150 * g, Loads = lastCoreLoads }; tubeBundle = bundle;
+                    TextColours.Bind(bundle, "aio.cpu.coreloads");
+                    if (large.Count > 0) Busy(large[0], a => bundle.Activity = a);
+                    var name = caption("CORES", nLabel, 10, 1.6); name.HorizontalAlignment = HorizontalAlignment.Left;
+                    body.Children.Add(Stack(4, name, new Border { Child = bundle, Tag = "graphic" }));
+                }
+                else tubeBundle = null;
                 body.Children.Add(NGrid(items.Select((i, k) => Inside(i, Bind(i, new ArtValueTube(NAcc(i.Colour), k)), 54, 130, large.Contains(i) ? 18 : 15, .14)).ToArray(), Math.Min(5, items.Count), 4));
                 break;
             }

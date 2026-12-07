@@ -129,8 +129,9 @@ public sealed partial class AioTile
             var pipe = new ArtFlowPipe(r == up ? NAcc(2) : NAcc(1), body.Children.Count) { Height = 14, VerticalAlignment = VerticalAlignment.Center };
             void Rate(AioReading? x) { double f = Flow(x); pipe.Activity = f; pipe.Set(f); }
             Rate(r); watchers.Add((r.Key, Rate));
-            var value = FitRight(NV(r, 17)); value.Width = 112; value.VerticalAlignment = VerticalAlignment.Center;
-            var line = Ui.Columns("Auto,*,Auto", label, new Border { Child = pipe, Tag = "graphic" }, value); line.ColumnSpacing = 8;
+            var value = FitRight(NV(r, 17)); value.MaxWidth = 112; value.HorizontalAlignment = HorizontalAlignment.Right; value.VerticalAlignment = VerticalAlignment.Center;
+            // The value shares the row with the pipe (and shrinks in a narrow sidebar) instead of a fixed width that could leave the card.
+            var line = Ui.Columns("Auto,*,1.6*", label, new Border { Child = pipe, Tag = "graphic" }, value); line.ColumnSpacing = 8;
             body.Children.Add(line);
         }
         if (link != null) body.Children.Add(GKV(link, Upper ? "LINK" : L.T("Link")));

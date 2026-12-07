@@ -17,7 +17,8 @@ public class ThemeFileTests
         Assert.Equal("Sunset", theme!.Name);
         theme.ApplyTo(target);
 
-        Assert.Equal(ThemeMode.Light, target.Theme);
+        // 6.3.1: Lumen is dark only; a theme file with the light look still opens in the dark look.
+        Assert.Equal(ThemeMode.Dark, target.Theme);
         Assert.Equal("#F97316", target.Colors);
         Assert.Equal("mocha", target.Background);
         Assert.False(target.Glass);
