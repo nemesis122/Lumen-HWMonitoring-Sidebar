@@ -104,6 +104,14 @@ public class SettingsLayoutTests
             var designs = win.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Tag as string == "designs-scroll");
             Assert.Contains(designs.GetVisualDescendants(), c => c is Button b && b.Tag as string == "detail-close");
             Assert.DoesNotContain(win.GetVisualDescendants(), c => c is Button b && b.Tag is WidgetStyle && b.IsEffectivelyVisible);
+            // Built again while open (a tick, a size): the panel moves to the new page without an error, twice.
+            for (int i = 0; i < 2; i++) { typeof(SettingsWindow).GetMethod("Build", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(win, null); Dispatcher.UIThread.RunJobs(); }
+            designs = win.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Tag as string == "designs-scroll");
+            Assert.Contains(designs.GetVisualDescendants(), c => c is Button b && b.Tag as string == "detail-close");
+            // Closing it brings the designs back.
+            win.GetVisualDescendants().OfType<Button>().Single(b => b.Tag as string == "detail-close").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains(win.GetVisualDescendants(), c => c is Button b && b.Tag is WidgetStyle && b.IsEffectivelyVisible);
         }
         finally { win.Close(); }
         return true;

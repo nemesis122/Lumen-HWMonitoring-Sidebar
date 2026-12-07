@@ -448,6 +448,7 @@ public sealed partial class SettingsWindow : Window
 		detailBody.Children.Clear();
 		detailHost.Child = null;
 		(detailHost.Parent as Panel)?.Children.Remove(detailHost);
+		if (detailHost.Parent is ContentControl holder) holder.Content = null;   // 6.3.1: it may sit in the designs column
 		detailHost.Background = Palette.Brush(p.Dark ? Color.Parse("#151A22") : Color.Parse("#F3F6F9"));
 		detailHost.BorderBrush = Palette.Brush(p.Stroke);
 		pageProps.Clear();

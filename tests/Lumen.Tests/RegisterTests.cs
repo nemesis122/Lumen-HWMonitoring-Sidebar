@@ -109,24 +109,24 @@ public class RegisterTests
         {
             Field<HashSet<WidgetKind>>(window, "expanded").Add(WidgetKind.Cooling);
             Call<object?>(window, "Build");
-            var content = Field<StackPanel>(window, "content");
+            // 6.3.1: the page is the scroller's content (widgets and designs side by side), built again by each Build.
+            Control Page() => (Control)Field<ScrollViewer>(window, "scroller").Content!;
             // (The other list chooses the register for "Style for all widgets".)
-            var choice = Within<ComboBox>(content).Single(c => (c.Tag as string) != "favourite-rotation" && !c.ItemsSource!.Cast<string>().Contains(L.T("All registers")) && !c.ItemsSource!.Cast<string>().Contains(L.T("Like Appearance")));
+            var choice = Within<ComboBox>(Page()).Single(c => (c.Tag as string) != "favourite-rotation" && !c.ItemsSource!.Cast<string>().Contains(L.T("All registers")) && !c.ItemsSource!.Cast<string>().Contains(L.T("Like Appearance")));
             Assert.Equal(new[] { "Register 1: Same", "Register 2: Same" }, choice.ItemsSource!.Cast<string>());
             choice.SelectedIndex = 1;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(2, s.Widgets.Single(w => w.Kind == WidgetKind.Cooling).Page);
             // Page heading, introduction and design picker come before the register groups.
             // 6.2: with a widget opened, the list and its settings panel stand side by side in one grid.
-            var page = content.Children.Skip(1).SelectMany(c => c is Grid both && both.Children.Count == 2 && both.Children[0] is StackPanel left ? left.Children.ToList() : new List<Control> { c }).ToList();
-            var groups = page.Where(c => c.Tag as string == "widget-group").ToArray();
+            var groups = Within<Control>(Page()).Where(c => c.Tag as string == "widget-group").ToArray();
             Assert.Empty(Names(groups[0]));
             Assert.Equal(new[] { "Cooling and mainboard" }, Names(groups[1]));
-            Assert.Contains(Text(content), t => t.StartsWith("Register 2: Same ·"));
+            Assert.Contains(Text(Page()), t => t.StartsWith("Register 2: Same ·"));
 
             s.PageNames[1] = "Information";
             Call<object?>(window, "Build");
-            Assert.Contains("REGISTER 2: INFORMATION", Text(content));
+            Assert.Contains("REGISTER 2: INFORMATION", Text(Page()));
             var view = new SidebarView(s, Palette.For(true, false));
             typeof(SidebarView).GetMethod("Show", Private)!.Invoke(view, new object[] { 1 });
             Assert.Empty(Field<Dictionary<WidgetKind, List<Control>>>(view, "builtCards"));
