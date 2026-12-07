@@ -104,7 +104,7 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
         if (Tubes)
         {
             if (loads.Count == 0) return new Size(width, 0);
-            int across = Math.Max(1, Math.Min(loads.Count, (int)Math.Floor((width + 4) / (12 + 4))));
+            int across = TubesAcross(loads.Count, width);
             int down = (int)Math.Ceiling(loads.Count / (double)across);
             return new Size(width, down * 112 + (down - 1) * 8);
         }
@@ -237,9 +237,13 @@ public sealed class AioCoreBars : Control, IColourGraph, RedSkin.IOneColour
         }
     }
 
+    /// <summary>Tubes in a row: as many as fit, but at most half the cores (at least 8), so 16 cores make two rows of
+    /// readable tubes also in wide panels (6.3.1, Lab Tubes Glass Edition).</summary>
+    private static int TubesAcross(int n, double w) => Math.Max(1, Math.Min(Math.Min(n, (int)Math.Floor((w + 4) / (12 + 4))), Math.Max(8, (int)Math.Ceiling(n / 2.0))));
+
     private void RenderTubes(DrawingContext c, double w)
     {
-        int n = loads.Count, across = Math.Max(1, Math.Min(n, (int)Math.Floor((w + 4) / (12 + 4))));
+        int n = loads.Count, across = TubesAcross(n, w);
         int down = (int)Math.Ceiling(n / (double)across); int per = (int)Math.Ceiling(n / (double)down);
         double col = (w - 4 * (per - 1)) / per, tw = Math.Min(col, 16);
         var typeface = new Typeface(Ui.GraphFont, FontStyle.Normal, FontWeight.Medium);

@@ -14,7 +14,11 @@ namespace Lumen.App;
 /// </summary>
 public sealed partial class AioTile
 {
-    private bool GlassLower => Moving && Fam >= NeoDesigns.Family.Hourglass && settings.GlassParts;
+    private bool GlassLower => (Moving && Fam >= NeoDesigns.Family.Hourglass || NeoDesigns.GlassEdition(neo.Style)) && settings.GlassParts;
+    /// <summary>6.3.1: the Rig Red Glass Editions keep their red: the core tubes are tinted red.</summary>
+    private Color? GlassCoreTint => GlassLower && RigRed ? Color.Parse("#FF2A2A") : null;
+    /// <summary>6.3.1: cores as glass tubes in the designs with their own core bars (Glass Editions).</summary>
+    private AioCoreBars GlassCores() => new(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tubes = true, Tint = GlassCoreTint, Tag = "graphic" };
 
     /// <summary>A label and value with a thin lying tube below that fills to the reading.</summary>
     private Control GlassKV(AioReading r, string? caption = null)

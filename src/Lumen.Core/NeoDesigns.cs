@@ -370,16 +370,65 @@ public static class NeoDesigns
         new(WidgetStyle.AioDeskPrismGold, "Desktop Prism Gold", Family.Desk, Arrangement.Dials, new[] { "#FFC531", "#FFE08A", "#FF9A2E", "#FFF0C0" }, "#080603"),
     };
     /// <summary>All designs of this builder: the 22 own ones, the 100 gallery designs (5.3.0) and the ten studio designs (5.4.0).</summary>
-    public static readonly Look[] All = Own.Concat(GalleryDesigns.All.Select(d => new Look(d.Style, d.Name, Family.Gallery,
+    /// <summary>6.3.1: Glass Editions – earlier designs again, with the whole lower part in glass. They draw like their
+    /// original (same family) and are listed right after the other new designs of 6.3.1.</summary>
+    private static readonly (WidgetStyle Edition, WidgetStyle Original)[] GlassEditionPairs =
+    {
+        (WidgetStyle.AioGlassCylindersDuoGlassEdition, WidgetStyle.AioGlassCylindersDuo),
+        (WidgetStyle.AioGlassCylindersGlassEdition, WidgetStyle.AioGlassCylinders),
+        (WidgetStyle.AioCylindersRackGlassEdition, WidgetStyle.AioCylindersRack),
+        (WidgetStyle.AioCylindersStaggeredGlassEdition, WidgetStyle.AioCylindersStaggered),
+        (WidgetStyle.AioCylindersHorizontalGlassEdition, WidgetStyle.AioCylindersHorizontal),
+        (WidgetStyle.AioCylindersDualWallGlassEdition, WidgetStyle.AioCylindersDualWall),
+        (WidgetStyle.AioCylindersCrossSectionGlassEdition, WidgetStyle.AioCylindersCrossSection),
+        (WidgetStyle.AioGlassSpheresGlassEdition, WidgetStyle.AioGlassSpheres),
+        (WidgetStyle.AioPotionBottlesGlassEdition, WidgetStyle.AioPotionBottles),
+        (WidgetStyle.AioGlassTubesGlassEdition, WidgetStyle.AioGlassTubes),
+        (WidgetStyle.AioCapsuleGlassGlassEdition, WidgetStyle.AioCapsuleGlass),
+        (WidgetStyle.AioLiquidGlassGlassEdition, WidgetStyle.AioLiquidGlass),
+        (WidgetStyle.AioLavaLampGlassEdition, WidgetStyle.AioLavaLamp),
+        (WidgetStyle.AioLavaTowerGlassEdition, WidgetStyle.AioLavaTower),
+        (WidgetStyle.AioCoolantLoopGlassEdition, WidgetStyle.AioCoolantLoop),
+        (WidgetStyle.AioLabTubesGlassEdition, WidgetStyle.AioLabTubes),
+        (WidgetStyle.AioCellsVerticalGlassEdition, WidgetStyle.AioCellsVertical),
+        (WidgetStyle.AioCellsHorizontalGlassEdition, WidgetStyle.AioCellsHorizontal),
+        (WidgetStyle.AioCellsDualGlassEdition, WidgetStyle.AioCellsDual),
+        (WidgetStyle.AioCellsPackGlassEdition, WidgetStyle.AioCellsPack),
+        (WidgetStyle.AioCellsRoundGlassEdition, WidgetStyle.AioCellsRound),
+        (WidgetStyle.AioPowerCellsGlassEdition, WidgetStyle.AioPowerCells),
+        (WidgetStyle.AioEnergyCansGlassEdition, WidgetStyle.AioEnergyCans),
+        (WidgetStyle.AioCoffeeGlassEdition, WidgetStyle.AioCoffee),
+        (WidgetStyle.AioGlassDialGlassEdition, WidgetStyle.AioGlassDial),
+        (WidgetStyle.AioThermometerGlassEdition, WidgetStyle.AioThermometer),
+        (WidgetStyle.AioNewReactorGlassEdition, WidgetStyle.AioNewReactor),
+        (WidgetStyle.AioRigRedStackGlassEdition, WidgetStyle.AioRigRedStack),
+        (WidgetStyle.AioRigRedBoardGlassEdition, WidgetStyle.AioRigRedBoard),
+        (WidgetStyle.AioRigRedBayGlassEdition, WidgetStyle.AioRigRedBay),
+        (WidgetStyle.AioRigRedOrbitGlassEdition, WidgetStyle.AioRigRedOrbit),
+        (WidgetStyle.AioRigRedBankGlassEdition, WidgetStyle.AioRigRedBank)
+    };
+    private static Look[] WithGlassEditions(Look[] own)
+    {
+        var list = own.ToList(); int at = list.FindIndex(l => l.Style == WidgetStyle.AioTubeStairs) + 1;
+        list.InsertRange(at, GlassEditionPairs.Select(p => own.First(l => l.Style == p.Original) is var o
+            ? o with { Style = p.Edition, Name = o.Name + " Glass Edition" } : null!));
+        return list.ToArray();
+    }
+    private static readonly Dictionary<WidgetStyle, WidgetStyle> EditionOf = GlassEditionPairs.ToDictionary(p => p.Edition, p => p.Original);
+    /// <summary>6.3.1: a Glass Edition (an earlier design with the glass lower part).</summary>
+    public static bool GlassEdition(WidgetStyle style) => EditionOf.ContainsKey(style);
+    /// <summary>6.3.1: the design a Glass Edition is based on (the style itself for every other design).</summary>
+    public static WidgetStyle Original(WidgetStyle style) => EditionOf.TryGetValue(style, out var o) ? o : style;
+    public static readonly Look[] All = WithGlassEditions(Own.Concat(GalleryDesigns.All.Select(d => new Look(d.Style, d.Name, Family.Gallery,
         d.Arrangement switch
         {
             GalleryDesigns.Layout.Split => Arrangement.Split, GalleryDesigns.Layout.Hero => Arrangement.Hero, GalleryDesigns.Layout.Bars => Arrangement.Bars,
             GalleryDesigns.Layout.Table or GalleryDesigns.Layout.BigNumbers or GalleryDesigns.Layout.Segments => Arrangement.Stack, _ => Arrangement.Dials
         },
-        d.World.Accents.Append(d.World.Accents[0]).ToArray(), d.World.Background, Gallery: d))).Concat(Studio).ToArray();
+        d.World.Accents.Append(d.World.Accents[0]).ToArray(), d.World.Background, Gallery: d))).Concat(Studio).ToArray());
     private static readonly Dictionary<WidgetStyle, Look> ByStyle = All.ToDictionary(l => l.Style);
     public static bool Contains(WidgetStyle style) => ByStyle.ContainsKey(style);
     public static Look For(WidgetStyle style) => ByStyle[style];
     /// <summary>6.3.1: the new animated designs of 6.3.1 (Hourglass … Tube Stairs), whose lower part can be drawn in glass.</summary>
-    public static bool GlassParts(WidgetStyle style) => ByStyle.TryGetValue(style, out var look) && look.Kind >= Family.Hourglass && look.Kind <= Family.GStairs;
+    public static bool GlassParts(WidgetStyle style) => GlassEdition(style) || ByStyle.TryGetValue(style, out var look) && look.Kind >= Family.Hourglass && look.Kind <= Family.GStairs;
 }

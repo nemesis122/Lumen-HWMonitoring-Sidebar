@@ -26,6 +26,7 @@ public sealed partial class AioTile
             NeoDesigns.Family.AioSolar => new AioCoreBars(nInk, nLabel, nTrack),
             _ => new AioCoreBars(nInk, nLabel, nTrack) { Tint = Color.Parse("#FF8A2A") }
         };
+        if (GlassLower) bars = GlassCores();   // 6.3.1: Glass Editions
         bars.Loads = lastCoreLoads; bars.Tag = "graphic"; coreBars = bars;
         TextColours.Bind(coreBars, "aio.cpu.coreloads");
         var caption = NText(L.T("Cores").ToUpperInvariant(), 10.5, nLabel, true); caption.LetterSpacing = 1.6; TextFonts.Mark(caption, TextRole.Title);
