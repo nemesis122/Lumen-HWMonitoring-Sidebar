@@ -38,7 +38,7 @@ public class UserSensorPresetTests
             typeof(SettingsWindow).GetField("pageIndex", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, 0);
             ((HashSet<WidgetKind>)typeof(SettingsWindow).GetField("expanded", flags)!.GetValue(window)!).Add(kind);
             typeof(SettingsWindow).GetMethod("Build", flags)!.Invoke(window, null);
-            StackPanel Content() => (StackPanel)typeof(SettingsWindow).GetField("content", flags)!.GetValue(window)!;
+            Control Content() => (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", flags)!.GetValue(window)!).Content!;
             Content().GetLogicalDescendants().OfType<Button>().Single(b => b.Name == "sensor-recommended-" + kind).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             foreach (var option in options)
             {

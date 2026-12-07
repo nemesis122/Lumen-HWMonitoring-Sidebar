@@ -83,7 +83,7 @@ public class ReleaseSettingsUiTests
             typeof(SettingsWindow).GetField("pageIndex", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, page);
             typeof(SettingsWindow).GetMethod("Build", Flags)!.Invoke(Win, null);
         }
-        public StackPanel Content => (StackPanel)typeof(SettingsWindow).GetField("content", Flags)!.GetValue(Win)!;
+        public Control Content => (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", Flags)!.GetValue(Win)!).Content!;
         public CheckBox? Check(string key) => Content.GetLogicalDescendants().OfType<CheckBox>().FirstOrDefault(c => Equals(c.Tag, key));
         public void Touch() => dirty = true;
 

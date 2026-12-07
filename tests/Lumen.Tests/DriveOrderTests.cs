@@ -64,7 +64,7 @@ public class DriveOrderTests
             typeof(SettingsWindow).GetField("pageIndex", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, 0);
             ((HashSet<WidgetKind>)typeof(SettingsWindow).GetField("expanded", flags)!.GetValue(window)!).Add(WidgetKind.Drives);
             typeof(SettingsWindow).GetMethod("Build", flags)!.Invoke(window, null);
-            var content = (StackPanel)typeof(SettingsWindow).GetField("content", flags)!.GetValue(window)!;
+            var content = (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", flags)!.GetValue(window)!).Content!;
             var picker = content.GetLogicalDescendants().OfType<ComboBox>().Single(c => c.Name == "drive-order");
             foreach (int choice in new[] { 1, 2, 0 })
             {

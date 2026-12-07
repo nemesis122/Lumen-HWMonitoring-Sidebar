@@ -56,7 +56,7 @@ public class SensorSettingsMatrixTests
             typeof(SettingsWindow).GetField("pageIndex", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, 0);
             ((HashSet<WidgetKind>)typeof(SettingsWindow).GetField("expanded", flags)!.GetValue(window)!).Add(WidgetKind.Drives);
             void Build() => typeof(SettingsWindow).GetMethod("Build", flags)!.Invoke(window, null);
-            StackPanel Content() => (StackPanel)typeof(SettingsWindow).GetField("content", flags)!.GetValue(window)!;
+            Control Content() => (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", flags)!.GetValue(window)!).Content!;
             CheckBox Check(string key) => Content().GetLogicalDescendants().OfType<CheckBox>().Single(c => Equals(c.Tag, key));
             Build();
             var recommended = Content().GetLogicalDescendants().OfType<Button>().Single(b => b.Name == "sensor-recommended-Drives");

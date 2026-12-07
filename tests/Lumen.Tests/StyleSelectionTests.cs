@@ -134,7 +134,7 @@ public class StyleSelectionTests
             var parts = (Control[])typeof(SettingsWindow).GetMethod("WidgetsPage", Private)!.Invoke(window, null)!;
             // One grid lists every design once, in order, without groups or preview.
             var buttons = parts.SelectMany(c => c.GetLogicalDescendants().Prepend(c)).OfType<UniformGrid>().SelectMany(g => g.Children.OfType<Button>()).Where(b => b.Tag is WidgetStyle).ToList();
-            string Name(Button button) => button.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Text is not ("★" or "☆")).Text!;   // 6.2: a star sits on every design
+            string Name(Button button) => button.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Text is not ("★" or "☆" or "▶")).Text!;   // 6.2: a star sits on every design
             Assert.Equal(Expected.Select(SettingsWindow.StyleName), buttons.Select(Name));
             var mainboard=buttons.TakeLast(324).Single(b=>Name(b)=="Mainboard Map");
             mainboard.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -152,7 +152,7 @@ public class StyleSelectionTests
 
             ((HashSet<WidgetKind>)typeof(SettingsWindow).GetField("expanded", Private)!.GetValue(window)!).Add(WidgetKind.Cpu);
             typeof(SettingsWindow).GetMethod("Build", Private)!.Invoke(window, null);
-            var content = (StackPanel)typeof(SettingsWindow).GetField("content", Private)!.GetValue(window)!;
+            var content = (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", Private)!.GetValue(window)!).Content!;
             var separate = Expected.Where(style=>!AioDesigns.Contains(style)).ToArray();
             var choices = content.GetLogicalDescendants().OfType<WrapPanel>()
                 .Single(p => p.Children.Count == separate.Length && p.Children.All(c => c is Button));

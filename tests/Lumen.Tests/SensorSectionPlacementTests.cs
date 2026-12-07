@@ -57,7 +57,7 @@ public class SensorSectionPlacementTests
             {
                 expanded.Clear(); expanded.Add(section);
                 typeof(SettingsWindow).GetMethod("Build", Private)!.Invoke(window, null);
-                var content = (Control)typeof(SettingsWindow).GetField("content", Private)!.GetValue(window)!;
+                var content = (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", Private)!.GetValue(window)!).Content!;
                 var boxes = content.GetLogicalDescendants().OfType<CheckBox>().ToList();
                 foreach (var box in boxes.Where(b => b.Tag is string k && k.StartsWith("aio.")))
                     found.Add(((string)box.Tag!, section));

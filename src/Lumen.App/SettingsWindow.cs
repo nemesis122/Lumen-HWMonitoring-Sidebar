@@ -59,6 +59,7 @@ public sealed partial class SettingsWindow : Window
 	// 6.2: the search over the designs and the favourites filter of the design list (kept while the window is open).
 	private static string designQuery = "";
 	private static bool onlyFavourites;
+	private static bool onlyAnimated;
 
 	private readonly TextBlock title;
 
@@ -159,14 +160,16 @@ public sealed partial class SettingsWindow : Window
 		weatherChanged = onWeather ?? ((Action)delegate
 		{
 		});
-		base.Width = 940.0;
-		base.Height = 780.0;
+		// 6.3.1: a larger window, so the widgets and the designs fit side by side; Opened fits it to the screen.
+		base.Width = 1600.0;
+		base.Height = 1000.0;
 		base.MinWidth = 760.0;
 		base.MinHeight = 520.0;
 		base.FontFamily = Ui.Inter;
 		base.Background = Palette.Brush(p.Dark ? Color.Parse("#14181F") : Color.Parse("#F3F5F8"));
 		base.RequestedThemeVariant = (p.Dark ? ThemeVariant.Dark : ThemeVariant.Light);
 		base.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+		Opened += delegate { FitToScreen(); };
 		base.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Lumen/Assets/lumen.ico")));
 		reset = new Button
 		{
@@ -394,6 +397,19 @@ public sealed partial class SettingsWindow : Window
 		return obj;
 	}
 
+	/// <summary>6.3.1: the window keeps 1600 × 1000 where the screen has room, and is made smaller (and centred) on
+	/// smaller screens instead of reaching past their edges.</summary>
+	private void FitToScreen()
+	{
+		var screen = Screens?.ScreenFromWindow(this) ?? Screens?.Primary;
+		if (screen == null) return;
+		double scale = screen.Scaling > 0 ? screen.Scaling : 1.0;
+		double w = screen.WorkingArea.Width / scale - 40, h = screen.WorkingArea.Height / scale - 40;
+		if (Width <= w && Height <= h) return;
+		Width = Math.Max(MinWidth, Math.Min(Width, w)); Height = Math.Max(MinHeight, Math.Min(Height, h));
+		Position = new PixelPoint(screen.WorkingArea.X + (int)((screen.WorkingArea.Width - Width * scale) / 2), screen.WorkingArea.Y + (int)((screen.WorkingArea.Height - Height * scale) / 2));
+	}
+
 	private void Build()
 	{
 		string fontKey = Ui.FontKey;
@@ -425,6 +441,9 @@ public sealed partial class SettingsWindow : Window
 		}
 		resetPage.Content = L.T("Reset this page");
 		done.Content = L.T("Done");
+		(content.Parent as Panel)?.Children.Remove(content);
+		if (scroller.Content != content) scroller.Content = content;
+		scroller.VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
 		content.Children.Clear();
 		detailBody.Children.Clear();
 		detailHost.Child = null;
@@ -653,22 +672,29 @@ public sealed partial class SettingsWindow : Window
 		}
 		content.Children.Add(PageHeading(list[pageIndex].Item1, pageIndex));
 		Control[] item2 = list[pageIndex].Item3;
-		if (pageIndex == 0 && detailBody.Children.Count > 0)
+		if (pageIndex == 0)
 		{
-			// 6.2: the opened widget's settings beside the widget list (the design picker above keeps the full width).
-			var left = new StackPanel { Spacing = content.Spacing };
-			int first = Array.FindIndex(item2, c => c.Tag as string == "widget-group");
-			if (first < 0) first = 0;
-			foreach (Control item3 in item2.Take(first)) content.Children.Add(item3);
-			var rest = item2.Skip(first).ToList();
-			foreach (Control item3 in rest.Where(c => c.Tag as string is "widget-group" or "widget-hidden")) left.Children.Add(item3);
-			detailHost.Child = detailBody;
-			var both = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 16.0 };
-			Grid.SetColumn(detailHost, 1);
-			both.Children.Add(left); both.Children.Add(detailHost);
-			content.Children.Add(both);
-			foreach (Control item3 in rest.Where(c => c.Tag as string is not ("widget-group" or "widget-hidden"))) content.Children.Add(item3);
-			if (Width < 1240.0) Width = 1240.0;
+			// 6.3.1: the widgets on the left, the designs on the right (or the opened widget's settings instead of the
+			// designs); each column scrolls on its own, so the page itself no longer has to be scrolled.
+			var designs = item2.FirstOrDefault(c => c.Tag as string == "design-picker");
+			var left = new StackPanel { Spacing = content.Spacing, Tag = "widgets-column" };
+			foreach (Control item3 in item2) if (item3 != designs) left.Children.Add(item3);
+			Control right;
+			if (detailBody.Children.Count > 0) { detailHost.Width = double.NaN; detailHost.Child = detailBody; right = detailHost; }
+			else right = designs ?? new Control();
+			var leftScroll = new ScrollViewer { Content = left, Padding = new Thickness(0, 0, 14, 0), Tag = "widgets-scroll" };
+			var rightScroll = new ScrollViewer { Content = right, Padding = new Thickness(0, 0, 14, 0), Tag = "designs-scroll" };
+			var columns = new Grid { ColumnSpacing = 18.0, Margin = new Thickness(content.Margin.Left, 0, content.Margin.Right - 14, 14) };
+			columns.ColumnDefinitions.Add(new ColumnDefinition(2, GridUnitType.Star) { MinWidth = 380, MaxWidth = 560 });
+			columns.ColumnDefinitions.Add(new ColumnDefinition(3, GridUnitType.Star) { MinWidth = 300 });
+			Grid.SetColumn(rightScroll, 1);
+			columns.Children.Add(leftScroll); columns.Children.Add(rightScroll);
+			var pageGrid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+			scroller.Content = null;
+			Grid.SetRow(columns, 1);
+			pageGrid.Children.Add(content); pageGrid.Children.Add(columns);
+			scroller.VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+			scroller.Content = pageGrid;
 			return;
 		}
 		foreach (Control item3 in item2)
@@ -1069,6 +1095,18 @@ public sealed partial class SettingsWindow : Window
 				changed(); Build();
 			};
 			var picture = new Grid { Children = { thumb, star } };
+			if (AnimatedDesigns.Contains(style))
+			{
+				// 6.3.1: a small ▶ marks the designs that move (liquids, bubbles, light, flow).
+				var mark = new Border
+				{
+					Child = new TextBlock { Text = "▶", FontSize = 8.5, Foreground = Brushes.White },
+					Background = Palette.Brush(Color.Parse("#E01F7AE0")), CornerRadius = new CornerRadius(8), Padding = new Thickness(5, 1, 4, 1),
+					HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(4), Tag = "animated-mark",
+					IsHitTestVisible = false
+				};
+				picture.Children.Add(mark);
+			}
 			Button button = new Button
 			{
 				Content = Ui.Stack(6.0, picture, name),
@@ -1102,6 +1140,12 @@ public sealed partial class SettingsWindow : Window
 			Content = "★ " + L.T("Favourites") + " " + favourites.Count, IsChecked = onlyFavourites, IsEnabled = favourites.Count > 0 || onlyFavourites,
 			CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5), Tag = "favourites-only"
 		};
+		var animButton = new ToggleButton
+		{
+			Content = "▶ " + L.T("Animated"), IsChecked = onlyAnimated,
+			CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5), Tag = "animated-only"
+		};
+		ToolTip.SetTip(animButton, L.T("Shows only the designs that move: liquids, bubbles, light and flow (Motion)."));
 		// 6.2: the sidebar can change on its own to the next favourite.
 		var rotation = Choice(new[] { L.T("Design stays"), L.T("Next favourite every hour"), L.T("Next favourite every day") },
 			s.FavouriteRotation switch { "hour" => 1, "day" => 2, _ => 0 }, i => { s.FavouriteRotation = i switch { 1 => "hour", 2 => "day", _ => "off" }; s.LastRotation = DateTime.Now; }, small: true);
@@ -1116,19 +1160,23 @@ public sealed partial class SettingsWindow : Window
 			int shown = 0;
 			foreach (var (style, tile) in tiles)
 			{
-				var text = (StyleName(style) + " " + style + (AioDesigns.Desktop(style) ? " desktop full screen fullscreen" : "")).ToLowerInvariant();
-				bool fits = words.All(text.Contains) && (!onlyFavourites || favourites.Contains(style.ToString()));
+				var text = (StyleName(style) + " " + style + (AioDesigns.Desktop(style) ? " desktop full screen fullscreen" : "") + (AnimatedDesigns.Contains(style) ? " animated" : "")).ToLowerInvariant();
+				bool fits = words.All(text.Contains) && (!onlyFavourites || favourites.Contains(style.ToString())) && (!onlyAnimated || AnimatedDesigns.Contains(style));
 				tile.IsVisible = fits; if (fits) shown++;
 			}
 			bool anyFav = favGrid.Children.Any(c => c.IsVisible), anyAll = allGrid.Children.Any(c => c.IsVisible);
 			favGrid.IsVisible = favHeader.IsVisible = anyFav;
 			allGrid.IsVisible = anyAll; allTitle.IsVisible = anyAll && anyFav;
-			count.Text = words.Length == 0 && !onlyFavourites ? "" : L.F("{0} of {1} designs", shown, tiles.Count);
+			count.Text = words.Length == 0 && !onlyFavourites && !onlyAnimated ? "" : L.F("{0} of {1} designs", shown, tiles.Count);
 		}
 		field.TextChanged += (_, _) => { designQuery = field.Text ?? ""; Apply(); };
 		favButton.IsCheckedChanged += (_, _) => { onlyFavourites = favButton.IsChecked == true; Apply(); };
-		Grid.SetColumn(count, 1); Grid.SetColumn(favButton, 2);
-		var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 10, Children = { field, count, favButton } };
+		animButton.IsCheckedChanged += (_, _) => { onlyAnimated = animButton.IsChecked == true; Apply(); };
+		// 6.3.1: the search field gets its own line, the count and the two filters the line below (fits narrow windows).
+		field.MinWidth = 0;
+		Grid.SetColumnSpan(field, 4); Grid.SetRow(count, 1); Grid.SetRow(animButton, 1); Grid.SetRow(favButton, 1);
+		Grid.SetColumn(animButton, 2); Grid.SetColumn(favButton, 3);
+		var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = 10, RowSpacing = 8, Children = { field, count, animButton, favButton } };
 		Apply();
 		return Ui.Stack(10.0, bar, favHeader, favGrid, allTitle, allGrid);
 	}

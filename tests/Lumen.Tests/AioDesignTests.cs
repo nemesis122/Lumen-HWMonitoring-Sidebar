@@ -258,7 +258,7 @@ public class AioDesignTests
         typeof(SettingsWindow).GetField("pageIndex", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.SetValue(null, 0);
         var window = new SettingsWindow(settings, Palette.For(true, false), () => { }, () => new[] { "Demo" }, new IntegratedGraphicsOptionTests.TestPlatform(), snapshot: () => snap);
         var build = typeof(SettingsWindow).GetMethod("Build", Private)!;
-        Control Content() => (Control)typeof(SettingsWindow).GetField("content", Private)!.GetValue(window)!;
+        Control Content() => (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", Private)!.GetValue(window)!).Content!;
         try
         {
             var expanded = (HashSet<WidgetKind>)typeof(SettingsWindow).GetField("expanded", Private)!.GetValue(window)!;

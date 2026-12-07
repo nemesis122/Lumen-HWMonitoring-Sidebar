@@ -175,6 +175,13 @@ public sealed class Settings
     // could have those widgets hidden while their AIO parts were shown; keep what the user saw.
     public bool AioWidgetSwitches { get; set; }
     public Dictionary<WidgetStyle,Dictionary<WidgetKind,bool>> DesignWidgetChoices {get;set;}=new();
+    /// <summary>6.3.1: the user's last tick or untick of each main widget in a sidebar design; a sidebar design not
+    /// set yet starts with it.</summary>
+    public Dictionary<WidgetKind,bool> LastWidgetChoices {get;set;}=new();
+    /// <summary>6.3.1: the same for the full-screen designs, kept apart from the sidebar.</summary>
+    public Dictionary<WidgetKind,bool> LastDesktopWidgetChoices {get;set;}=new();
+    /// <summary>6.3.1: Cooling and Power were taken out of the saved sidebar choices once (new default: off).</summary>
+    public bool CoolingPowerDefault631 {get;set;}
     // Panel designs: colour set and how the gauge block at the top is drawn.
     public string PanelTheme { get; set; } = "red";
     public string PanelGauges { get; set; } = "dots";
@@ -523,6 +530,15 @@ public sealed class Settings
 	{
 		// 6.3.1: numbers no longer count by default. "Full" (the old default) becomes "graphics" once: the animated designs
 		// keep moving, every other design shows each reading at once. "Off" and "Subtle" stay as they were chosen.
+		// 6.3.1: "Cooling and mainboard" and "Power and cost" start off in the sidebar designs. The choices saved so far
+		// (also just by visiting a design, when they were on by default in AIO) are forgotten once, so every sidebar
+		// design starts with the new default or the user's next choice; the full-screen designs keep theirs.
+		if (!s.CoolingPowerDefault631)
+		{
+			foreach (var (design, choices) in s.DesignWidgetChoices ?? new())
+				if (choices != null && !AioDesigns.Desktop(design)) { choices.Remove(WidgetKind.Cooling); choices.Remove(WidgetKind.Power); }
+			s.CoolingPowerDefault631 = true;
+		}
 		if (!s.MotionGraphicsDefault)
 		{
 			if (MotionOf(s) == "full") s.MotionLevel = "graphics";

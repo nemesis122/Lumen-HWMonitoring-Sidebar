@@ -177,7 +177,7 @@ public class WidgetOptionsTests
             typeof(SettingsWindow).GetField("pageIndex", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, 0);
             ((HashSet<WidgetKind>)typeof(SettingsWindow).GetField("expanded", flags)!.GetValue(window)!).Add(WidgetKind.Cpu);
             typeof(SettingsWindow).GetMethod("Build", flags)!.Invoke(window, null);
-            var content = (StackPanel)typeof(SettingsWindow).GetField("content", flags)!.GetValue(window)!;
+            var content = (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", flags)!.GetValue(window)!).Content!;
             var history = content.GetLogicalDescendants().OfType<CheckBox>().Single(c => Equals(c.Tag, "cpu.chart"));
             history.IsChecked = false;
             var sliders = content.GetLogicalDescendants().OfType<Slider>().ToArray();

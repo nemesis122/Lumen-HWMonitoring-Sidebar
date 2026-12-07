@@ -38,7 +38,7 @@ public class IntegratedGraphicsOptionTests
         int changes = 0;
         var window = new SettingsWindow(settings, Palette.For(true, false), () => changes++, () => new[] { "Demo" }, new TestPlatform(), snapshot: () => snap);
         var build = typeof(SettingsWindow).GetMethod("Build", Private)!;
-        Control Content() => (Control)typeof(SettingsWindow).GetField("content", Private)!.GetValue(window)!;
+        Control Content() => (Control)((ScrollViewer)typeof(SettingsWindow).GetField("scroller", Private)!.GetValue(window)!).Content!;
         CheckBox Choice() => Content().GetLogicalDescendants().OfType<CheckBox>().Single(c => c.Name == "sensor-integrated-graphics");
         try
         {
