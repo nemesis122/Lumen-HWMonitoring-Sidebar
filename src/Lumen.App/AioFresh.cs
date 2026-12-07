@@ -20,7 +20,7 @@ public sealed partial class AioTile
     private bool Reactor => Fam >= NeoDesigns.Family.RxRings && Fam <= NeoDesigns.Family.RxColumn;
     private bool Cells => Fam >= NeoDesigns.Family.CellVertical && Fam <= NeoDesigns.Family.CellRound;
     /// <summary>6.0: the animated glass designs.</summary>
-    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.Chip;
+    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.Planet;
 
     /// <summary>How busy a part is (0..1) for the speed of an animated drawing: the processor's or graphics card's load, else its reading.</summary>
     private double? Load((AioReading R, string Caption, string Art, int Colour) i) => i.Art switch
@@ -316,6 +316,11 @@ public sealed partial class AioTile
                 or NeoDesigns.Family.Chip:
                 DepthVessels(items, large, Caption, Centred);
                 break;
+            case NeoDesigns.Family.Aurora or NeoDesigns.Family.TubeRack or NeoDesigns.Family.PrismTube or NeoDesigns.Family.Manometer or NeoDesigns.Family.Flasks or NeoDesigns.Family.Condenser or NeoDesigns.Family.Jelly or NeoDesigns.Family.Lying or NeoDesigns.Family.Syringes or NeoDesigns.Family.Organ
+                or NeoDesigns.Family.Capillary or NeoDesigns.Family.Frosted or NeoDesigns.Family.Maze or NeoDesigns.Family.Letters or NeoDesigns.Family.Helix or NeoDesigns.Family.Heart or NeoDesigns.Family.Atom or NeoDesigns.Family.Bamboo or NeoDesigns.Family.Sun or NeoDesigns.Family.HexTube
+                or NeoDesigns.Family.TubePost or NeoDesigns.Family.Chimes or NeoDesigns.Family.Drip or NeoDesigns.Family.Glitter or NeoDesigns.Family.Infinity or NeoDesigns.Family.PulseLine or NeoDesigns.Family.Bricks or NeoDesigns.Family.Pipeline or NeoDesigns.Family.Distill or NeoDesigns.Family.Planet:
+                TubeDesigns(items, large, Caption, Centred);
+                break;
             case NeoDesigns.Family.Spheres:
             {
                 // Glass Spheres (6.0): processor and graphics in large glass balls, every other part in a small one beneath.
@@ -503,6 +508,11 @@ public sealed partial class AioTile
             case NeoDesigns.Family.Hourglass or NeoDesigns.Family.WaterCool or NeoDesigns.Family.Drops or NeoDesigns.Family.Ice or NeoDesigns.Family.Porthole or NeoDesigns.Family.Waterfall:
             case NeoDesigns.Family.Orbs or NeoDesigns.Family.Tanks or NeoDesigns.Family.Cards or NeoDesigns.Family.ChromeBlob or NeoDesigns.Family.NeonCols or NeoDesigns.Family.AquaCube:
             case NeoDesigns.Family.LavaCols or NeoDesigns.Family.GlassRing or NeoDesigns.Family.HoloGrid or NeoDesigns.Family.Clay or NeoDesigns.Family.Batteries or NeoDesigns.Family.Chip:
+            case NeoDesigns.Family.Aurora or NeoDesigns.Family.TubeRack or NeoDesigns.Family.PrismTube or NeoDesigns.Family.Manometer or NeoDesigns.Family.Flasks or NeoDesigns.Family.Condenser:
+            case NeoDesigns.Family.Jelly or NeoDesigns.Family.Lying or NeoDesigns.Family.Syringes or NeoDesigns.Family.Organ or NeoDesigns.Family.Capillary or NeoDesigns.Family.Frosted:
+            case NeoDesigns.Family.Maze or NeoDesigns.Family.Letters or NeoDesigns.Family.Helix or NeoDesigns.Family.Heart or NeoDesigns.Family.Atom or NeoDesigns.Family.Bamboo:
+            case NeoDesigns.Family.Sun or NeoDesigns.Family.HexTube or NeoDesigns.Family.TubePost or NeoDesigns.Family.Chimes or NeoDesigns.Family.Drip or NeoDesigns.Family.Glitter:
+            case NeoDesigns.Family.Infinity or NeoDesigns.Family.PulseLine or NeoDesigns.Family.Bricks or NeoDesigns.Family.Pipeline or NeoDesigns.Family.Distill or NeoDesigns.Family.Planet:
             case NeoDesigns.Family.CylRack or NeoDesigns.Family.CylStaggered or NeoDesigns.Family.CylHorizontal or NeoDesigns.Family.CylDual or NeoDesigns.Family.CylCross:
             case NeoDesigns.Family.RxRings or NeoDesigns.Family.RxTwin or NeoDesigns.Family.RxArc or NeoDesigns.Family.RxSatellites or NeoDesigns.Family.RxColumn:
             case NeoDesigns.Family.CellVertical or NeoDesigns.Family.CellHorizontal or NeoDesigns.Family.CellDual or NeoDesigns.Family.CellPack or NeoDesigns.Family.CellRound:

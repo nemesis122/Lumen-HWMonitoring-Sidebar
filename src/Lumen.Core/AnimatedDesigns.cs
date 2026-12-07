@@ -16,6 +16,8 @@ public static class AnimatedDesigns
         WidgetStyle.AioOrbPodium, WidgetStyle.AioIndustrialTanks, WidgetStyle.AioGlassCards, WidgetStyle.AioLiquidChrome, WidgetStyle.AioNeonColumns,
         WidgetStyle.AioAquariumCube, WidgetStyle.AioLavaColumns, WidgetStyle.AioGlassRings, WidgetStyle.AioHoloGridBars, WidgetStyle.AioSoftClay,
         WidgetStyle.AioGlassBatteries, WidgetStyle.AioFloatingChip,
+        // 6.3.1: the thirty glass-tube designs.
+        WidgetStyle.AioAuroraTubes, WidgetStyle.AioTestTubeRack, WidgetStyle.AioPrismTubes, WidgetStyle.AioManometer, WidgetStyle.AioFlasks, WidgetStyle.AioCondenser, WidgetStyle.AioJellyTubes, WidgetStyle.AioLyingCapsules, WidgetStyle.AioGlassSyringes, WidgetStyle.AioGlassOrgan, WidgetStyle.AioCapillaries, WidgetStyle.AioFrostedGlow, WidgetStyle.AioTubeMaze, WidgetStyle.AioTubeLetters, WidgetStyle.AioHelixTubes, WidgetStyle.AioHeartTube, WidgetStyle.AioTubeAtom, WidgetStyle.AioGlassBamboo, WidgetStyle.AioTubeSun, WidgetStyle.AioHexTubes, WidgetStyle.AioTubePost, WidgetStyle.AioWindChimes, WidgetStyle.AioDripChambers, WidgetStyle.AioGlitterTubes, WidgetStyle.AioInfinityTube, WidgetStyle.AioPulseTubes, WidgetStyle.AioGlassBricks, WidgetStyle.AioGlassPipeline, WidgetStyle.AioDistillation, WidgetStyle.AioRingedPlanets,
         WidgetStyle.AioAmberOrbit, WidgetStyle.AioCellsDual, WidgetStyle.AioCellsHorizontal, WidgetStyle.AioCellsPack,
         WidgetStyle.AioCellsRound, WidgetStyle.AioCellsVertical, WidgetStyle.AioChromeBezels, WidgetStyle.AioClearBars,
         WidgetStyle.AioCoffee, WidgetStyle.AioCoolantLoop, WidgetStyle.AioCylindersCrossSection, WidgetStyle.AioCylindersDualWall,
@@ -33,6 +35,8 @@ public static class AnimatedDesigns
         WidgetStyle.AioRadar, WidgetStyle.AioReactorArcStack, WidgetStyle.AioRgbStrip, WidgetStyle.AioSakuraOrbit,
         WidgetStyle.AioSolarSystem, WidgetStyle.AioToxicOrbit, WidgetStyle.AioVioletOrbit
     };
+    /// <summary>6.3.1: the thirty glass-tube designs, all in the Glass &amp; liquid category.</summary>
+    private static readonly HashSet<WidgetStyle> tubes = new() { WidgetStyle.AioAuroraTubes, WidgetStyle.AioTestTubeRack, WidgetStyle.AioPrismTubes, WidgetStyle.AioManometer, WidgetStyle.AioFlasks, WidgetStyle.AioCondenser, WidgetStyle.AioJellyTubes, WidgetStyle.AioLyingCapsules, WidgetStyle.AioGlassSyringes, WidgetStyle.AioGlassOrgan, WidgetStyle.AioCapillaries, WidgetStyle.AioFrostedGlow, WidgetStyle.AioTubeMaze, WidgetStyle.AioTubeLetters, WidgetStyle.AioHelixTubes, WidgetStyle.AioHeartTube, WidgetStyle.AioTubeAtom, WidgetStyle.AioGlassBamboo, WidgetStyle.AioTubeSun, WidgetStyle.AioHexTubes, WidgetStyle.AioTubePost, WidgetStyle.AioWindChimes, WidgetStyle.AioDripChambers, WidgetStyle.AioGlitterTubes, WidgetStyle.AioInfinityTube, WidgetStyle.AioPulseTubes, WidgetStyle.AioGlassBricks, WidgetStyle.AioGlassPipeline, WidgetStyle.AioDistillation, WidgetStyle.AioRingedPlanets };
     public static bool Contains(WidgetStyle style) => styles.Contains(style);
     public static int Count => styles.Count;
 
@@ -47,7 +51,7 @@ public static class AnimatedDesigns
         {
             DesignCategory.Animated => Contains(style),
             DesignCategory.Glass => aio && name != "AioNeonTubes" && (glass.Any(name.Contains) || style is WidgetStyle.AioHourglass or WidgetStyle.AioWaterCooling or WidgetStyle.AioIceCubes or WidgetStyle.AioPorthole or WidgetStyle.AioWaterfall
-                or WidgetStyle.AioOrbPodium or WidgetStyle.AioIndustrialTanks or WidgetStyle.AioAquariumCube or WidgetStyle.AioGlassBatteries),
+                or WidgetStyle.AioOrbPodium or WidgetStyle.AioIndustrialTanks or WidgetStyle.AioAquariumCube or WidgetStyle.AioGlassBatteries || tubes.Contains(style)),
             DesignCategory.Isometric => name.StartsWith("AioIso"),
             DesignCategory.Aio => aio && !desktop,
             DesignCategory.FullScreen => desktop,

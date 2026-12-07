@@ -136,7 +136,7 @@ public class StyleSelectionTests
             var buttons = parts.SelectMany(c => c.GetLogicalDescendants().Prepend(c)).OfType<UniformGrid>().SelectMany(g => g.Children.OfType<Button>()).Where(b => b.Tag is WidgetStyle).ToList();
             string Name(Button button) => button.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Text is not ("★" or "☆" or "▶")).Text!;   // 6.2: a star sits on every design
             Assert.Equal(Expected.Select(SettingsWindow.StyleName), buttons.Select(Name));
-            var mainboard=buttons.TakeLast(342).Single(b=>Name(b)=="Mainboard Map");
+            var mainboard=buttons.TakeLast(372).Single(b=>Name(b)=="Mainboard Map");
             mainboard.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.All(settings.Widgets.Where(w=>Settings.HasStyles(w.Kind)),w=>Assert.Equal(WidgetStyle.AioMainboardMap,w.Style));
             buttons.Single(b=>Name(b)=="Mainboard Map Desktop").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
