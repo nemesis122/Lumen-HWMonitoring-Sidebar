@@ -20,7 +20,7 @@ public sealed partial class AioTile
     private bool Reactor => Fam >= NeoDesigns.Family.RxRings && Fam <= NeoDesigns.Family.RxColumn;
     private bool Cells => Fam >= NeoDesigns.Family.CellVertical && Fam <= NeoDesigns.Family.CellRound;
     /// <summary>6.0: the animated glass designs.</summary>
-    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.Planet;
+    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.Rocket;
 
     /// <summary>How busy a part is (0..1) for the speed of an animated drawing: the processor's or graphics card's load, else its reading.</summary>
     private double? Load((AioReading R, string Caption, string Art, int Colour) i) => i.Art switch
@@ -321,6 +321,14 @@ public sealed partial class AioTile
                 or NeoDesigns.Family.TubePost or NeoDesigns.Family.Chimes or NeoDesigns.Family.Drip or NeoDesigns.Family.Glitter or NeoDesigns.Family.Infinity or NeoDesigns.Family.PulseLine or NeoDesigns.Family.Bricks or NeoDesigns.Family.Pipeline or NeoDesigns.Family.Distill or NeoDesigns.Family.Planet:
                 TubeDesigns(items, large, Caption, Centred);
                 break;
+            case NeoDesigns.Family.CrystalP or NeoDesigns.Family.Pools or NeoDesigns.Family.Spiral or NeoDesigns.Family.Plasma or NeoDesigns.Family.Islands or NeoDesigns.Family.GlassCity or NeoDesigns.Family.Gyro or NeoDesigns.Family.Marbles
+                or NeoDesigns.Family.Turbine or NeoDesigns.Family.Tesseract or NeoDesigns.Family.Honey or NeoDesigns.Family.Terrain or NeoDesigns.Family.FlaskChain or NeoDesigns.Family.OilWater or NeoDesigns.Family.Vortex or NeoDesigns.Family.Galileo
+                or NeoDesigns.Family.Cradle or NeoDesigns.Family.WaterWheel or NeoDesigns.Family.Champagne or NeoDesigns.Family.Cocktail or NeoDesigns.Family.Archimedes or NeoDesigns.Family.RetroThermo or NeoDesigns.Family.BellJar or NeoDesigns.Family.Soap
+                or NeoDesigns.Family.Fountain or NeoDesigns.Family.Ampoule or NeoDesigns.Family.EqTube or NeoDesigns.Family.RainCloud or NeoDesigns.Family.Galaxy or NeoDesigns.Family.Gears or NeoDesigns.Family.WaveTank or NeoDesigns.Family.Rainbow
+                or NeoDesigns.Family.Clepsydra or NeoDesigns.Family.PlasmaTube or NeoDesigns.Family.Centrifuge or NeoDesigns.Family.Pipette or NeoDesigns.Family.Stalactite or NeoDesigns.Family.BubbleTea or NeoDesigns.Family.Hydro or NeoDesigns.Family.MoonJar
+                or NeoDesigns.Family.Cryo or NeoDesigns.Family.Rocket:
+                TubeDesigns(items, large, Caption, Centred);
+                break;
             case NeoDesigns.Family.Spheres:
             {
                 // Glass Spheres (6.0): processor and graphics in large glass balls, every other part in a small one beneath.
@@ -513,6 +521,13 @@ public sealed partial class AioTile
             case NeoDesigns.Family.Maze or NeoDesigns.Family.Letters or NeoDesigns.Family.Helix or NeoDesigns.Family.Heart or NeoDesigns.Family.Atom or NeoDesigns.Family.Bamboo:
             case NeoDesigns.Family.Sun or NeoDesigns.Family.HexTube or NeoDesigns.Family.TubePost or NeoDesigns.Family.Chimes or NeoDesigns.Family.Drip or NeoDesigns.Family.Glitter:
             case NeoDesigns.Family.Infinity or NeoDesigns.Family.PulseLine or NeoDesigns.Family.Bricks or NeoDesigns.Family.Pipeline or NeoDesigns.Family.Distill or NeoDesigns.Family.Planet:
+            case NeoDesigns.Family.CrystalP or NeoDesigns.Family.Pools or NeoDesigns.Family.Spiral or NeoDesigns.Family.Plasma or NeoDesigns.Family.Islands or NeoDesigns.Family.GlassCity:
+            case NeoDesigns.Family.Gyro or NeoDesigns.Family.Marbles or NeoDesigns.Family.Turbine or NeoDesigns.Family.Tesseract or NeoDesigns.Family.Honey or NeoDesigns.Family.Terrain:
+            case NeoDesigns.Family.FlaskChain or NeoDesigns.Family.OilWater or NeoDesigns.Family.Vortex or NeoDesigns.Family.Galileo or NeoDesigns.Family.Cradle or NeoDesigns.Family.WaterWheel:
+            case NeoDesigns.Family.Champagne or NeoDesigns.Family.Cocktail or NeoDesigns.Family.Archimedes or NeoDesigns.Family.RetroThermo or NeoDesigns.Family.BellJar or NeoDesigns.Family.Soap:
+            case NeoDesigns.Family.Fountain or NeoDesigns.Family.Ampoule or NeoDesigns.Family.EqTube or NeoDesigns.Family.RainCloud or NeoDesigns.Family.Galaxy or NeoDesigns.Family.Gears:
+            case NeoDesigns.Family.WaveTank or NeoDesigns.Family.Rainbow or NeoDesigns.Family.Clepsydra or NeoDesigns.Family.PlasmaTube or NeoDesigns.Family.Centrifuge or NeoDesigns.Family.Pipette:
+            case NeoDesigns.Family.Stalactite or NeoDesigns.Family.BubbleTea or NeoDesigns.Family.Hydro or NeoDesigns.Family.MoonJar or NeoDesigns.Family.Cryo or NeoDesigns.Family.Rocket:
             case NeoDesigns.Family.CylRack or NeoDesigns.Family.CylStaggered or NeoDesigns.Family.CylHorizontal or NeoDesigns.Family.CylDual or NeoDesigns.Family.CylCross:
             case NeoDesigns.Family.RxRings or NeoDesigns.Family.RxTwin or NeoDesigns.Family.RxArc or NeoDesigns.Family.RxSatellites or NeoDesigns.Family.RxColumn:
             case NeoDesigns.Family.CellVertical or NeoDesigns.Family.CellHorizontal or NeoDesigns.Family.CellDual or NeoDesigns.Family.CellPack or NeoDesigns.Family.CellRound:

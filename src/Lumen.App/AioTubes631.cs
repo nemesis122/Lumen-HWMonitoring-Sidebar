@@ -14,11 +14,11 @@ namespace Lumen.App;
 /// </summary>
 public sealed partial class AioTile
 {
-    private bool TubeRow => Fam is NeoDesigns.Family.Aurora or NeoDesigns.Family.TubeRack or NeoDesigns.Family.PrismTube or NeoDesigns.Family.Jelly or NeoDesigns.Family.Syringes or NeoDesigns.Family.Organ or NeoDesigns.Family.Capillary or NeoDesigns.Family.Frosted or NeoDesigns.Family.Bamboo or NeoDesigns.Family.HexTube or NeoDesigns.Family.Chimes or NeoDesigns.Family.Glitter or NeoDesigns.Family.Bricks;
-    private bool TubeLane => Fam is NeoDesigns.Family.Lying or NeoDesigns.Family.PulseLine or NeoDesigns.Family.Pipeline;
+    private bool TubeRow => MoreRow || Fam is NeoDesigns.Family.Aurora or NeoDesigns.Family.TubeRack or NeoDesigns.Family.PrismTube or NeoDesigns.Family.Jelly or NeoDesigns.Family.Syringes or NeoDesigns.Family.Organ or NeoDesigns.Family.Capillary or NeoDesigns.Family.Frosted or NeoDesigns.Family.Bamboo or NeoDesigns.Family.HexTube or NeoDesigns.Family.Chimes or NeoDesigns.Family.Glitter or NeoDesigns.Family.Bricks;
+    private bool TubeLane => MoreLane || Fam is NeoDesigns.Family.Lying or NeoDesigns.Family.PulseLine or NeoDesigns.Family.Pipeline;
 
     /// <summary>The drawing of a glass-tube design for one part.</summary>
-    private ArtMotion TubeArt(Color colour, int k, string caption) => Fam switch
+    private ArtMotion TubeArt(Color colour, int k, string caption) => MoreArt(colour, k) ?? Fam switch
     {
         NeoDesigns.Family.Aurora => new ArtAuroraTube(colour, k),
         NeoDesigns.Family.TubeRack => new ArtRackTube(colour, k),
@@ -54,7 +54,7 @@ public sealed partial class AioTile
     };
 
     /// <summary>The size of a vessel drawing (large for processor and graphics).</summary>
-    private (double W, double H) TubeSize(bool big) => Fam switch
+    private (double W, double H) TubeSize(bool big) => MoreSize(big) ?? Fam switch
     {
         NeoDesigns.Family.Manometer => big ? (110, 150) : (66, 92),
         NeoDesigns.Family.Flasks => big ? (110, 140) : (66, 84),
