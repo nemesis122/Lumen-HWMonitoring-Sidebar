@@ -145,13 +145,70 @@ public class MotionDesignTests
     });
 
     [Fact]
-    public void Motion_level_defaults_to_full_and_old_settings_read_as_full()
+    public void Motion_level_defaults_to_graphics_only()
     {
-        Assert.Equal("full", Settings.MotionOf(new Settings()));
-        Assert.Equal("full", Settings.MotionOf(new Settings { MotionLevel = "nonsense" }));
+        Assert.Equal("graphics", Settings.MotionOf(new Settings()));
+        Assert.Equal("graphics", Settings.MotionOf(new Settings { MotionLevel = "nonsense" }));
+        Assert.Equal("graphics", Settings.MotionOf(Settings.Starter()));
         Assert.Equal("subtle", Settings.MotionOf(new Settings { MotionLevel = "subtle" }));
         Assert.Equal("off", Settings.MotionOf(new Settings { MotionLevel = "off" }));
+        Assert.Equal("full", Settings.MotionOf(new Settings { MotionLevel = "full" }));
     }
+
+    /// <summary>6.3.1: "Full" from an older version becomes "Graphics only" once; "Off" and "Subtle" stay, and "Full" chosen
+    /// again afterwards stays too.</summary>
+    [Theory]
+    [InlineData("full", "graphics")]
+    [InlineData("subtle", "subtle")]
+    [InlineData("off", "off")]
+    [InlineData(null, "graphics")]
+    public void Old_full_motion_becomes_graphics_only_once(string? stored, string expected)
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"lumen-motion-{Guid.NewGuid():N}.json");
+        try
+        {
+            string json = System.Text.Json.JsonSerializer.Serialize(new Settings());
+            var node = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+            node.Remove("MotionGraphicsDefault"); node.Remove("MotionLevel");
+            if (stored != null) node["MotionLevel"] = stored;
+            File.WriteAllText(path, node.ToJsonString());
+            var loaded = Settings.Load(path);
+            Assert.Equal(expected, Settings.MotionOf(loaded));
+            loaded.MotionLevel = "full"; loaded.Save(path);
+            Assert.Equal("full", Settings.MotionOf(Settings.Load(path)));
+        }
+        finally { File.Delete(path); }
+    }
+
+    /// <summary>6.3.1: with "Graphics only" an animated design keeps moving, while every new reading shows at once
+    /// (no number counts), the same as in a freshly opened card.</summary>
+    [Theory]
+    [MemberData(nameof(BestDesigns))]
+    public void Graphics_only_moves_the_drawing_but_not_the_numbers(WidgetStyle style) => UiHost.Run(() =>
+    {
+        bool enabled = Motion.Enabled, animate = MotionClock.Animate, only = MotionClock.GraphicsOnly; var probe = MotionClock.BatteryProbe;
+        Motion.Enabled = false; MotionClock.GraphicsOnly = true; MotionClock.Animate = true; MotionClock.BatteryProbe = () => false; MotionClock.Covered = false;
+        var (card, window) = NeoDesignTests.Show(style);
+        var (fresh, freshWindow) = NeoDesignTests.Show(style);
+        try
+        {
+            Assert.True(MotionClock.Moving);
+            var (snap, h) = HardwareVariants.For("demo"); var other = MotionAuditTests.Shift(snap);
+            card.Update(other, h); fresh.Update(other, h); Dispatcher.UIThread.RunJobs();
+            var a = card.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
+            var b = fresh.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
+            Assert.Equal(b, a);
+            byte[] Pixels() { using var bmp = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize((int)card.Bounds.Width, (int)Math.Clamp(card.Bounds.Height, 1, 1400))); bmp.Render(card); using var m = new MemoryStream(); bmp.Save(m); return m.ToArray(); }
+            var still = Pixels();
+            for (int i = 0; i < 30; i++) MotionClock.Step(1.0 / 30);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(still.SequenceEqual(Pixels()), $"{style} stood still with Graphics only");
+        }
+        finally { window.Close(); freshWindow.Close(); Motion.Enabled = enabled; MotionClock.GraphicsOnly = only; MotionClock.Animate = animate; MotionClock.BatteryProbe = probe; }
+        return true;
+    });
+
+    public static IEnumerable<object[]> BestDesigns() => Best.Select(s => new object[] { s });
 
     /// <summary>6.0: the user's best designs move too (Glass Tubes … Mainboard Cores Red), on the same clock.</summary>
     public static readonly WidgetStyle[] Best =

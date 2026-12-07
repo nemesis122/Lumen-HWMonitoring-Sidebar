@@ -164,8 +164,9 @@ public sealed class Controller
 		Palette palette = CurrentPalette();
 		Ui.UseFonts(settings);
 		string motion = Settings.MotionOf(settings);
-		Motion.Enabled = motion != "off";
-		MotionClock.Animate = motion == "full";
+		Motion.Enabled = motion is "subtle" or "full";
+		MotionClock.GraphicsOnly = motion == "graphics";
+		MotionClock.Animate = motion is "full" or "graphics";
 		Motion.ScrollDuration = Math.Min(900.0, (double)settings.IntervalMs * 0.9);
 		Motion.Duration = Math.Min(450.0, (double)settings.IntervalMs * 0.6);
 		Application current = Application.Current;

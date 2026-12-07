@@ -48,8 +48,10 @@ public static class MotionClock
         }
     }
 
+    /// <summary>6.3.1: Motion = Graphics only: the drawings move although values do not glide (<see cref="Motion.Enabled"/> off).</summary>
+    public static bool GraphicsOnly { get; set; }
     /// <summary>True when anything may move at all (values glide or more).</summary>
-    public static bool Moving => Motion.Enabled && !Covered && !OnBattery;
+    public static bool Moving => (Motion.Enabled || GraphicsOnly) && !Covered && !OnBattery;
     /// <summary>True when liquids, bubbles and flow move.</summary>
     public static bool Running => Moving && Animate;
     /// <summary>Drawings on screen, for tests.</summary>

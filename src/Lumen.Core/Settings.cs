@@ -89,8 +89,12 @@ public sealed class Settings
 	public bool SmoothTransitions { get; set; }
 
 	/// <summary>6.0: "off" (nothing moves), "subtle" (numbers count, bars and levels glide) or "full" (also liquids, bubbles,
-	/// light and flow in the animated designs). Missing in older settings files: full.</summary>
-	public string MotionLevel { get; set; } = "full";
+	/// light and flow in the animated designs). 6.3.1: "graphics" (the default): only the animated designs move, numbers
+	/// and bars take each new reading at once, so designs without animated graphics look like "off".</summary>
+	public string MotionLevel { get; set; } = "graphics";
+
+	/// <summary>6.3.1: "full" was turned into the new default "graphics" once.</summary>
+	public bool MotionGraphicsDefault { get; set; }
 
 	/// <summary>6.0: only the essential values, drawn larger, in every design (a widget can override it).</summary>
 	public bool Essentials { get; set; }
@@ -103,8 +107,8 @@ public sealed class Settings
 
 	private Settings Boosted() { if (ActiveWidget != null) ActiveWidget.Boost = EssentialsNow ? Lumen.Core.Essentials.ValuesNow : 1.0; return this; }
 
-	/// <summary>The motion level, "full" when the stored value is unknown.</summary>
-	public static string MotionOf(Settings s) => s.MotionLevel is "off" or "subtle" or "full" ? s.MotionLevel : "full";
+	/// <summary>The motion level, "graphics" when the stored value is unknown.</summary>
+	public static string MotionOf(Settings s) => s.MotionLevel is "off" or "graphics" or "subtle" or "full" ? s.MotionLevel : "graphics";
 
 	/// <summary>Animated background behind the cards: "off" or "ocean" (water level = CPU temperature, waves = load).</summary>
 	public string LiveBackground { get; set; } = "off";
@@ -517,6 +521,13 @@ public sealed class Settings
 
 	public static Settings Normalize(Settings s)
 	{
+		// 6.3.1: numbers no longer count by default. "Full" (the old default) becomes "graphics" once: the animated designs
+		// keep moving, every other design shows each reading at once. "Off" and "Subtle" stay as they were chosen.
+		if (!s.MotionGraphicsDefault)
+		{
+			if (MotionOf(s) == "full") s.MotionLevel = "graphics";
+			s.MotionGraphicsDefault = true;
+		}
 		foreach (WidgetSlot item in s.Widgets ?? new List<WidgetSlot>())
 		{
 			if (item != null)

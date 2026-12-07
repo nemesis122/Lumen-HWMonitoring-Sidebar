@@ -2469,11 +2469,11 @@ public sealed partial class SettingsWindow : Window
 			{
 				s.Essentials = i > 0;
 				s.EssentialsLarge = i == 2;
-			}, rebuild: true), L.T("Every design shows only the key values, larger: temperatures, load, cores, RAM, drive temperatures, network and fans. Essentials Large: the values grow until they fill the whole height of the sidebar. Each widget can follow this or set it in its own options."), "Essentials"), Row(L.T("Motion"), Choice(new[] { L.T("Off"), L.T("Subtle"), L.T("Full") }, Settings.MotionOf(s) switch { "off" => 0, "subtle" => 1, _ => 2 }, i =>
+			}, rebuild: true), L.T("Every design shows only the key values, larger: temperatures, load, cores, RAM, drive temperatures, network and fans. Essentials Large: the values grow until they fill the whole height of the sidebar. Each widget can follow this or set it in its own options."), "Essentials"), Row(L.T("Motion"), Choice(new[] { L.T("Off"), L.T("Graphics only"), L.T("Subtle"), L.T("Full") }, Settings.MotionOf(s) switch { "off" => 0, "graphics" => 1, "subtle" => 2, _ => 3 }, i =>
 			{
-				s.MotionLevel = i switch { 0 => "off", 1 => "subtle", _ => "full" };
-				s.SmoothTransitions = i > 0;
-			}, rebuild: true), L.T("Subtle: numbers count, bars glide and charts scroll smoothly. Full: the animated designs also move (liquids, bubbles, light, flow). Animations pause in full-screen programs and on battery."), "SmoothTransitions")),
+				s.MotionLevel = i switch { 0 => "off", 1 => "graphics", 2 => "subtle", _ => "full" };
+				s.SmoothTransitions = i > 1;
+			}, rebuild: true), L.T("Graphics only: the animated designs move (liquids, bubbles, light, flow), numbers change at once. Subtle: numbers count, bars glide and charts scroll smoothly. Full: both. Animations pause in full-screen programs and on battery."), "SmoothTransitions")),
 			Section(L.T("Text"), Row(L.T("Text size"), Slide(0.5, 2.0, 0.05, s.TextScale, delegate(double v)
 			{
 				s.TextScale = v;
