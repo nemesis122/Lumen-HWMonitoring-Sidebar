@@ -380,4 +380,6 @@ public static class NeoDesigns
     private static readonly Dictionary<WidgetStyle, Look> ByStyle = All.ToDictionary(l => l.Style);
     public static bool Contains(WidgetStyle style) => ByStyle.ContainsKey(style);
     public static Look For(WidgetStyle style) => ByStyle[style];
+    /// <summary>6.3.1: the new animated designs of 6.3.1 (Hourglass … Tube Stairs), whose lower part can be drawn in glass.</summary>
+    public static bool GlassParts(WidgetStyle style) => ByStyle.TryGetValue(style, out var look) && look.Kind >= Family.Hourglass && look.Kind <= Family.GStairs;
 }

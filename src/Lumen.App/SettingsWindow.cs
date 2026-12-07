@@ -2076,6 +2076,17 @@ public sealed partial class SettingsWindow : Window
 					if (slot.Style == WidgetStyle.AioPanel)
 						stackPanel.Children.Add(PanelOption("Gauges", AioDesigns.PanelGauges, s.PanelGauges, k => s.PanelGauges = k));
 				}
+				if (NeoDesigns.GlassParts(slot.Style))
+				{
+					// 6.3.1: the lower part of the new glass designs in glass (tube bundle, tubes, wave tank, bottles, pipes) or standard.
+					Owns("GlassParts");
+					Grid lower = Ui.Columns("Auto,*", Ui.Text(L.T("Lower part"), 12.5, p.Soft), Choice(new List<string> { L.T("Glass"), L.T("Standard") }, s.GlassParts ? 0 : 1, i => s.GlassParts = i == 0));
+					lower.Children[0].Margin = new Thickness(0, 6, 10, 0);
+					lower.Children[0].VerticalAlignment = VerticalAlignment.Top;
+					lower.Margin = new Thickness(28, 4, 0, 0);
+					lower.Tag = "glass-parts";
+					stackPanel.Children.Add(lower);
+				}
 			}
 			if (s.ColumnsInUse > 1)
 			{

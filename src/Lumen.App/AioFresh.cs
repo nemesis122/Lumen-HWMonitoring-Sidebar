@@ -477,6 +477,7 @@ public sealed partial class AioTile
     private void FreshPanel(Border panel, Color part)
     {
         if (Fam == NeoDesigns.Family.Prism) { PrismDress(panel, NAcc(0)); return; }
+        if (GlassLower) { GlassPanel(panel, part); return; }   // 6.3.1
         if (NewAio || Clear)
         {
             // The new AIO designs: panels in a lighter shade of the design's own background.

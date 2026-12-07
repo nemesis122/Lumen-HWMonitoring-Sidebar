@@ -229,7 +229,8 @@ public sealed partial class AioTile
     private Control? CyberCores()
     {
         if (lastCoreLoads.Count < 2 || !AioReadings.Selected(settings, "aio.cpu.coreloads") || Rs("CPU").Length == 0) return null;
-        coreBars = new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tint = NA, Tag = "graphic" }; // 6.3.1: bars that fill with the load (the full-screen designs keep their tiles)
+        coreBars = GlassLower ? new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tubes = true, Tag = "graphic" }
+            : new AioCoreBars(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tint = NA, Tag = "graphic" }; // 6.3.1: bars that fill with the load (the full-screen designs keep their tiles)
         TextColours.Bind(coreBars, "aio.cpu.coreloads");
         var caption = NText(Cyber ? "THREAD_MATRIX" : Upper ? L.T("Cores").ToUpperInvariant() : L.T("Cores"), 10.5, Cyber || Glowing ? NA : nLabel, true); TextFonts.Mark(caption, TextRole.Title);
         return Stack(6, caption, coreBars);
@@ -465,7 +466,7 @@ public sealed partial class AioTile
         {
             var column = Stack(3, NHeading("CPU", NAcc(0)));
             if (NModelLine(WidgetKind.Cpu, 0, snapshot.Cpu?.Name) is { } cpuModel) column.Children.Add(cpuModel);
-            foreach (var r in cpu) column.Children.Add(NKV(r));
+            foreach (var r in cpu) column.Children.Add(GlassLower ? GlassKV(r) : NKV(r));
             if (cpuTrace != null && NHistory(cpuTrace) is { } plot) column.Children.Add(plot);
             AddCoreTemps(column);
             parts.Add(column);
@@ -477,7 +478,7 @@ public sealed partial class AioTile
             var info = snapshot.Gpus.FirstOrDefault(g => g.Id == gpu.Key);
             var column = Stack(3, NHeading(GpuTitle(gpu.Key, index, false), NAcc(1)));
             if (NModelLine(WidgetKind.Gpu, index, info?.Name) is { } gpuModel) column.Children.Add(gpuModel);
-            foreach (var r in rows) column.Children.Add(NKV(r));
+            foreach (var r in rows) column.Children.Add(GlassLower ? GlassKV(r) : NKV(r));
             var main = gpu.FirstOrDefault(r => r.Key.EndsWith(".temp")) ?? gpu.FirstOrDefault(r => r.Key.EndsWith(".load"));
             if (main != null && NHistory(main) is { } plot) column.Children.Add(plot);
             parts.Add(column); index++;
@@ -492,6 +493,7 @@ public sealed partial class AioTile
     // ------------------------------------------------------------------ the other parts (all families)
     private void NeoMemory(HashSet<string> top)
     {
+        if (GlassLower) { GlassMemory(top); return; }
         var ram = R("ram", "System");
         var more = Rs("System").Where(r => r.Key.StartsWith("aio.system.ram.") && !AioReadings.IsGraphKey(r.Key)).ToArray();
         if (ram == null && more.Length == 0) return;
@@ -520,6 +522,7 @@ public sealed partial class AioTile
 
     private void NeoDrives(HashSet<string> top)
     {
+        if (GlassLower) { GlassDrives(top); return; }
         var drives = PartDrives();
         if (drives.Length == 0) return;
         var blocks = new List<Control>();
@@ -547,6 +550,7 @@ public sealed partial class AioTile
 
     private void NeoNetwork(HashSet<string> top)
     {
+        if (GlassLower) { GlassNetwork(top); return; }
         var net = Rs("Network").Where(r => !top.Contains(r.Key)).ToArray();
         if (net.Length == 0) return;
         var down = net.FirstOrDefault(r => r.Key.EndsWith(".down")); var up = net.FirstOrDefault(r => r.Key.EndsWith(".up"));
@@ -653,8 +657,9 @@ public sealed partial class AioTile
         var grid = FixedCols(Math.Min(columns, Math.Max(1, array.Length)), array);
         grid.ColumnSpacing = gap; grid.RowSpacing = Math.Min(gap, 8); return grid;
     }
-    private Control? NHistory(AioReading r) => AioReadings.Graphs(settings, r.Key)
-        ? HistoryPlot(r, Fam == NeoDesigns.Family.Scope ? 44 : Cyber ? 32 : 30, "area", Cyber ? NA : NAcc(r.Group == "GPU" ? 1 : r.Group == "System" ? 2 : 0)) : null;
+    private Control? NHistory(AioReading r) => !AioReadings.Graphs(settings, r.Key) ? null
+        : GlassLower ? GlassTank(HistoryPlot(r, 34, "area", NAcc(r.Group == "GPU" ? 1 : r.Group == "System" ? 2 : 0)))   // 6.3.1: in a glass tank
+        : HistoryPlot(r, Fam == NeoDesigns.Family.Scope ? 44 : Cyber ? 32 : 30, "area", Cyber ? NA : NAcc(r.Group == "GPU" ? 1 : r.Group == "System" ? 2 : 0));
     private Control NPart(string name, double width)
     {
         width *= settings.ActiveWidget?.Graphics ?? 1;

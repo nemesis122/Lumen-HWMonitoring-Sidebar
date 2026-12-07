@@ -185,6 +185,8 @@ public sealed class Settings
     // Panel designs: colour set and how the gauge block at the top is drawn.
     public string PanelTheme { get; set; } = "red";
     public string PanelGauges { get; set; } = "dots";
+    /// <summary>6.3.1: the lower part of the new glass designs (cores, details, history, memory, drives, network) drawn in glass; off shows the standard panels.</summary>
+    public bool GlassParts { get; set; } = true;
 
     // Fans that have turned at least once (sensor ids). Kept across restarts so an existing fan that is
     // stopped right now still shows with 0 rpm; empty fan headers (always 0 rpm) never get in here.
