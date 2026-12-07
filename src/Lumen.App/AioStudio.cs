@@ -75,7 +75,7 @@ public sealed partial class AioTile
         if (!Studio || Fam == NeoDesigns.Family.Chalk) return false;
         if (Depth) return DepthTop(items, top);
         string Cap(string c) => Upper ? c.ToUpperInvariant() : c;
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         switch (Fam)
         {
             case NeoDesigns.Family.Synth:

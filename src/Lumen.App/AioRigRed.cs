@@ -32,7 +32,7 @@ public sealed partial class AioTile
 
     private void RigTop(List<(AioReading R, string Caption, string Art, int Colour)> items, HashSet<string> top)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         var red = NAcc(0);
         var cpu = items.FirstOrDefault(i => i.Art == "cpu"); var gpu = items.FirstOrDefault(i => i.Art == "gpu");
         var ram = items.FirstOrDefault(i => i.Art == "ram"); var ssd = items.FirstOrDefault(i => i.Art == "ssd");

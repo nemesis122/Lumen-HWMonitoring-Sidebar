@@ -35,7 +35,7 @@ public sealed partial class AioTile
     private void DepthVessels(List<(AioReading R, string Caption, string Art, int Colour)> items, List<(AioReading R, string Caption, string Art, int Colour)> large,
         Func<string, Color, double, double, TextBlock> caption, Func<Control, Control> centred)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         Control Vessel((AioReading R, string Caption, string Art, int Colour) i, int k, bool big)
         {
             var colour = NAcc(i.Colour);
@@ -57,7 +57,7 @@ public sealed partial class AioTile
     private void GlassCards(List<(AioReading R, string Caption, string Art, int Colour)> items, List<(AioReading R, string Caption, string Art, int Colour)> large,
         Func<string, Color, double, double, TextBlock> caption)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         var blobs = new ArtColourBlobs(new[] { NAcc(0), NAcc(1), NAcc(2), NAcc(3) }, 5);
         if (large.Count > 0) Busy(large[0], a => blobs.Activity = a);
         Control Card((AioReading R, string Caption, string Art, int Colour) i, int k, bool big)

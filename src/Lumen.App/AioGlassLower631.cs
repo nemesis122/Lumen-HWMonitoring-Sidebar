@@ -14,6 +14,9 @@ namespace Lumen.App;
 /// </summary>
 public sealed partial class AioTile
 {
+    /// <summary>6.3.1: size of the drawing at the top of the new 6.3.1 designs and the Glass Editions (times the widget's Graphics size).</summary>
+    /// (6.3.1, the user's choice: 85 % in the new designs and the Glass Editions, so the larger values below get room.)
+    private double TopG => (settings.ActiveWidget?.Graphics ?? 1) * (NeoDesigns.GlassParts(neo.Style) ? .85 : 1);
     private bool GlassLower => (Moving && Fam >= NeoDesigns.Family.Hourglass || NeoDesigns.GlassEdition(neo.Style)) && settings.GlassParts;
     /// <summary>6.3.1: the Rig Red Glass Editions keep their red: the core tubes are tinted red.</summary>
     private Color? GlassCoreTint => GlassLower && RigRed ? Color.Parse("#FF2A2A") : null;

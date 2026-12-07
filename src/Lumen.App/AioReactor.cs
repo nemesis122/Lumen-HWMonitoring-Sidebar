@@ -25,7 +25,7 @@ public sealed partial class AioTile
 
     private void ReactorTop(List<(AioReading R, string Caption, string Art, int Colour)> items, HashSet<string> top, NeoDesigns.Family? layout = null)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         var parts = items.Select(i => (i.R, i.Caption, i.Art, Tint: NAcc(i.Colour))).ToList();
         if (Rs("Cooling").FirstOrDefault(r => r.Label.Contains("Pump", StringComparison.OrdinalIgnoreCase)) is { } pump)
         { parts.Add((pump, "Pump", "pump", PumpColour)); top.Add(pump.Key); }

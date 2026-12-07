@@ -41,7 +41,7 @@ public sealed partial class AioTile
             case NeoDesigns.Family.AioPower: CellsTop(items, top, NeoDesigns.Family.CellDual); return;
             case NeoDesigns.Family.AioCyl: CylinderTop(items, top, NeoDesigns.Family.CylDual); return;
         }
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         var parts = items.Select(i => (i.R, i.Caption, i.Art, Tint: NAcc(i.Colour))).ToList();
         if (Rs("Cooling").FirstOrDefault(r => r.Label.Contains("Pump", StringComparison.OrdinalIgnoreCase)) is { } pump)
         { parts.Add((pump, "Pump", "pump", Fam == NeoDesigns.Family.AioNixie ? NAcc(0) : PumpColour)); top.Add(pump.Key); }

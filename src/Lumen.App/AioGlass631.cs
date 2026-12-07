@@ -17,7 +17,7 @@ public sealed partial class AioTile
     private void GlassVessels(List<(AioReading R, string Caption, string Art, int Colour)> items, List<(AioReading R, string Caption, string Art, int Colour)> large,
         Func<string, Color, double, double, TextBlock> caption, Func<Control, Control> centred)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         Control Vessel((AioReading R, string Caption, string Art, int Colour) i, int k, bool big)
         {
             var colour = NAcc(i.Colour);
@@ -54,7 +54,7 @@ public sealed partial class AioTile
     private void IceCubes(List<(AioReading R, string Caption, string Art, int Colour)> items, List<(AioReading R, string Caption, string Art, int Colour)> large,
         Func<string, Color, double, double, TextBlock> caption, Func<Control, Control> centred)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         Control Cube((AioReading R, string Caption, string Art, int Colour) i, int k, bool big)
         {
             var accent = NAcc(i.Colour);
@@ -78,7 +78,7 @@ public sealed partial class AioTile
     private void WaterCooling(List<(AioReading R, string Caption, string Art, int Colour)> items, List<(AioReading R, string Caption, string Art, int Colour)> large,
         HashSet<string> top, Func<string, Color, double, double, TextBlock> caption, Func<Control, Control> centred)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1, height = 190 * g;
+        double g = TopG, height = 190 * g;
         var coolant = NAcc(0);
         var reservoir = new ArtReservoir(coolant, 1) { Width = 62 * g, Height = height };
         var hose = new ArtFlowHose(coolant, 2) { Width = 14 * g, Height = height };
@@ -137,7 +137,7 @@ public sealed partial class AioTile
     private void Waterfall(List<(AioReading R, string Caption, string Art, int Colour)> items, HashSet<string> top,
         Func<string, Color, double, double, TextBlock> caption, Func<Control, Control> centred)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         var net = Rs("Network");
         var down = net.FirstOrDefault(r => r.Key.EndsWith(".down")); var up = net.FirstOrDefault(r => r.Key.EndsWith(".up"));
         var fall = new ArtWaterfall(NAcc(0), 3) { Height = 140 * g, Tag = "graphic" };

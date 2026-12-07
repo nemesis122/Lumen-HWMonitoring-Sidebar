@@ -17,7 +17,7 @@ public class AnimatedDesignsTests
     {
         // Measured as Motion "Graphics only": values do not glide, so only the drawings can change the picture.
         bool enabled = Motion.Enabled, animate = MotionClock.Animate, only = MotionClock.GraphicsOnly; var probe = MotionClock.BatteryProbe;
-        Motion.Enabled = false; MotionClock.GraphicsOnly = true; MotionClock.Animate = true; MotionClock.BatteryProbe = () => false; MotionClock.Covered = false;
+        Motion.Enabled = false; MotionClock.GraphicsOnly = true; MotionClock.Animate = true; MotionClock.BatteryProbe = () => false; MotionClock.Covered = false; PartPulse.Resting = true;   // a part picture's pulse is only a small light, and it runs on the real clock
         Window window; SidebarView view;
         if (AioDesigns.Desktop(style)) (view, window) = DeskDesignTests.Show(style, "demo", new Size(1600, 900));
         else
@@ -45,7 +45,7 @@ public class AnimatedDesignsTests
             }
             return !before.SequenceEqual(after);
         }
-        finally { window.Close(); Motion.Enabled = enabled; MotionClock.GraphicsOnly = only; MotionClock.Animate = animate; MotionClock.BatteryProbe = probe; }
+        finally { window.Close(); Motion.Enabled = enabled; MotionClock.GraphicsOnly = only; MotionClock.Animate = animate; MotionClock.BatteryProbe = probe; PartPulse.Resting = false; }
     }
 
     [Fact]

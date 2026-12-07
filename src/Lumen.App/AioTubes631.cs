@@ -79,7 +79,7 @@ public sealed partial class AioTile
     private void TubeDesigns(List<(AioReading R, string Caption, string Art, int Colour)> items, List<(AioReading R, string Caption, string Art, int Colour)> large,
         Func<string, Color, double, double, TextBlock> caption, Func<Control, Control> centred)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         ArtMotion Bind((AioReading R, string Caption, string Art, int Colour) i, int k)
         {
             var art = TubeArt(NAcc(i.Colour), k, i.Caption);

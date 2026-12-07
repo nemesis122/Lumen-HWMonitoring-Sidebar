@@ -31,7 +31,7 @@ public sealed partial class AioTile
 
     private void CylinderTop(List<(AioReading R, string Caption, string Art, int Colour)> items, HashSet<string> top, NeoDesigns.Family? layout = null)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         // The pump joins the parts (only a reading called "Pump": another fan must not move up when it is switched off).
         var parts = items.Select(i => (i.R, i.Caption, i.Art, Tint: NAcc(i.Colour))).ToList();
         if (Rs("Cooling").FirstOrDefault(r => r.Label.Contains("Pump", StringComparison.OrdinalIgnoreCase)) is { } pump)

@@ -302,7 +302,7 @@ public sealed partial class AioTile
     {
         // Font sizes follow the design size, not the graphic size: the size settings scale them on their own.
         double design = size;
-        size *= settings.ActiveWidget?.Graphics ?? 1;
+        size *= TopG;
         var ring = new AioRing(colour, nTrack, false, Soft || Fam == NeoDesigns.Family.Gold) { Width = size, Height = size };
         rings.Add((r.Key, ring));
         double big = design > 150 ? 40 : design > 110 ? 28 : 20;
@@ -374,7 +374,7 @@ public sealed partial class AioTile
     {
         // The font size follows the design size, not the graphic size: the size settings scale it on their own.
         double size = height > 100 ? 30 : 20;
-        height *= settings.ActiveWidget?.Graphics ?? 1;
+        height *= TopG;
         var number = NV(r, size); number.TextWrapping = TextWrapping.NoWrap; number.HorizontalAlignment = HorizontalAlignment.Center;
         if (r.Key == "aio.system.ram") { formats[number] = row => Format.Percent(row.Number); number.Text = formats[number](r); }
         else if (r.Key.EndsWith(".temp") || r.Key.StartsWith("aio.system.disk.")) { formats[number] = row => Format.Temperature(row.Number, settings.Fahrenheit) + "°"; number.Text = formats[number](r); }
@@ -662,7 +662,7 @@ public sealed partial class AioTile
         : HistoryPlot(r, Fam == NeoDesigns.Family.Scope ? 44 : Cyber ? 32 : 30, "area", Cyber ? NA : NAcc(r.Group == "GPU" ? 1 : r.Group == "System" ? 2 : 0));
     private Control NPart(string name, double width)
     {
-        width *= settings.ActiveWidget?.Graphics ?? 1;
+        width *= TopG;
         bool own = Color.TryParse(slot?.Accent, out _) || skin != null;
         string file = neo.RedParts && !own ? name + "_red" : name;
         return Alive(new Image

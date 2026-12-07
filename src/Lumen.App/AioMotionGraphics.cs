@@ -529,10 +529,12 @@ public sealed class PartPulse : IMotionArt
     public bool IsEffectivelyVisible => picture.IsEffectivelyVisible;
     /// <summary>How busy the part is (0..1), for tests.</summary>
     public double Activity => activity;
+    /// <summary>Holds every part picture still (tests that measure which designs move: the pulse is only a small light).</summary>
+    public static bool Resting { get; set; }
     public void Advance(double dt, bool full)
     {
         // Without the full motion the picture keeps the strength it has: nothing changes on screen any more.
-        if (!full || !(dt > 0)) return;
+        if (!full || !(dt > 0) || Resting) return;
         sinceRead += dt;
         if (sinceRead >= 1) { sinceRead = 0; try { activity += (Math.Clamp(load(), 0, 1) - activity) * .6; } catch { } }
         phase += dt * (.9 + 3.6 * activity);

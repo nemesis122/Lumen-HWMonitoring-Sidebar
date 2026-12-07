@@ -18,7 +18,7 @@ public sealed partial class AioTile
     private void ShapeDesigns(List<(AioReading R, string Caption, string Art, int Colour)> items, List<(AioReading R, string Caption, string Art, int Colour)> large,
         Func<string, Color, double, double, TextBlock> caption)
     {
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         Control Centred(Control c) { c.HorizontalAlignment = HorizontalAlignment.Center; return c; }
         T Bind<T>((AioReading R, string Caption, string Art, int Colour) i, T art) where T : ArtMotion
         {

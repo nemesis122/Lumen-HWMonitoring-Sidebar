@@ -64,7 +64,7 @@ public sealed partial class AioTile
     private bool FreshTop(List<(AioReading R, string Caption, string Art, int Colour)> items, HashSet<string> top)
     {
         string Cap(string c) => Upper ? c.ToUpperInvariant() : c;
-        double g = settings.ActiveWidget?.Graphics ?? 1;
+        double g = TopG;
         var large = items.Where(i => i.Art is "cpu" or "gpu").Take(2).ToList();
         TextBlock Caption(string text, Color colour, double size = 10.5, double spacing = 1.6)
         {
