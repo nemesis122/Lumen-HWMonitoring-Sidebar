@@ -28,8 +28,7 @@ public sealed class Hero : StackPanel
 
 	public void Set(string value, string unitText, Color color)
 	{
-		Motion.Text(number, value);
+		Motion.Text(number, value, unit, (value == "—") ? "" : unitText);
 		number.Foreground = Palette.Brush(color);
-		unit.Text = ((value == "—") ? "" : unitText);
 	}
 }

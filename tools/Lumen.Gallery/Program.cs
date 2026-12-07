@@ -145,6 +145,8 @@ if(args.Contains("--sidebar-video")) {
         if(fs){s.HiddenValues.Clear();AioDesigns.ShowAllParts(s);foreach(var w in s.Widgets)w.HiddenSensors.Clear();foreach(var slot in s.Widgets.Where(w=>AioDesigns.Hardware(w.Kind)))slot.Style=style;s.FullScreen=true;s.Floating=false;s.Columns=1;}
         Settings.Normalize(s);
         var p=Palette.For(s,true,null);var src=new DemoSource();var hist=new History();for(int i=0;i<120;i++)hist.Record(Hot(src.Read(),.25,i));
+        if(f.Length>8&&double.TryParse(f[8],out var wpx)) s.Width=wpx;
+        if(Environment.GetEnvironmentVariable("LUMEN_DGROW") is string dg) Lumen.App.FitPanel.DashboardGrow=double.Parse(dg,System.Globalization.CultureInfo.InvariantCulture);
         var view=new SidebarView(s,p);
         var window=new Window{Content=view,Width=fs?1920:SidebarView.WindowWidth(s),Height=height,SystemDecorations=SystemDecorations.None,Background=Brushes.Black};window.Show();
         for(int k=0;k<4;k++){view.Update(Hot(src.Read(),.25,k),hist);Dispatcher.UIThread.RunJobs();}

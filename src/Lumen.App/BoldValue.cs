@@ -22,8 +22,8 @@ public sealed class BoldValue : StackPanel
     }
     public void Set(string text,string units,Color accent,bool warning)
     {
-        Motion.Text(number,text);number.Foreground=Palette.Brush(warning?accent:palette.Ink);
-        unit.Text=text=="—"?"":units;unit.Foreground=Palette.Brush(accent);
+        Motion.Text(number,text,unit,text=="—"?"":units);number.Foreground=Palette.Brush(warning?accent:palette.Ink);
+        unit.Foreground=Palette.Brush(accent);
     }
 }
 

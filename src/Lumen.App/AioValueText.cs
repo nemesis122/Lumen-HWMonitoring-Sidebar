@@ -17,7 +17,7 @@ public sealed class AioValueText : TextBlock
 {
     protected override Type StyleKeyOverride => typeof(TextBlock);
 
-    private string? templateFor; private double templateWidth, widest;
+    private string? templateFor; private double templateWidth, widest, needed;
 
     /// <summary>The widest form of this reading ("888 W", "8.88 GHz" …), used while it has no value yet ("—").</summary>
     public string Hint { get; set; } = "";
@@ -99,7 +99,10 @@ public sealed class AioValueText : TextBlock
         // The room only ever grows: a value that once needed more keeps it, so it never shrinks back and forth.
         Natural = size.Width;
         widest = Math.Max(widest, Math.Max(size.Width, templateWidth));
-        double width = Math.Min(widest, Math.Max(size.Width, Cap));
+        // 6.3.1: a value that once needed more than its share ("100 %" after "2 %") keeps that width too, so its text does
+        // not move by a pixel each time it changes between narrow and wide.
+        needed = Math.Max(needed, size.Width);
+        double width = Math.Min(widest, Math.Max(Cap > 0 ? needed : size.Width, Cap));
         if (double.IsFinite(available.Width)) width = Math.Min(width, Math.Max(size.Width, available.Width));
         return new Size(width, size.Height);
     }

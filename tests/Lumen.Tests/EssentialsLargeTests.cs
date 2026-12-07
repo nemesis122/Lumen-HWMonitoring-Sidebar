@@ -14,9 +14,13 @@ public class EssentialsLargeTests
         {
             L.Use("en");
             var (snap, h) = HardwareVariants.For("demo");
-            var s = Settings.Starter(); DesignWidgetSelection.Apply(s, style); s.Essentials = true; s.EssentialsLarge = large; s.Width = 340; Settings.Normalize(s);
+            var s = Settings.Starter(); DesignWidgetSelection.Apply(s, style); s.Essentials = true; s.EssentialsLarge = large; s.Width = 340;
+            // Only the hardware on a tall screen: there is room left below, which Essentials Large fills.
+            var hardware = new[] { WidgetKind.Cpu, WidgetKind.Gpu, WidgetKind.Memory, WidgetKind.Drives, WidgetKind.Network, WidgetKind.Cooling, WidgetKind.Overview };
+            foreach (var w in s.Widgets) if (!hardware.Contains(w.Kind)) w.Visible = false;
+            Settings.Normalize(s);
             var view = new SidebarView(s, Palette.For(s, true, null));
-            var window = new Window { Width = SidebarView.WindowWidth(s), Height = 1040, Content = view };
+            var window = new Window { Width = SidebarView.WindowWidth(s), Height = 1400, Content = view };
             window.Show();
             for (int k = 0; k < 4; k++) { view.Update(snap, h); Dispatcher.UIThread.RunJobs(); window.CaptureRenderedFrame(); }
             double f = Lumen.Core.Essentials.Fill;
@@ -31,7 +35,8 @@ public class EssentialsLargeTests
     [InlineData(WidgetStyle.Standard)]
     public void Large_values_fill_the_height(WidgetStyle style)
     {
-        Assert.True(Grown(style, true) > 1.15, $"{style}: values did not grow");
+        double grown = Grown(style, true);
+        Assert.True(grown > 1.15, $"{style}: values did not grow ({grown:0.00})");
         Assert.Equal(1.0, Grown(style, false));
     }
 

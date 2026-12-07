@@ -17,6 +17,9 @@ public sealed class FitPanel : Panel
 	// other) take turns forever and Avalonia reports a layout cycle.
 	private const double ScaleHysteresis = 0.012;
 
+	/// <summary>How far a dashboard design may be drawn larger than set to fill the height (6.3.1).</summary>
+	public static double DashboardGrow { get; set; } = 1.25;
+
 	// Extra height that may go into the gaps between widgets, as a multiple of the normal gap. Anything
 	// beyond stays below the last widget instead of opening large holes between them.
 	private const double MaxGapGrowth = 1.5;
@@ -323,7 +326,9 @@ public sealed class FitPanel : Panel
 	// content fits and the gain would be negligible, so ordinary sensor updates cost one measure.
 	private double Search(double colWidth, double height, double start, ref double natural, ref List<Parts> parts)
 	{
-		double cap = scale * 1.08;
+		// 6.3.1: the dark dashboard designs (Titanium Rack, Neon Backplate, Airflow Map) grow its values up to a quarter to fill
+		// the height, instead of stretching its last row of cards and leaving that row half empty.
+		double cap = scale * (parts.Any(p => p.Dashboards.Any(d => Lumen.Core.DarkAioDesigns.Contains(d.Style))) ? DashboardGrow : 1.08);
 		double s = start;
 		if (Fits(natural, s, height) && (s >= cap - 0.001 || height - natural * s <= height * ScaleHysteresis))
 		{

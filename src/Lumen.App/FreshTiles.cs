@@ -168,9 +168,11 @@ public sealed class GraphTile : FreshTile
 		second.VerticalAlignment = VerticalAlignment.Top;
 		downArrow = Ui.Text("↓ ", 14, p.Soft, FontWeight.Medium);
 		upArrow = Ui.Text("↑ ", 14, p.Soft, FontWeight.Medium);
-		upValue = Ui.Text("", m.Subtitles ? 30 : 26, p.Ink, FontWeight.DemiBold, numbers: true);
+		// 6.3.1: the upload pair sits at the right; number and unit keep a fixed width, so the "↑" does not slide
+		// left and right when the rate changes from 6 B/s to 125 MB/s.
+		upValue = new ReservedNumberText(Ui.Text("", m.Subtitles ? 30 : 26, p.Ink, FontWeight.DemiBold, numbers: true), "888");
 		upValue.LetterSpacing = -1;
-		upUnit = Ui.Text("", 12, p.Soft, FontWeight.Medium);
+		upUnit = new ReservedNumberText(Ui.Text("", 12, p.Soft, FontWeight.Medium), "MB/s") { TextAlignment = TextAlignment.Left };
 		foreach (var t in new[] { downArrow, upArrow, upUnit })
 		{
 			t.VerticalAlignment = VerticalAlignment.Bottom;

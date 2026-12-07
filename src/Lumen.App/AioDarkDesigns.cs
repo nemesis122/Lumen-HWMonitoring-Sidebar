@@ -58,7 +58,7 @@ public sealed partial class AioTile
     private Control DarkLine(AioReading row, Color accent)
     {
         var label = TextColours.Bind(DarkCaption(EditionLabel(row), muted, 10.5), row.Key);
-        var grid = Ui.Columns("1.1*,1*", label, FitRight(DarkValue(row, 12)));
+        var grid = Ui.Columns("Auto,*", label, FitRight(DarkValue(row, 12))); // 6.3.1: the label keeps its width ("VRAM temp."), the value shrinks if needed
         grid.ColumnSpacing = 5;
         return grid;
     }

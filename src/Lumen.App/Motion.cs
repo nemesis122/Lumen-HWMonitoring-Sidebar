@@ -94,6 +94,21 @@ public static class Motion
 		}
 	}
 
+	/// <summary>6.3.1: a number with its unit in a text of its own ("4.5" "KB/s"). It counts only while the unit stays; when the
+	/// unit changes (KB/s to B/s) the number is set at once – counting 4.5 up to 961 under the new unit made the values run
+	/// up and down.</summary>
+	public static void Text(TextBlock block, string text, TextBlock unitBlock, string unit)
+	{
+		if ((unitBlock.Text ?? "") != unit)
+		{
+			Stop(block);
+			block.Text = text;
+			unitBlock.Text = unit;
+			return;
+		}
+		Text(block, text);
+	}
+
 	public static void Text(TextBlock block, string text)
 	{
 		string text2 = block.Text ?? "";

@@ -8,7 +8,10 @@ namespace Lumen.App;
 public class ResponsiveGrid : Grid
 {
     private bool adapt, folded;
-    public bool Adapt { get => adapt; set { if (adapt != value) { adapt = value; InvalidateMeasure(); } } }
+    // 6.3.1: once a row was split into lines at this width it stays split, so a value that is wide one second and narrow
+    // the next ("961 B/s" → "4.5 KB/s") does not flip the layout and move every widget below up and down.
+    private double foldedWidth = double.NaN;
+    public bool Adapt { get => adapt; set { if (adapt != value) { adapt = value; foldedWidth = double.NaN; InvalidateMeasure(); } } }
     private GridLength[]? columns, rows;
     private readonly Dictionary<Control, (int Column, int Row, int Span)> positions = new();
     public void RestoreForUpdate()
@@ -61,6 +64,8 @@ public class ResponsiveGrid : Grid
                 for (int i = 0; i < columns.Length; i++) if (columns[i].Value > 0) needed = Math.Max(needed, widths[i] * sum / columns[i].Value);
             }
             bool fold = Adapt && numbers && needed > available.Width + 1;
+            if (fold) foldedWidth = available.Width;
+            else if (Adapt && numbers && Math.Abs(available.Width - foldedWidth) <= 1) fold = true;
             if (fold)
             {
                 if (!folded) { ColumnDefinitions.Clear(); ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star)); }

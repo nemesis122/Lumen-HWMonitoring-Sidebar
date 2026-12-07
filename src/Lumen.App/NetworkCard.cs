@@ -32,7 +32,7 @@ public sealed class NetworkCard : Card
 		NetworkCard networkCard = this;
 		down = new Hero(Math.Round(m.Hero * 0.58), p);
 		up = new Hero(Math.Round(m.Hero * 0.58), p);
-		Control control = Labelled(L.T("Upload"), p.Calm, up);
+		Control control = Labelled(L.T("Upload"), p.Calm, up, right: true);
 		control.HorizontalAlignment = HorizontalAlignment.Right;
 		Body.Children.Add(Ui.Columns("*,Auto", Labelled(L.T("Download"), p.Cool, down), control));
 		if (Shows("net.chart"))
@@ -79,8 +79,11 @@ public sealed class NetworkCard : Card
 				ExternalIp.Changed -= networkCard.OnExternal;
 			};
 		}
-		Control Labelled(string text, Color color, Hero hero)
+		// 6.3.1: upload is held at the right edge, its label and number both right-aligned, so a number that changes its
+		// width (6 B/s, 442 B/s) no longer moves the "UP" label left and right.
+		Control Labelled(string text, Color color, Hero hero, bool right = false)
 		{
+			if (right) hero.HorizontalAlignment = HorizontalAlignment.Right;
 			Border border = new Border
 			{
 				Width = 6.0,
@@ -89,7 +92,9 @@ public sealed class NetworkCard : Card
 				Background = Palette.Brush(color),
 				VerticalAlignment = VerticalAlignment.Center
 			};
-			return Ui.Stack(1.0, Ui.Row(5.0, border, Card.Label(text, p)), hero);
+			var head = Ui.Row(5.0, border, Card.Label(text, p));
+			if (right) head.HorizontalAlignment = HorizontalAlignment.Right;
+			return Ui.Stack(1.0, head, hero);
 		}
         WidgetPresentation.Sensor((Control)down.Parent!, "net.down");
         WidgetPresentation.Sensor((Control)up.Parent!, "net.up");

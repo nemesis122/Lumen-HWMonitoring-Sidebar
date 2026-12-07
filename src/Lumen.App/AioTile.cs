@@ -12,6 +12,7 @@ namespace Lumen.App;
 public sealed partial class AioTile : Border, IWidget, INamed
 {
     private readonly WidgetStyle style;
+    public WidgetStyle Style => style;
     private readonly Settings source;
     private readonly Palette palette;
     private Settings settings;

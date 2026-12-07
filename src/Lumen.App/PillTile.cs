@@ -168,13 +168,11 @@ public sealed class PillTile : SummaryTile
 		// For drives the big number is the hottest one; the line below names it, its row is not repeated.
 		sub.Text = all ? "" : ((sum.Second.HasValue && sum.SecondLabel.Length > 0) ? (L.T("Load") + " " + sum.SecondLabel) : sum.Caption);
 		sub.IsVisible = Kind != WidgetKind.Network && sub.Text.Length > 0;
-		Motion.Text(value, sum.Value);
-		unit.Text = ((sum.Value == "—") ? "" : sum.Unit);
+		Motion.Text(value, sum.Value, unit, (sum.Value == "—") ? "" : sum.Unit);
         if (uploadValue != null && uploadUnit != null)
         {
             var upload = Format.Split(Format.Rate(Last.Snap.Network?.UploadBytesPerSecond));
-            Motion.Text(uploadValue, upload.Number);
-            uploadUnit.Text = upload.Unit;
+            Motion.Text(uploadValue, upload.Number, uploadUnit, upload.Unit);
         }
 	}
 }
