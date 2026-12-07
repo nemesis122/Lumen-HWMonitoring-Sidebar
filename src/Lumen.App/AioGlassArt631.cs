@@ -57,7 +57,7 @@ public sealed class ArtHourglass : ArtMotion
                 c.DrawLine(new Pen(BlackDraw.B(BlackDraw.A(Color, .7)), Math.Max(1.2, neck * .6)), new Point(cx, y0), new Point(cx, y1));
                 for (int k = 0; k < 6; k++)
                 {
-                    double t = (Phase * (.35 + .5 * Activity) + k / 6.0) % 1;
+                    double t = (Run(.35, .5) + k / 6.0) % 1;
                     c.DrawEllipse(BlackDraw.B(Palette.Mix(Color, Colors.White, .35)), null, new Point(cx, y0 + (y1 - y0) * t), neck * .55, neck * .55);
                 }
             }
@@ -117,7 +117,7 @@ public sealed class ArtFlowHose : ArtMotion
         c.DrawGeometry(BlackDraw.B(Color.FromArgb(30, 255, 255, 255)), new Pen(BlackDraw.B(Color.FromArgb(110, 255, 255, 255)), 1), hose);
         using (c.PushGeometryClip(hose))
         {
-            double seg = Math.Max(10, w * 1.6), gap = seg * .55, step = seg + gap, offset = Phase * 18 * (.4 + Activity) % step;
+            double seg = Math.Max(10, w * 1.6), gap = seg * .55, step = seg + gap, offset = Run(.4, 1) * 18 % step;
             var fill = BlackDraw.H(Palette.Mix(Color, Colors.Black, .35), Palette.Mix(Color, Colors.White, .25));
             for (double y = -step + offset; y < h; y += step) c.DrawRectangle(fill, null, new Rect(2, y, w - 4, seg), (w - 4) / 2, (w - 4) / 2);
         }
@@ -187,7 +187,7 @@ public sealed class ArtIceCube : ArtMotion
         for (int k = 0; k < runs; k++)
         {
             double x = cube.X + size * (.18 + .64 * k / Math.Max(1, runs - 1 + (runs == 1 ? 1 : 0)));
-            double t = (Phase * (.25 + .4 * Activity) + k * .37) % 1;
+            double t = (Run(.25, .4) + k * .37) % 1;
             double y = cube.Y + size * .35 + (floor - cube.Y - size * .35) * t;
             c.DrawEllipse(BlackDraw.B(Color.FromArgb(200, 191, 239, 255)), null, new Point(x, y), 1.8, 2.6);
         }
@@ -255,7 +255,7 @@ public sealed class ArtWaterfall : ArtMotion
         {
             double x = fallL + (fallR - fallL) * (k + .5) / streams, top = ledge * .9, len = poolTop - top + 4;
             c.DrawLine(new Pen(BlackDraw.V(Color.FromArgb(220, 191, 243, 255), BlackDraw.A(Color, .85)), (fallR - fallL) / streams * .75, lineCap: PenLineCap.Round), new Point(x, top), new Point(x, top + len));
-            double t = (Phase * (.4 + .9 * Activity) + k * .23) % 1;
+            double t = (Run(.4, .9) + k * .23) % 1;
             c.DrawLine(new Pen(BlackDraw.B(Color.FromArgb(160, 255, 255, 255)), (fallR - fallL) / streams * .45, lineCap: PenLineCap.Round),
                 new Point(x, top + len * t), new Point(x, top + len * Math.Min(1, t + .12)));
         }

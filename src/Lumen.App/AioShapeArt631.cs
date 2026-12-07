@@ -116,7 +116,7 @@ public sealed class ArtShapeVessel : ArtGlassBase
                 box = new Rect(2, 2, w - 4, h - 4); break;
             case GlassShape.Heart:
             {
-                double beat = 1 + .03 * Math.Max(0, Math.Sin(Phase * (1 + 2 * Activity) * 2));
+                double beat = 1 + .03 * Math.Max(0, Math.Sin(Run(1, 2) * 2));
                 var g = new StreamGeometry();
                 using (var s = g.Open())
                 {
@@ -185,7 +185,7 @@ public sealed class ArtLavaLampValue : ArtGlassBase
             c.DrawEllipse(BlackDraw.B(Color), null, new Point(cx, bottom + 2), bw, bottom - wax);
             for (int k = 0; k < 4; k++)
             {
-                double t = (Phase * (.05 + .1 * Activity) * (1 + k * .3) + Spread(k)) % 1, y = bottom - 6 - Math.Sin(t * Math.PI) * (bottom - top - 12) * (.4 + .6 * Level);
+                double t = (Run(.05, .1) * (1 + k * .3) + Spread(k)) % 1, y = bottom - 6 - Math.Sin(t * Math.PI) * (bottom - top - 12) * (.4 + .6 * Level);
                 double r = w * (.07 + .04 * Spread(k, .3));
                 c.DrawEllipse(BlackDraw.V(Iso3D.Lighter(Color, .3), Color), null, new Point(cx + (Spread(k, .7) - .5) * tw * 1.4, y), r, r * 1.2);
             }
@@ -210,7 +210,7 @@ public sealed class ArtPortholeScene : ArtGlassBase
         c.DrawEllipse(BlackDraw.D((Color.Parse("#E8C878"), 0), (Color.Parse("#B8862A"), .5), (Color.Parse("#6A4A1A"), 1)), null, centre, R, R);
         for (int k = 0; k < 8; k++) c.DrawEllipse(BlackDraw.B(Color.Parse("#F0D890")), null, BlackDraw.Polar(centre, (R + r) / 2, k * Math.PI / 4 + .39), R * .04, R * .04);
         var window = new EllipseGeometry(new Rect(cx - r, cy - r, 2 * r, 2 * r));
-        double speed = .3 + 1.2 * Activity, l = Math.Clamp(Level, 0, 1);
+        double run = Run(.3, 1.2), l = Math.Clamp(Level, 0, 1);
         using (c.PushGeometryClip(window))
         {
             switch (scene)
@@ -219,7 +219,7 @@ public sealed class ArtPortholeScene : ArtGlassBase
                     c.DrawEllipse(BlackDraw.B(Color.Parse("#05041A")), null, centre, r, r);
                     for (int k = 0; k < 30; k++)
                     {
-                        double x = (Spread(k) * 2 * r - Phase * speed * 8 * (.5 + Spread(k, .5))) % (2 * r); if (x < 0) x += 2 * r;
+                        double x = (Spread(k) * 2 * r - run * 8 * (.5 + Spread(k, .5))) % (2 * r); if (x < 0) x += 2 * r;
                         c.DrawEllipse(TubeKit.W((byte)(150 + 100 * Spread(k, .2))), null, new Point(cx - r + x, cy - r + 2 * r * Spread(k, .37)), .9, .9);
                     }
                     var planet = new Point(cx + r * .35, cy + r * .35);
@@ -230,19 +230,19 @@ public sealed class ArtPortholeScene : ArtGlassBase
                     c.DrawEllipse(BlackDraw.B(Color.Parse("#2A0A04")), null, centre, r, r);
                     var lava = new List<Point> { new(cx - r, cy + r) };
                     double surface = cy + r - 2 * r * (.2 + .6 * l);
-                    for (double x = -r; x <= r; x += 4) lava.Add(new Point(cx + x, surface + Math.Sin(x / (r * .25) + Phase * speed) * r * .06));
+                    for (double x = -r; x <= r; x += 4) lava.Add(new Point(cx + x, surface + Math.Sin(x / (r * .25) + run) * r * .06));
                     lava.Add(new Point(cx + r, cy + r));
                     c.DrawGeometry(BlackDraw.V(Color.Parse("#FFB02A"), Color.Parse("#B02A0A")), null, TubeKit.Line(lava, true));
-                    for (int k = 0; k < 3; k++) { double t = (Phase * speed * .1 + k / 3.0) % 1; c.DrawEllipse(BlackDraw.B(Color.Parse("#FFE14A")), null, new Point(cx - r * .5 + k * r * .5, cy + r - t * (cy + r - surface)), r * .06, r * .06); }
+                    for (int k = 0; k < 3; k++) { double t = (run * .1 + k / 3.0) % 1; c.DrawEllipse(BlackDraw.B(Color.Parse("#FFE14A")), null, new Point(cx - r * .5 + k * r * .5, cy + r - t * (cy + r - surface)), r * .06, r * .06); }
                     break;
                 case PortholeScene.Reef:
                     c.DrawEllipse(BlackDraw.V(Color.Parse("#1A6AB0"), Color.Parse("#0A2A5A")), null, centre, r, r);
                     var coral = new Pen(BlackDraw.B(Color.Parse("#FF6A8A")), r * .08, lineCap: PenLineCap.Round);
-                    for (int k = 0; k < 4; k++) { double x = cx - r * .6 + k * r * .4, sway = Math.Sin(Phase * speed + k) * r * .06; c.DrawLine(coral, new Point(x, cy + r), new Point(x + sway, cy + r * (.35 + .15 * Spread(k)))); }
+                    for (int k = 0; k < 4; k++) { double x = cx - r * .6 + k * r * .4, sway = Math.Sin(run + k) * r * .06; c.DrawLine(coral, new Point(x, cy + r), new Point(x + sway, cy + r * (.35 + .15 * Spread(k)))); }
                     int fish = 1 + (int)Math.Round(l * 3);
                     for (int k = 0; k < fish; k++)
                     {
-                        double t = (Phase * speed * .05 * (1 + k * .4) + Spread(k, .2)) % 1; var at = new Point(cx - r + 2 * r * t, cy - r * .4 + k * r * .25); double s = r * .1;
+                        double t = (run * .05 * (1 + k * .4) + Spread(k, .2)) % 1; var at = new Point(cx - r + 2 * r * t, cy - r * .4 + k * r * .25); double s = r * .1;
                         var f = BlackDraw.B(k % 2 == 0 ? Color.Parse("#FFC23A") : Color.Parse("#FF8A3A"));
                         c.DrawEllipse(f, null, at, s, s * .55); c.DrawGeometry(f, null, BlackDraw.Poly(new Point(at.X - s * .8, at.Y), new Point(at.X - s * 1.5, at.Y - s * .5), new Point(at.X - s * 1.5, at.Y + s * .5)));
                     }
@@ -250,8 +250,8 @@ public sealed class ArtPortholeScene : ArtGlassBase
                     break;
                 default:
                     c.DrawEllipse(BlackDraw.B(Color.Parse("#1A2030")), null, centre, r, r);
-                    for (int k = 0; k < 3; k++) { double x = cx - r + ((Spread(k) * 2 * r + Phase * speed * 6) % (2.6 * r)) - r * .3; c.DrawEllipse(BlackDraw.B(Color.FromArgb(220, (byte)(74 + k * 10), (byte)(84 + k * 10), (byte)(102 + k * 10))), null, new Point(x, cy - r * .45 + k * r * .12), r * .55, r * .25); }
-                    double flash = (Phase * speed * .7) % 1;
+                    for (int k = 0; k < 3; k++) { double x = cx - r + ((Spread(k) * 2 * r + run * 6) % (2.6 * r)) - r * .3; c.DrawEllipse(BlackDraw.B(Color.FromArgb(220, (byte)(74 + k * 10), (byte)(84 + k * 10), (byte)(102 + k * 10))), null, new Point(x, cy - r * .45 + k * r * .12), r * .55, r * .25); }
+                    double flash = (run * .7) % 1;
                     if (flash < .12 + .1 * Activity)
                     {
                         c.DrawEllipse(BlackDraw.B(Color.FromArgb(50, 255, 255, 230)), null, centre, r, r);

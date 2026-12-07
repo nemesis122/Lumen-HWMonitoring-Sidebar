@@ -291,7 +291,7 @@ public sealed class ArtGlassTorus : ArtMotion
             // Light running round in the liquid.
             for (int k = 0; k < 6; k++)
             {
-                double a = Phase * (.35 + .6 * Activity) + k * Math.PI / 3;
+                double a = Run(.35, .6) + k * Math.PI / 3;
                 c.DrawEllipse(BlackDraw.B(Color.FromArgb(120, 255, 255, 255)), null, new Point(cx + Math.Cos(a) * rx, cy + Math.Sin(a) * ry), thick * .16, thick * .1);
             }
         }
@@ -324,7 +324,7 @@ public sealed class ArtHoloGridBar : ArtMotion
         c.DrawGeometry(BlackDraw.V(BlackDraw.A(Color, .45), BlackDraw.A(Iso3D.Darker(Color, .3), .15)), new Pen(BlackDraw.B(BlackDraw.A(Iso3D.Lighter(Color, .4), .6)), 1), right);
         c.DrawGeometry(BlackDraw.B(BlackDraw.A(Iso3D.Lighter(Color, .6), .75)), null, top);
         // The scan line running up the bar.
-        double z = H * ((Phase * (.15 + .25 * Activity)) % 1);
+        double z = H * ((Run(.15, .25)) % 1);
         var scan = new Pen(BlackDraw.B(Color.FromArgb(200, 255, 255, 255)), 1.3);
         c.DrawLine(scan, P(0, L, z), P(L, L, z)); c.DrawLine(scan, P(L, L, z), P(L, 0, z));
         c.DrawEllipse(Iso3D.Glow(Color, .5), null, P(L / 2, L / 2, H), L * .9, L * .45);
@@ -386,7 +386,7 @@ public sealed class ArtGlassBattery : ArtMotion
         using (c.PushGeometryClip(left))
             for (int k = 0; k < 3; k++)
             {
-                double z = charge * ((Phase * (.12 + .3 * Activity) + k / 3.0) % 1);
+                double z = charge * ((Run(.12, .3) + k / 3.0) % 1);
                 c.DrawLine(new Pen(BlackDraw.B(Color.FromArgb(110, 255, 255, 255)), 2), P(0, L, z), P(L, L, z));
             }
         // The glass box, its edges, the terminal on top.
@@ -430,7 +430,7 @@ public sealed class ArtFloatingChip : ArtMotion
         var channel = new StreamGeometry(); using (var g = channel.Open()) { g.BeginFigure(loop[0], false); foreach (var p in loop.Skip(1)) g.LineTo(p); g.EndFigure(false); }
         c.DrawGeometry(null, new Pen(BlackDraw.B(Color.FromArgb(120, 0, 0, 0)), L * .07), channel);
         c.DrawGeometry(null, new Pen(BlackDraw.B(BlackDraw.A(Color, .35)), L * .05), channel);
-        double perimeter = 4, pos = (Phase * (.25 + .6 * Activity)) % perimeter;
+        double perimeter = 4, pos = (Run(.25, .6)) % perimeter;
         for (int k = 0; k < 8; k++)
         {
             double u = (pos + k * .5) % perimeter; int side = (int)u; double f = u - side;

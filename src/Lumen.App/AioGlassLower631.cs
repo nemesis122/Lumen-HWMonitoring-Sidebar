@@ -158,7 +158,7 @@ public sealed class ArtFlowPipe : ArtMotion
         c.DrawGeometry(Palette.Brush(Color.FromArgb(16, 255, 255, 255)), null, pipe);
         using (c.PushGeometryClip(pipe))
         {
-            double seg = h * 1.6, gap = h * .7, step = seg + gap, off = (Phase * h * (.15 + 1.2 * Activity)) % step;   // calm: slow at low traffic, faster under load
+            double seg = h * 1.6, gap = h * .7, step = seg + gap, off = (Run(.15, 1.2) * h) % step;   // calm: slow at low traffic, faster under load
             var fill = BlackDraw.V(Iso3D.Lighter(Color, .3), Iso3D.Darker(Color, .25));
             for (double x = -step + off; x < w; x += step) c.DrawRectangle(fill, null, new Rect(x, 2, seg, h - 4), (h - 4) / 2, (h - 4) / 2);
             c.DrawRectangle(Palette.Brush(Color.FromArgb(40, 255, 255, 255)), null, new Rect(0, 1, w, h * .3));

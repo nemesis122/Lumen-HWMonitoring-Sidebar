@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Media;
@@ -27,7 +28,9 @@ public static class MotionClock
     public const int FramesPerSecond = 30;
     private static readonly List<IMotionArt> shown = new();
     private static DispatcherTimer? timer;
-    private static DateTime last = DateTime.MinValue;
+    private static readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+    private static double last = -1;
+    private static bool fineTimer;
     private static DateTime batteryChecked = DateTime.MinValue;
     private static bool battery;
 
@@ -62,13 +65,13 @@ public static class MotionClock
     {
         if (!shown.Contains(art)) shown.Add(art);
         timer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(1000.0 / FramesPerSecond), DispatcherPriority.Render, (_, _) => Tick());
-        if (!timer.IsEnabled) { last = DateTime.MinValue; timer.Start(); }
+        if (!timer.IsEnabled) { last = -1; FineTimer(true); timer.Start(); }
     }
 
     public static void Leave(IMotionArt art)
     {
         shown.Remove(art);
-        if (shown.Count == 0) timer?.Stop();
+        if (shown.Count == 0) { timer?.Stop(); FineTimer(false); }
     }
 
     /// <summary>One frame of <paramref name="dt"/> seconds for every drawing on screen (frame renders, tests).</summary>
@@ -81,11 +84,23 @@ public static class MotionClock
 
     private static void Tick()
     {
-        var now = DateTime.UtcNow; double dt = last == DateTime.MinValue ? 0 : Math.Min(.25, (now - last).TotalSeconds); last = now;
+        double now = clock.Elapsed.TotalSeconds, dt = last < 0 ? 0 : Math.Min(.25, now - last); last = now;
         if (!Moving || dt <= 0) return;
         bool full = Animate;
         foreach (var art in shown.ToArray()) if (art.IsEffectivelyVisible) art.Advance(dt, full);
     }
+
+    /// <summary>
+    /// 6.3.1: Windows ticks timers in steps of about 16 ms, so 30 frames a second came at 31 or 47 ms and the motion
+    /// stuttered. While a drawing moves the timer is asked for 1 ms steps; that ends as soon as nothing moves any more.
+    /// </summary>
+    private static void FineTimer(bool on)
+    {
+        if (on == fineTimer || !OperatingSystem.IsWindows()) return;
+        try { if (on) timeBeginPeriod(1); else timeEndPeriod(1); fineTimer = on; } catch { }
+    }
+    [DllImport("winmm.dll")] private static extern uint timeBeginPeriod(uint period);
+    [DllImport("winmm.dll")] private static extern uint timeEndPeriod(uint period);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct PowerStatus { public byte AcLine, Flag, Percent, SaverStatus; public int LifeTime, FullLifeTime; }
@@ -125,6 +140,18 @@ public abstract class ArtMotion : ArtDecoration, IMotionArt
     public double Target => target;
     /// <summary>How fast the drawing moves besides the level (the load or the pump), 0..1.</summary>
     public double Activity { get; set; } = .5;
+    private readonly Dictionary<(double, double), double> runs = new();
+
+    /// <summary>
+    /// 6.3.1: a running phase that moves (<paramref name="a"/> + <paramref name="b"/> · Activity) times as fast as
+    /// <see cref="Phase"/>. It is added up frame by frame, so a new reading changes how fast a drawing moves, never where it
+    /// is: <c>Phase * (a + b * Activity)</c> jumped once a second and the further the longer Lumen ran.
+    /// </summary>
+    protected double Run(double a, double b = 0)
+    {
+        if (!runs.TryGetValue((a, b), out var value)) runs[(a, b)] = value = Phase * (a + b * Activity);
+        return value;
+    }
 
     /// <summary>A new reading: the level glides to it (the first one is taken at once, so a design opens filled).</summary>
     public void Set(double? fraction)
@@ -141,7 +168,9 @@ public abstract class ArtMotion : ArtDecoration, IMotionArt
         Glide(dt);
         if (full)
         {
-            Phase += dt * Speed * (.6 + .8 * Activity);
+            double step = dt * Speed * (.6 + .8 * Activity);
+            Phase += step;
+            if (runs.Count > 0) foreach (var key in runs.Keys.ToArray()) runs[key] += step * (key.Item1 + key.Item2 * Activity);
             foreach (var b in Bubbles)
             {
                 b.Y += dt * b.Speed * (.12 + .25 * Activity);

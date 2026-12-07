@@ -237,7 +237,7 @@ public sealed class ArtFlask : ArtMotion
         // Bubbles leaving through the neck.
         for (int k = 0; k < 4; k++)
         {
-            double t = (Phase * (.12 + .3 * Activity) + k * .25) % 1;
+            double t = (Run(.12, .3) + k * .25) % 1;
             if (k >= 1 + (int)(Activity * 3.5)) continue;
             c.DrawEllipse(BlackDraw.B(BlackDraw.A(Iso3D.Lighter(Color, .4), 1 - t)), null, new Point(cx + Math.Sin(t * 9 + k) * neck * .4, top - t * top * .9), 1.6 + (1 - t) * 1.4, 1.6 + (1 - t) * 1.4);
         }
@@ -261,7 +261,7 @@ public sealed class ArtCondenser : ArtTubeBase
         var back = new List<Point>(); var front = new List<Point>();
         for (double y = top + 6; y < bottom - 6; y += 2)
         {
-            double a = (y - top) / 7 + Phase * (.6 + 1.6 * Activity);
+            double a = (y - top) / 7 + Run(.6, 1.6);
             var p = new Point(cx + Math.Sin(a) * jw * .36, y);
             (Math.Cos(a) > 0 ? front : back).Add(p);
         }
@@ -376,7 +376,7 @@ public sealed class ArtCapillary : ArtMotion
             for (int k = 0; k < drops; k++)
             {
                 double speed = .05 + .08 * ((k * 37) % 11) / 11.0, len = cw * (1.1 + ((k * 13) % 7) / 4.0);
-                double y = bottom - ((Phase * speed * (.5 + Activity) + k / (double)drops) % 1) * (bottom + len);
+                double y = bottom - ((Run(.5, 1) * speed + k / (double)drops) % 1) * (bottom + len);
                 c.DrawRectangle(BlackDraw.B(Color), null, new Rect(x + 2, y, cw - 4, len), (cw - 4) / 2, (cw - 4) / 2);
                 c.DrawRectangle(TubeKit.W(150), null, new Rect(x + 2.6, y + 1, Math.Max(1, cw * .15), len - 3));
             }
@@ -394,7 +394,7 @@ public sealed class ArtFrostedGlow : ArtMotion
         double w = Bounds.Width, h = Bounds.Height; if (w < 10 || h < 30) return;
         var r = new Rect(3, 3, w - 6, h - 6);
         double core = Math.Max(3, w * .16), cx = w / 2, bottom = r.Bottom - 6, lit = bottom - (bottom - r.Y - 8) * Math.Clamp(Level, .03, 1);
-        double breathe = .75 + .25 * Math.Sin(Phase * (1 + Activity));
+        double breathe = .75 + .25 * Math.Sin(Run(1, 1));
         for (int k = 4; k >= 1; k--)
             c.DrawRectangle(BlackDraw.B(BlackDraw.A(Color, .1 * breathe)), null, new Rect(cx - core / 2 - k * 4, lit - k * 4, core + k * 8, bottom - lit + k * 6), core + k * 4, core + k * 4);
         c.DrawRectangle(TubeKit.W(18), null, new Rect(cx - core / 2, r.Y + 8, core, bottom - r.Y - 8), core / 2, core / 2);
@@ -423,7 +423,7 @@ public sealed class ArtTubeMaze : ArtMotion
         double fx = w - flaskW / 2 - 2, lastY = path[^1].Y;
         path.Add(new Point(tw, lastY + rh)); path.Add(new Point(fx, lastY + rh)); path.Add(new Point(fx, h * .66));
         TubeKit.PathTube(c, path, tw, BlackDraw.A(Color, .3), 1, 0, lights: 0);
-        TubeKit.Flow(c, path, tw, Color, Phase * (1 + 3 * Activity), 6, .06);
+        TubeKit.Flow(c, path, tw, Color, Run(1, 3), 6, .06);
         // The flask at the end.
         var flask = new RectangleGeometry(new Rect(w - flaskW - 2, h * .64, flaskW, h * .36 - 2), flaskW * .3, flaskW * .3);
         c.DrawGeometry(TubeKit.W(14), null, flask);
@@ -502,7 +502,7 @@ public sealed class ArtTubeLetters : ArtMotion
         foreach (var s in strokes)
         {
             double len = TubeKit.Length(s), share = len > 0 ? Math.Clamp((want - run) / len, 0, 1) : 0;
-            TubeKit.PathTube(c, s, tw, Color, share, Phase * (1 + 2 * Activity) + run * .01, lights: share > 0 ? 2 : 0);
+            TubeKit.PathTube(c, s, tw, Color, share, Run(1, 2) + run * .01, lights: share > 0 ? 2 : 0);
             run += len;
         }
     }
@@ -515,7 +515,7 @@ public sealed class ArtHelixTubes : ArtMotion
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 20 || h < 40) return;
-        double amp = w / 2 - 6, cx = w / 2, tw = Math.Max(4, w * .09), turn = Phase * (.5 + 1.5 * Activity);
+        double amp = w / 2 - 6, cx = w / 2, tw = Math.Max(4, w * .09), turn = Run(.5, 1.5);
         var a = new List<Point>(); var b = new List<Point>();
         for (double y = 4; y <= h - 4; y += 2) { double t = y / (h / 3.2) * Math.PI + turn; a.Add(new Point(cx + Math.Sin(t) * amp, y)); b.Add(new Point(cx - Math.Sin(t) * amp, y)); }
         for (int k = 0; k < a.Count; k += 6) c.DrawLine(new Pen(TubeKit.W(35), 2.4), a[k], b[k]);
@@ -532,7 +532,7 @@ public sealed class ArtHeartTube : ArtMotion
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 24 || h < 24) return;
-        double beatT = (Phase * (.35 + .6 * Activity)) % 1, beat = beatT < .12 ? Math.Sin(beatT / .12 * Math.PI) : beatT is > .2 and < .3 ? .6 * Math.Sin((beatT - .2) / .1 * Math.PI) : 0;
+        double beatT = (Run(.35, .6)) % 1, beat = beatT < .12 ? Math.Sin(beatT / .12 * Math.PI) : beatT is > .2 and < .3 ? .6 * Math.Sin((beatT - .2) / .1 * Math.PI) : 0;
         double s = Math.Min(w, h) / 2 - 5, scale = s * (1 + .05 * beat), cx = w / 2, cy = h / 2 + s * .08;
         var p = new List<Point>();
         for (int i = 0; i <= 120; i++)
@@ -565,7 +565,7 @@ public sealed class ArtTubeAtom : ArtMotion
                 orbit.Add(new Point(cx + x * Math.Cos(rot) - y * Math.Sin(rot), cy + x * Math.Sin(rot) + y * Math.Cos(rot)));
             }
             TubeKit.PathTube(c, orbit, tw, BlackDraw.A(Color, .25), 1, 0, true, 0);
-            TubeKit.Flow(c, orbit, tw, Color, Phase * (2 + 5 * Activity) + k * 7, 2, .18);
+            TubeKit.Flow(c, orbit, tw, Color, Run(2, 5) + k * 7, 2, .18);
         }
         double core = r * (.16 + .14 * Math.Clamp(Level, 0, 1));
         c.DrawEllipse(Iso3D.Glow(Color, .6), null, new Point(cx, cy), core * 2.2, core * 2.2);
@@ -587,7 +587,7 @@ public sealed class ArtGlassBamboo : ArtTubeBase
             Capsule(c, new Rect(x, top + 2, bw, seg - 3), fill, bw * .35, fill > 0 && fill < 1 ? 1.2 : 0);
             c.DrawRectangle(BlackDraw.B(Color.FromArgb(180, 154, 176, 138)), null, new Rect(x - 3, top + seg - 3, bw + 6, 4), 2, 2);
         }
-        double sway = Math.Sin(Phase * (.8 + Activity)) * .25, lx = x + bw, ly = h * .22;
+        double sway = Math.Sin(Run(.8, 1)) * .25, lx = x + bw, ly = h * .22;
         using (c.PushTransform(Matrix.CreateRotation(-.7 + sway) * Matrix.CreateTranslation(lx + 6, ly)))
         {
             c.DrawEllipse(BlackDraw.B(Color.Parse("#4AC04A")), null, new Point(w * .12, 0), w * .14, Math.Max(2, w * .05));
@@ -606,7 +606,7 @@ public sealed class ArtTubeSun : ArtMotion
         double r = Math.Min(w, h) / 2 - 3, cx = w / 2, cy = h / 2, r0 = r * .34, tw = Math.Max(3.5, r * .11);
         for (int k = 0; k < 12; k++)
         {
-            double a = k * Math.PI / 6 + Phase * .04, wave = 1 + .18 * Math.Sin(Phase * (1 + 2 * Activity) + k * 1.7) * (.4 + Activity);
+            double a = k * Math.PI / 6 + Phase * .04, wave = 1 + .18 * Math.Sin(Run(1, 2) + k * 1.7) * (.4 + Activity);
             var ray = new List<Point> { new(cx + Math.Cos(a) * r0, cy + Math.Sin(a) * r0), new(cx + Math.Cos(a) * (r - tw / 2), cy + Math.Sin(a) * (r - tw / 2)) };
             var hue = Palette.Mix(Color, Iso3D.Lighter(Color, .5), (k % 3) / 3.0);
             TubeKit.PathTube(c, ray, tw, hue, Math.Clamp(Level * wave, .05, 1), 0, lights: 0);
@@ -660,7 +660,7 @@ public sealed class ArtTubePost : ArtMotion
         int capsules = 1 + (int)Math.Round(Level * 5);
         for (int k = 0; k < capsules; k++)
         {
-            double s = (Phase * (.03 + .1 * Activity) + k / (double)capsules) % 1;
+            double s = (Run(.03, .1) + k / (double)capsules) % 1;
             var a = TubeKit.At(loop, s); var b = TubeKit.At(loop, Math.Min(1, s + .045));
             var pen = new Pen(BlackDraw.B(k % 2 == 0 ? Color : Iso3D.Lighter(Color, .35)), tw - 4, lineCap: PenLineCap.Round);
             c.DrawLine(pen, a, b);
@@ -705,7 +705,7 @@ public sealed class ArtDripChamber : ArtTubeBase
         Capsule(c, chamber, .22, cw * .4, .8);
         for (int k = 0; k < 2; k++)
         {
-            double t = (Phase * (.15 + .5 * Activity) + k * .5) % 1, y = ct + 4 + t * chH * .7;
+            double t = (Run(.15, .5) + k * .5) % 1, y = ct + 4 + t * chH * .7;
             c.DrawEllipse(BlackDraw.B(Iso3D.Lighter(Color, .35)), null, new Point(cx, y), cw * .1, cw * .14);
         }
         var hose = new StreamGeometry();
@@ -729,7 +729,7 @@ public sealed class ArtGlitterTube : ArtTubeBase
             for (int k = 0; k < 26; k++)
             {
                 double u = ((k * 0.618) % 1), v = ((k * 0.381 + .2) % 1);
-                double settle = 1 - Activity * .9, swirl = Phase * (.2 + .9 * Activity) + k;
+                double settle = 1 - Activity * .9, swirl = Run(.2, .9) + k;
                 double y = top + depth * Math.Clamp(v * (1 - settle * .6) + settle * .6 + Math.Sin(swirl) * .12 * Activity, 0, 1);
                 double x = r.X + 4 + (r.Width - 8) * ((u + Math.Sin(swirl * .7) * .2 * Activity + 1) % 1);
                 byte a = (byte)(120 + 135 * Math.Abs(Math.Sin(swirl * 1.7)));
@@ -756,8 +756,8 @@ public sealed class ArtInfinityTube : ArtMotion
         c.DrawEllipse(Iso3D.Glow(Color, .25), null, new Point(cx, cy), a, h * .45);
         TubeKit.PathTube(c, p, tw, Color, 0, 0, true, 0);
         int pieces = 3;
-        TubeKit.Flow(c, p, tw, Color, Phase * (1.5 + 5 * Activity), pieces, Math.Clamp(Level, .04, .95) / pieces);
-        TubeKit.Flow(c, p, tw - 2, Iso3D.Lighter(Color, .4), Phase * (1.5 + 5 * Activity), pieces, Math.Clamp(Level, .04, .95) / pieces * .3);
+        TubeKit.Flow(c, p, tw, Color, Run(1.5, 5), pieces, Math.Clamp(Level, .04, .95) / pieces);
+        TubeKit.Flow(c, p, tw - 2, Iso3D.Lighter(Color, .4), Run(1.5, 5), pieces, Math.Clamp(Level, .04, .95) / pieces * .3);
     }
 }
 
@@ -774,7 +774,7 @@ public sealed class ArtPulseTube : ArtMotion
         double[] ys = { 0, 0, -.25, 0, 0, -1, .65, 0, 0, -.3, 0, 0 };
         var p = xs.Select((x, i) => new Point(2 + (w - 4) * x, mid + ys[i] * spike)).ToList();
         TubeKit.PathTube(c, p, tw, BlackDraw.A(Color, .25), 1, 0, lights: 0);
-        double head = (Phase * (.1 + .25 * Activity)) % 1, tail = Math.Max(0, head - .35);
+        double head = (Run(.1, .25)) % 1, tail = Math.Max(0, head - .35);
         c.DrawGeometry(null, TubeKit.Round(BlackDraw.B(Color), Math.Max(1, tw - 4)), TubeKit.Line(TubeKit.Part(p, tail, head)));
         var at = TubeKit.At(p, head);
         c.DrawEllipse(Iso3D.Glow(Color, .9), null, at, tw * 2, tw * 2);
@@ -821,7 +821,7 @@ public sealed class ArtGlassPipeline : ArtMotion
         c.DrawGeometry(TubeKit.W(14), new Pen(TubeKit.W(95), 1), tube);
         using (c.PushGeometryClip(tube))
         {
-            double seg = pipe * 1.4, gap = pipe * .4, step = seg + gap, off = (Phase * pipe * (1 + 4 * Activity)) % step;
+            double seg = pipe * 1.4, gap = pipe * .4, step = seg + gap, off = (Run(1, 4) * pipe) % step;
             for (double x = -step + off; x < w; x += step) c.DrawRectangle(BlackDraw.V(Iso3D.Lighter(Color, .2), Iso3D.Darker(Color, .3)), null, new Rect(x, y - pipe / 2 + 2.5, seg, pipe - 5), 2, 2);
             c.DrawRectangle(TubeKit.W(40), null, new Rect(0, y - pipe / 2 + 1, w, pipe * .25));
         }
@@ -861,7 +861,7 @@ public sealed class ArtDistillation : ArtMotion
                 c.DrawRectangle(BlackDraw.V(Iso3D.Lighter(Color, .15), Iso3D.Darker(Color, .3)), null, new Rect(x + 4, y - lh, cw - 8, lh));
                 for (int b = 0; b < 3; b++)
                 {
-                    double t = (Phase * (.3 + .6 * Activity) + b / 3.0 + k * .17) % 1;
+                    double t = (Run(.3, .6) + b / 3.0 + k * .17) % 1;
                     c.DrawEllipse(null, new Pen(TubeKit.W(150), 1), new Point(x + cw * (.25 + .25 * b), y - lh - t * step * .5), 1.6, 1.6);
                 }
             }
@@ -885,7 +885,7 @@ public sealed class ArtRingedPlanet : ArtMotion
         var back = new List<Point>(); var front = new List<Point>();
         for (int i = 0; i <= 40; i++) { double t = Math.PI + Math.PI * i / 40; back.Add(new Point(cx + Math.Cos(t) * rx, cy + Math.Sin(t) * ry)); }
         for (int i = 0; i <= 40; i++) { double t = Math.PI * i / 40; front.Add(new Point(cx + Math.Cos(t) * rx, cy + Math.Sin(t) * ry)); }
-        double speed = Phase * (1 + 4 * Activity);
+        double speed = Run(1, 4);
         TubeKit.PathTube(c, back, tw, Color, 0, 0, lights: 0);
         TubeKit.Flow(c, back, tw, Color, speed, 2, .22);
         var ball = new EllipseGeometry(new Rect(cx - r, cy - r, 2 * r, 2 * r));

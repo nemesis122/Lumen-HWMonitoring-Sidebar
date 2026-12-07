@@ -238,7 +238,7 @@ public sealed class ArtTower : ArtMotion
         for (int k = 0; k < 4; k++) Glow(ram, 68 + k * 6, 71 + k * 6, 140, 177);
         Glow(ssd, 20, 50, 40, 53);
         var fan = new Pen(BlackDraw.B(Color.FromArgb(120, 180, 186, 196)), 1);
-        double spin = Phase * (1.2 + 2 * Activity);
+        double spin = Run(1.2, 2);
         for (int k = 0; k < 3; k++)
         {
             var at = Iso.P(110, 30, 55 + k * 55, o, s);

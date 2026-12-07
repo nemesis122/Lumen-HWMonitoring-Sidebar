@@ -44,7 +44,7 @@ public sealed class ArtCrystalPrism : ArtGlassBase
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 10 || h < 30) return;
         double cw = Math.Min(w * .42, 26), cx = w / 2, bottom = h - 4, height = (h - 8) * (.3 + .7 * Math.Clamp(Level, 0, 1)), top = bottom - height;
-        double pulse = .6 + .4 * Math.Sin(Phase * (1 + Activity));
+        double pulse = .6 + .4 * Math.Sin(Run(1, 1));
         c.DrawEllipse(Iso3D.Glow(Color, .45 * pulse), null, new Point(cx, bottom - height / 2), cw * 1.6, height * .6);
         c.DrawEllipse(BlackDraw.B(Color.FromArgb(90, 0, 0, 0)), null, new Point(cx, bottom), cw * 1.2, 4);
         c.DrawGeometry(BlackDraw.V(Iso3D.Lighter(Color, .6), Color), null, BlackDraw.Poly(new Point(cx - cw, bottom - 10), new Point(cx - cw, top + cw * .8), new Point(cx, top), new Point(cx, bottom)));
@@ -73,7 +73,7 @@ public sealed class ArtInfinityPool : ArtGlassBase
         using (c.PushGeometryClip(water))
             for (int k = 0; k < 3; k++)
             {
-                double t = (Phase * (.1 + .25 * Activity) + k / 3.0) % 1; var centre = P(L * (.3 + .4 * Spread(k)), L * (.3 + .4 * Spread(k, .3)), z);
+                double t = (Run(.1, .25) + k / 3.0) % 1; var centre = P(L * (.3 + .4 * Spread(k)), L * (.3 + .4 * Spread(k, .3)), z);
                 c.DrawEllipse(null, new Pen(BlackDraw.B(Color.FromArgb((byte)(160 * (1 - t)), 255, 255, 255)), 1.2), centre, L * .45 * t, L * .26 * t);
             }
     }
@@ -89,7 +89,7 @@ public sealed class ArtGlassSpiral : ArtGlassBase
         double rx = w / 2 - 6, ry = Math.Min(rx * .22, h * .07), tw = Math.Max(4, Math.Min(w * .1, 10));
         var p = new List<Point>();
         for (int i = 0; i <= 240; i++) { double t = i / 240.0, a = t * Math.PI * 2 * 3.2; p.Add(new Point(w / 2 + Math.Cos(a) * rx, h - ry - 4 - t * (h - 2 * ry - 8) + Math.Sin(a) * ry)); }
-        TubeKit.PathTube(c, p, tw, Color, Level, Phase * (1 + 2 * Activity), lights: 4);
+        TubeKit.PathTube(c, p, tw, Color, Level, Run(1, 2), lights: 4);
     }
 }
 
@@ -133,7 +133,7 @@ public sealed class ArtFloatingIsland : ArtGlassBase
         c.DrawGeometry(BlackDraw.V(Color.Parse("#5AD07A"), Color.Parse("#2F9A50")), null, BlackDraw.Poly(P(0, 0, 0), P(L, 0, 0), P(L, L, 0), P(0, L, 0)));
         var edge = P(L, L * .6, 0); double fall = h - edge.Y;
         c.DrawRectangle(BlackDraw.V(BlackDraw.A(Iso3D.Lighter(Color, .5), .9), BlackDraw.A(Color, 0)), null, new Rect(edge.X - 2.5, edge.Y, 5, fall));
-        double t = (Phase * (.3 + .5 * Activity)) % 1;
+        double t = (Run(.3, .5)) % 1;
         c.DrawRectangle(TubeKit.W(170), null, new Rect(edge.X - 1.2, edge.Y + fall * t, 2.4, fall * .12));
         var tree = P(L * .35, L * .35, 0);
         c.DrawRectangle(BlackDraw.B(Color.Parse("#5A3A1A")), null, new Rect(tree.X - 1, tree.Y - L * .2, 2, L * .2));
@@ -167,7 +167,7 @@ public sealed class ArtGyroscope : ArtGlassBase
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 24 || h < 30) return;
-        double r = Math.Min(w / 2 - 3, h * .4), cx = w / 2, cy = r + 3, spin = Phase * (.6 + 2.4 * Activity);
+        double r = Math.Min(w / 2 - 3, h * .4), cx = w / 2, cy = r + 3, spin = Run(.6, 2.4);
         var metal = BlackDraw.H(Iso3D.Darker(Color, .3), Iso3D.Lighter(Color, .4));
         c.DrawLine(new Pen(BlackDraw.B(Color.Parse("#555B66")), 3), new Point(cx, cy + r), new Point(cx, h - 5));
         c.DrawEllipse(BlackDraw.B(Color.Parse("#22262E")), null, new Point(cx, h - 4), r * .45, 3.5);
@@ -194,7 +194,7 @@ public sealed class ArtMarbleRun : ArtGlassBase
         int n = 1 + (int)Math.Round(Math.Clamp(Level, 0, 1) * 5);
         for (int k = 0; k < n; k++)
         {
-            double t = (Phase * (.04 + .14 * Activity) + k / (double)n) % 1, x = 2 + r + (w - 4 - 2 * r) * t, y = y0 + (y1 - y0 - r) * t;
+            double t = (Run(.04, .14) + k / (double)n) % 1, x = 2 + r + (w - 4 - 2 * r) * t, y = y0 + (y1 - y0 - r) * t;
             var col = k % 2 == 0 ? Color : Iso3D.Lighter(Color, .45);
             c.DrawEllipse(new RadialGradientBrush { GradientOrigin = new RelativePoint(.35, .3, RelativeUnit.Relative), GradientStops = { new(Colors.White, 0), new(col, .45), new(Iso3D.Darker(col, .5), 1) } }, null, new Point(x, y), r, r);
         }
@@ -242,7 +242,7 @@ public sealed class ArtTesseract : ArtGlassBase
     public override void Render(DrawingContext c)
     {
         double w = Bounds.Width, h = Bounds.Height; if (w < 24 || h < 24) return;
-        double s = Math.Min(w, h) * .3, a = Phase * (.15 + .5 * Activity); var centre = new Point(w / 2, h / 2);
+        double s = Math.Min(w, h) * .3, a = Run(.15, .5); var centre = new Point(w / 2, h / 2);
         double glow = .35 + .65 * Math.Clamp(Level, 0, 1);
         foreach (var (size, turn) in new[] { (s, a), (s * .52, a + .9) })
             foreach (var (p, q) in Cube(centre, size, turn))
@@ -264,7 +264,7 @@ public sealed class ArtHoneyCell : ArtGlassBase
         var hex = BlackDraw.Poly(Enumerable.Range(0, 6).Select(k => BlackDraw.Polar(new Point(cx, cy), r, Math.PI / 6 + k * Math.PI / 3)).ToArray());
         c.DrawGeometry(BlackDraw.B(Color.Parse("#2A1D0C")), new Pen(BlackDraw.B(Color.Parse("#5A3F14")), 3), hex);
         Liquid(c, hex, new Rect(cx - r, cy - r, 2 * r, 2 * r), cy + r - 2 * r * Math.Clamp(Level, .03, .97), cy + r, Color, Math.Min(2, r * .06));
-        double t = (Phase * (.05 + .1 * Activity)) % 1;
+        double t = (Run(.05, .1)) % 1;
         c.DrawEllipse(BlackDraw.B(Iso3D.Lighter(Color, .2)), null, new Point(cx, cy + r * .9 + t * (h - cy - r)), 2 + 2 * t, 2.5 + 3 * t);
     }
 }
@@ -281,7 +281,7 @@ public sealed class ArtWaveTerrain : ArtGlassBase
         {
             double z = k / 3.0, y = h * .35 + h * .6 * z, a = amp * (.4 + .6 * z);
             var pts = new List<Point>();
-            for (double x = 0; x <= w; x += 4) pts.Add(new Point(x, y - a * Math.Abs(Math.Sin(x / (w * .12) + Phase * (.6 + 1.6 * Activity) + k * .6)) * (.4 + .6 * Math.Exp(-Math.Pow((x - w / 2) / (w * .4), 2)))));
+            for (double x = 0; x <= w; x += 4) pts.Add(new Point(x, y - a * Math.Abs(Math.Sin(x / (w * .12) + Run(.6, 1.6) + k * .6)) * (.4 + .6 * Math.Exp(-Math.Pow((x - w / 2) / (w * .4), 2)))));
             c.DrawGeometry(null, new Pen(BlackDraw.H(Color, Iso3D.Lighter(Color, .5)), 1 + z), TubeKit.Line(pts));
         }
     }
@@ -303,7 +303,7 @@ public sealed class ArtFlaskChain : ArtGlassBase
             var a = at[k]; var b = at[k + 1];
             var pipe = new List<Point> { new(a.X + r * .7, a.Y + r * .5), new((a.X + b.X) / 2 + r * .3, a.Y + r * .6), new(b.X - r * .7, b.Y - r * .5) };
             TubeKit.PathTube(c, pipe, 5, Color, 0, 0, lights: 0);
-            double t = (Phase * (.15 + .4 * Activity) + k * .5) % 1;
+            double t = (Run(.15, .4) + k * .5) % 1;
             c.DrawEllipse(BlackDraw.B(Iso3D.Lighter(Color, .3)), null, TubeKit.At(pipe, t), 2.2, 2.2);
         }
         double l = Math.Clamp(Level, 0, 1);
@@ -327,7 +327,7 @@ public sealed class ArtOilWater : ArtGlassBase
             c.DrawRectangle(BlackDraw.B(BlackDraw.A(oil, .5)), null, new Rect(r.X, top - layer, r.Width, layer));
             for (int k = 0; k < 3 && depth > 8; k++)
             {
-                double t = (Phase * (.08 + .15 * Activity) + k / 3.0) % 1;
+                double t = (Run(.08, .15) + k / 3.0) % 1;
                 c.DrawEllipse(BlackDraw.B(BlackDraw.A(oil, .85)), null, new Point(r.X + r.Width * (.3 + .4 * Spread(k)), r.Bottom - 6 - t * depth), r.Width * .12, r.Width * .14);
             }
         }
@@ -346,7 +346,7 @@ public sealed class ArtVortex : ArtGlassBase
         double top = r.Bottom - 2.5 - (r.Height - 5) * Math.Clamp(Level, .02, .98), depth = r.Bottom - 8 - top, cx = w / 2;
         for (int k = 0; k < 9 && depth > 10; k++)
         {
-            double f = k / 9.0, y = top + 4 + f * depth, rx = r.Width * .42 * (1 - f * .85), shift = Math.Sin(Phase * (1 + 3 * Activity) + k * .8) * r.Width * .06;
+            double f = k / 9.0, y = top + 4 + f * depth, rx = r.Width * .42 * (1 - f * .85), shift = Math.Sin(Run(1, 3) + k * .8) * r.Width * .06;
             c.DrawEllipse(null, new Pen(TubeKit.W((byte)(60 + 100 * f)), 1.3), new Point(cx + shift, y), rx, Math.Max(1.5, rx * .16));
         }
     }
@@ -356,14 +356,20 @@ public sealed class ArtVortex : ArtGlassBase
 public sealed class ArtGalileo : ArtGlassBase
 {
     private readonly double[] at = new double[6];
+    private bool placed;
     public ArtGalileo(Color colour, int seed) : base(colour, seed, 0) { }
+    private double Goal(int k) => (k + .5) / 6 < Target ? 0 : 1;
+    /// <summary>6.3.1: the balls open where the reading puts them; only later readings make them glide.</summary>
+    private void Place() { if (placed) return; placed = true; for (int k = 0; k < at.Length; k++) at[k] = Goal(k); }
     protected override void Glide(double dt)
     {
-        for (int k = 0; k < at.Length; k++) at[k] = Toward(at[k], (k + .5) / 6 < Target ? 0 : 1, dt * .6);
+        Place();
+        for (int k = 0; k < at.Length; k++) at[k] = Toward(at[k], Goal(k), dt * .6);
     }
     private static readonly Color[] tags = { Color.Parse("#FF4A4A"), Color.Parse("#FF9A2A"), Color.Parse("#FFD23A"), Color.Parse("#5AE07A"), Color.Parse("#3AB0FF"), Color.Parse("#B04AFF") };
     public override void Render(DrawingContext c)
     {
+        Place();
         double w = Bounds.Width, h = Bounds.Height; if (w < 20 || h < 50) return;
         var r = new Rect(3, 3, w - 6, h - 6);
         Capsule(c, r, .95, r.Width / 2, 0, Palette.Mix(Color, Colors.White, .55));
@@ -409,7 +415,7 @@ public sealed class ArtWaterWheel : ArtGlassBase
         double w = Bounds.Width, h = Bounds.Height; if (w < 30 || h < 30) return;
         double R = Math.Min(w, h) / 2 - 10, cx = w / 2, cy = h / 2 + 4;
         var stream = new List<Point> { new(2, 2), new(cx * .7, 4), new(cx - R * .3, cy - R - 4) };
-        TubeKit.Flow(c, stream, 6, Iso3D.Lighter(Color, .3), Phase * (2 + 4 * Activity), 5, .1);
+        TubeKit.Flow(c, stream, 6, Iso3D.Lighter(Color, .3), Run(2, 4), 5, .1);
         c.DrawEllipse(null, new Pen(BlackDraw.B(Color.Parse("#5A6474")), 3), new Point(cx, cy), R, R);
         for (int k = 0; k < 8; k++)
         {
@@ -439,7 +445,7 @@ public sealed class ArtChampagne : ArtGlassBase
                 if (f > 0) using (c.PushGeometryClip(bowl)) c.DrawRectangle(BlackDraw.V(Iso3D.Lighter(Color, .3), Color), null, new Rect(x - gw / 2, y + row * .35 * (1 - f), gw, row));
                 c.DrawLine(new Pen(TubeKit.W(90), 1.4), new Point(x, y + row * .35), new Point(x, y + row * .7));
             }
-        for (int k = 0; k < 3; k++) { double t = (Phase * (.4 + Activity) + k / 3.0) % 1; c.DrawEllipse(BlackDraw.B(Iso3D.Lighter(Color, .3)), null, new Point(w / 2, t * 8), 1.4, 2); }
+        for (int k = 0; k < 3; k++) { double t = (Run(.4, 1) + k / 3.0) % 1; c.DrawEllipse(BlackDraw.B(Iso3D.Lighter(Color, .3)), null, new Point(w / 2, t * 8), 1.4, 2); }
     }
 }
 
@@ -482,7 +488,7 @@ public sealed class ArtArchimedes : ArtGlassBase
             var tube = new RectangleGeometry(new Rect(0, 0, len, tw), tw / 2, tw / 2);
             c.DrawGeometry(TubeKit.W(14), null, tube);
             c.DrawRectangle(BlackDraw.B(BlackDraw.A(Color, .55)), null, new Rect(3, 3, (len - 6) * Math.Clamp(Level, .03, 1), tw - 6), tw / 2 - 3, tw / 2 - 3);
-            double step = tw * .8, off = (Phase * tw * (.3 + 1.2 * Activity)) % step;
+            double step = tw * .8, off = (Run(.3, 1.2) * tw) % step;
             for (double x = off; x < len - 4; x += step)
                 c.DrawGeometry(null, new Pen(BlackDraw.B(Iso3D.Lighter(Color, .3)), 2.2, lineCap: PenLineCap.Round), TubeKit.Line(new[] { new Point(x, 2), new Point(x + step * .35, tw / 2), new Point(x, tw - 2) }));
             c.DrawLine(new Pen(BlackDraw.B(Color.Parse("#8B97A8")), 2), new Point(-3, tw / 2), new Point(len + 3, tw / 2));
@@ -529,7 +535,7 @@ public sealed class ArtBellJar : ArtGlassBase
         using (c.PushGeometryClip(bell))
             for (int k = 0; k < 7; k++)
             {
-                double t = Phase * (.15 + .5 * Activity) + k * .9, y = bottom - (bottom - top) * Math.Clamp(Level, .15, 1) * Spread(k, .1);
+                double t = Run(.15, .5) + k * .9, y = bottom - (bottom - top) * Math.Clamp(Level, .15, 1) * Spread(k, .1);
                 c.DrawEllipse(Iso3D.Glow(Color, .25 + .45 * Level), null, new Point(cx + Math.Sin(t) * r * .5, y), r * .55, r * .28);
             }
         c.DrawGeometry(null, new Pen(TubeKit.W(115), 1.2), bell);
@@ -579,7 +585,7 @@ public sealed class ArtFountain : ArtGlassBase
             foreach (int side in new[] { -1, 1 })
             {
                 double x = cx + side * rx, len = h * .22;
-                for (int d = 0; d < 3; d++) { double t = (Phase * (.4 + 1.2 * Activity) + d / 3.0) % 1; c.DrawEllipse(BlackDraw.B(water), null, new Point(x + side * t * 6, y + t * len), 1.4, 2.2); }
+                for (int d = 0; d < 3; d++) { double t = (Run(.4, 1.2) + d / 3.0) % 1; c.DrawEllipse(BlackDraw.B(water), null, new Point(x + side * t * 6, y + t * len), 1.4, 2.2); }
             }
         }
     }
@@ -600,7 +606,7 @@ public sealed class ArtAmpoule : ArtGlassBase
             s.LineTo(new Point(cx - r, h - r)); s.QuadraticBezierTo(new Point(cx - r, h - 1), new Point(cx, h - 1)); s.QuadraticBezierTo(new Point(cx + r, h - 1), new Point(cx + r, h - r));
             s.LineTo(new Point(cx + r, body)); s.QuadraticBezierTo(new Point(cx + r * .3, body - r * .3), new Point(cx + r * .35, neck)); s.EndFigure(true);
         }
-        double pulse = .6 + .4 * Math.Sin(Phase * (1 + 2 * Activity)), y = h - 1 - (h - body) * Math.Clamp(Level, .04, 1);
+        double pulse = .6 + .4 * Math.Sin(Run(1, 2)), y = h - 1 - (h - body) * Math.Clamp(Level, .04, 1);
         c.DrawEllipse(Iso3D.Glow(Color, .5 * pulse), null, new Point(cx, (y + h) / 2), r * 2, (h - y) * .7 + r);
         Vessel(c, shape, new Rect(cx - r, body, 2 * r, h - body), Level, Iso3D.Lighter(Color, .25 * pulse), .8);
         c.DrawLine(new Pen(BlackDraw.B(Color.Parse("#FFD23A")), 1.5), new Point(cx - r * .6, neck + 3), new Point(cx + r * .6, neck + 3));
@@ -666,7 +672,7 @@ public sealed class ArtGalaxyBottle : ArtGlassBase
             s.QuadraticBezierTo(new Point(cx + r, shoulder), new Point(cx + neck, shoulder - r * .3)); s.LineTo(new Point(cx + neck, top)); s.EndFigure(true);
         }
         c.DrawGeometry(BlackDraw.B(Color.Parse("#0A0620")), null, bottle);
-        double gy = (shoulder + h) / 2, turn = Phase * (.08 + .3 * Activity), glow = .4 + .6 * Math.Clamp(Level, 0, 1);
+        double gy = (shoulder + h) / 2, turn = Run(.08, .3), glow = .4 + .6 * Math.Clamp(Level, 0, 1);
         using (c.PushGeometryClip(bottle))
         {
             c.DrawEllipse(Iso3D.Glow(Color, .6 * glow), null, new Point(cx, gy), r * .9, r * .45);
@@ -725,7 +731,7 @@ public sealed class ArtWaveTank : ArtGlassBase
         c.DrawGeometry(TubeKit.W(14), null, box);
         double level = h - 2 - (h - 4) * Math.Clamp(Level, .05, 1), amp = Math.Min(h * .18, 6) * (.4 + Activity);
         var pts = new List<Point> { new(0, h) };
-        for (double x = 0; x <= w; x += 4) pts.Add(new Point(x, level + Math.Sin(x / (w * .1) - Phase * (1 + 2 * Activity)) * amp));
+        for (double x = 0; x <= w; x += 4) pts.Add(new Point(x, level + Math.Sin(x / (w * .1) - Run(1, 2)) * amp));
         pts.Add(new Point(w, h));
         using (c.PushGeometryClip(box))
         {
@@ -750,7 +756,7 @@ public sealed class ArtPrismRainbow : ArtGlassBase
         double end = px + 6 + (w - px - 8) * Math.Clamp(Level, .05, 1);
         for (int k = 0; k < bands.Length; k++)
         {
-            double y = cy - ph * .32 + ph * .64 * k / 5 + Math.Sin(Phase * (1 + 2 * Activity) + k) * Activity;
+            double y = cy - ph * .32 + ph * .64 * k / 5 + Math.Sin(Run(1, 2) + k) * Activity;
             c.DrawLine(new Pen(BlackDraw.B(BlackDraw.A(bands[k], .85)), Math.Max(1.5, h * .08)), new Point(px + 4, cy), new Point(end, y));
         }
     }
@@ -771,7 +777,7 @@ public sealed class ArtWaterClock : ArtGlassBase
             Capsule(c, new Rect(x, y, vw, vh), fill[k], 6, 1);
             if (k < 2)
             {
-                double t = (Phase * (.3 + .7 * Activity) + k * .5) % 1, sx = x + vw * .8, sy = y + vh, ty = y + (h - vh) / 2;
+                double t = (Run(.3, .7) + k * .5) % 1, sx = x + vw * .8, sy = y + vh, ty = y + (h - vh) / 2;
                 c.DrawEllipse(BlackDraw.B(Iso3D.Lighter(Color, .3)), null, new Point(sx + (w - vw) / 2 * .15 * t, sy + t * (ty - sy)), 1.8, 2.4);
             }
         }
@@ -840,13 +846,13 @@ public sealed class ArtPipette : ArtGlassBase
         c.DrawRectangle(BlackDraw.B(Color.Parse("#D0D6DE")), null, new Rect(cx - pw * .9, 0, pw * 1.8, ptop + 4), 4, 4);
         Capsule(c, new Rect(cx - pw / 2, ptop, pw, pbot - ptop), Level, pw / 2, 0);
         c.DrawGeometry(TubeKit.W(30), new Pen(TubeKit.W(100), 1), BlackDraw.Poly(new Point(cx - pw * .35, pbot - 2), new Point(cx + pw * .35, pbot - 2), new Point(cx + 1, pbot + h * .1), new Point(cx - 1, pbot + h * .1)));
-        double t = (Phase * (.25 + .7 * Activity)) % 1, start = pbot + h * .1;
+        double t = (Run(.25, .7)) % 1, start = pbot + h * .1;
         c.DrawEllipse(BlackDraw.B(Color), null, new Point(cx, start + t * (dish - start)), 2.2, 3);
         double rx = w / 2 - 3;
         c.DrawEllipse(TubeKit.W(14), new Pen(TubeKit.W(115), 1), new Point(cx, dish), rx, h * .1);
         for (int k = 0; k < 3; k++)
         {
-            double s = (Phase * (.25 + .7 * Activity) + k / 3.0) % 1;
+            double s = (Run(.25, .7) + k / 3.0) % 1;
             c.DrawEllipse(null, new Pen(BlackDraw.B(BlackDraw.A(Color, 1 - s)), 1.2), new Point(cx, dish), rx * .9 * s, h * .08 * s);
         }
     }
@@ -863,7 +869,7 @@ public sealed class ArtStalactite : ArtGlassBase
         c.DrawRectangle(BlackDraw.B(Color.Parse("#1A2230")), null, new Rect(0, 0, w, 5));
         c.DrawGeometry(BlackDraw.V(BlackDraw.A(Color, .55), BlackDraw.A(Iso3D.Lighter(Color, .3), .35)), new Pen(TubeKit.W(115), 1), BlackDraw.Poly(new Point(cx - cw, 4), new Point(cx, 4 + len), new Point(cx + cw, 4)));
         c.DrawGeometry(TubeKit.W(70), null, BlackDraw.Poly(new Point(cx - cw * .45, 4), new Point(cx - 1, 4 + len * .8), new Point(cx + cw * .1, 4)));
-        double t = (Phase * (.12 + .35 * Activity)) % 1, grow = Math.Min(1, t * 3), fall = Math.Max(0, t * 1.5 - .5);
+        double t = (Run(.12, .35)) % 1, grow = Math.Min(1, t * 3), fall = Math.Max(0, t * 1.5 - .5);
         c.DrawEllipse(BlackDraw.B(Iso3D.Lighter(Color, .3)), null, new Point(cx, 4 + len + 3 + fall * (h - len - 8)), 1 + 2 * grow, 1.5 + 2.5 * grow);
     }
 }
@@ -882,7 +888,7 @@ public sealed class ArtBubbleTea : ArtGlassBase
         using (c.PushGeometryClip(cup))
             for (int k = 0; k < 10; k++)
             {
-                double jump = Math.Abs(Math.Sin(Phase * (1 + 2 * Activity) + k * 1.3)) * pr * 3 * Activity;
+                double jump = Math.Abs(Math.Sin(Run(1, 2) + k * 1.3)) * pr * 3 * Activity;
                 c.DrawEllipse(BlackDraw.B(Color.Parse("#2A1A10")), null, new Point(cx - wb + pr + (2 * wb - 2 * pr) * (k % 5) / 4.0, bottom - pr - (k / 5) * pr * 1.7 - jump), pr, pr);
             }
         c.DrawEllipse(TubeKit.W(30), new Pen(TubeKit.W(110), 1), new Point(cx, top), wt, h * .05);
@@ -901,7 +907,7 @@ public sealed class ArtHydroponic : ArtGlassBase
         Capsule(c, new Rect(3, jarTop, w - 6, h - jarTop - 2), Level, 10, 1.2);
         var root = new Pen(BlackDraw.B(Color.FromArgb(200, 232, 224, 192)), 1.2);
         for (int k = 0; k < 5; k++) c.DrawLine(root, new Point(cx, jarTop + 3), new Point(cx + (k - 2) * w * .07 + Math.Sin(Phase + k) * 1.5, jarTop + (h - jarTop) * (.45 + .08 * k)));
-        double sway = Math.Sin(Phase * (.7 + Activity)) * (.08 + .15 * Activity);
+        double sway = Math.Sin(Run(.7, 1)) * (.08 + .15 * Activity);
         var leaf = BlackDraw.V(Color.Parse("#5AD07A"), Color.Parse("#2F9A50"));
         foreach (int side in new[] { -1, 1 })
             using (c.PushTransform(Matrix.CreateRotation(side * .5 + sway) * Matrix.CreateTranslation(cx, jarTop)))
@@ -918,7 +924,7 @@ public sealed class ArtMoonJar : ArtGlassBase
         double w = Bounds.Width, h = Bounds.Height; if (w < 30 || h < 30) return;
         double R = Math.Min(w / 2, (h - 8) / 2) - 2, cx = w / 2, cy = R + 2, r = R * .72;
         for (int k = 0; k < 14; k++)
-            c.DrawEllipse(BlackDraw.B(Color.FromArgb((byte)(80 + 175 * Math.Abs(Math.Sin(Phase * (.6 + Activity) + k * 1.7))), 255, 255, 255)), null, new Point(cx - R + 2 * R * Spread(k), cy - R + 2 * R * Spread(k, .41)), .8, .8);
+            c.DrawEllipse(BlackDraw.B(Color.FromArgb((byte)(80 + 175 * Math.Abs(Math.Sin(Run(.6, 1) + k * 1.7))), 255, 255, 255)), null, new Point(cx - R + 2 * R * Spread(k), cy - R + 2 * R * Spread(k, .41)), .8, .8);
         c.DrawEllipse(Iso3D.Glow(Color.Parse("#FFF4C8"), .35), null, new Point(cx, cy), r * 1.5, r * 1.5);
         var moon = new EllipseGeometry(new Rect(cx - r, cy - r, 2 * r, 2 * r));
         c.DrawGeometry(new RadialGradientBrush { GradientOrigin = new RelativePoint(.4, .4, RelativeUnit.Relative), GradientStops = { new(Color.Parse("#FFFBE8"), 0), new(Color.Parse("#C8C0A8"), 1) } }, null, moon);
@@ -941,7 +947,7 @@ public sealed class ArtCryoTube : ArtGlassBase
         Capsule(c, r, Level, r.Width / 2, 1, Palette.Mix(Color, Colors.White, .45));
         for (int k = 0; k < 5; k++)
         {
-            double t = Phase * (.1 + .3 * Activity) + k * 1.3;
+            double t = Run(.1, .3) + k * 1.3;
             c.DrawEllipse(Iso3D.Glow(Color.Parse("#E8FBFF"), .3), null, new Point(w / 2 + Math.Sin(t) * w * .35, h * (.15 + .17 * k) + Math.Cos(t) * 3), w * .4, h * .06);
         }
         for (int k = 0; k < 6; k++)
