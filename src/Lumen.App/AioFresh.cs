@@ -20,7 +20,7 @@ public sealed partial class AioTile
     private bool Reactor => Fam >= NeoDesigns.Family.RxRings && Fam <= NeoDesigns.Family.RxColumn;
     private bool Cells => Fam >= NeoDesigns.Family.CellVertical && Fam <= NeoDesigns.Family.CellRound;
     /// <summary>6.0: the animated glass designs.</summary>
-    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.Waterfall;
+    private bool Moving => Fam >= NeoDesigns.Family.Spheres && Fam <= NeoDesigns.Family.Chip;
 
     /// <summary>How busy a part is (0..1) for the speed of an animated drawing: the processor's or graphics card's load, else its reading.</summary>
     private double? Load((AioReading R, string Caption, string Art, int Colour) i) => i.Art switch
@@ -308,6 +308,14 @@ public sealed partial class AioTile
             case NeoDesigns.Family.Waterfall:
                 Waterfall(items, top, Caption, Centred);
                 break;
+            case NeoDesigns.Family.Cards:
+                GlassCards(items, large, Caption);
+                break;
+            case NeoDesigns.Family.Orbs or NeoDesigns.Family.Tanks or NeoDesigns.Family.ChromeBlob or NeoDesigns.Family.NeonCols or NeoDesigns.Family.AquaCube
+                or NeoDesigns.Family.LavaCols or NeoDesigns.Family.GlassRing or NeoDesigns.Family.HoloGrid or NeoDesigns.Family.Clay or NeoDesigns.Family.Batteries
+                or NeoDesigns.Family.Chip:
+                DepthVessels(items, large, Caption, Centred);
+                break;
             case NeoDesigns.Family.Spheres:
             {
                 // Glass Spheres (6.0): processor and graphics in large glass balls, every other part in a small one beneath.
@@ -493,6 +501,8 @@ public sealed partial class AioTile
                 break;
             case NeoDesigns.Family.Spheres or NeoDesigns.Family.Bottles or NeoDesigns.Family.Loop or NeoDesigns.Family.Towers or NeoDesigns.Family.Rig:
             case NeoDesigns.Family.Hourglass or NeoDesigns.Family.WaterCool or NeoDesigns.Family.Drops or NeoDesigns.Family.Ice or NeoDesigns.Family.Porthole or NeoDesigns.Family.Waterfall:
+            case NeoDesigns.Family.Orbs or NeoDesigns.Family.Tanks or NeoDesigns.Family.Cards or NeoDesigns.Family.ChromeBlob or NeoDesigns.Family.NeonCols or NeoDesigns.Family.AquaCube:
+            case NeoDesigns.Family.LavaCols or NeoDesigns.Family.GlassRing or NeoDesigns.Family.HoloGrid or NeoDesigns.Family.Clay or NeoDesigns.Family.Batteries or NeoDesigns.Family.Chip:
             case NeoDesigns.Family.CylRack or NeoDesigns.Family.CylStaggered or NeoDesigns.Family.CylHorizontal or NeoDesigns.Family.CylDual or NeoDesigns.Family.CylCross:
             case NeoDesigns.Family.RxRings or NeoDesigns.Family.RxTwin or NeoDesigns.Family.RxArc or NeoDesigns.Family.RxSatellites or NeoDesigns.Family.RxColumn:
             case NeoDesigns.Family.CellVertical or NeoDesigns.Family.CellHorizontal or NeoDesigns.Family.CellDual or NeoDesigns.Family.CellPack or NeoDesigns.Family.CellRound:

@@ -21,6 +21,9 @@ public static class NeoDesigns
         Spheres, Bottles, Loop, Towers, Rig,
         /// <summary>6.3.1: animated glass designs: Hourglass, Water Cooling, Glass Drops, Ice Cubes, Porthole, Waterfall.</summary>
         Hourglass, WaterCool, Drops, Ice, Porthole, Waterfall,
+        /// <summary>6.3.1: animated "3D &amp; modern" designs: Orb Podium, Industrial Tanks, Glass Cards, Liquid Chrome, Neon Columns,
+        /// Aquarium Cube, Lava Columns, Glass Rings, Holo Grid Bars, Soft Clay, Glass Batteries, Floating Chip.</summary>
+        Orbs, Tanks, Cards, ChromeBlob, NeonCols, AquaCube, LavaCols, GlassRing, HoloGrid, Clay, Batteries, Chip,
         /// <summary>6.0: Isometric Rig Red scenes: Exploded Stack, Board Map, Hardware Bay, Component Orbit, Dual Bank.</summary>
         RedStack, RedBoard, RedBay, RedOrbit, RedBank,
         /// <summary>6.0: Glass Cylinders (animated): Tall Rack, Staggered, Horizontal, Dual Wall, Cross Section.</summary>
@@ -184,6 +187,18 @@ public static class NeoDesigns
         new(WidgetStyle.AioIceCubes, "Ice Cubes", Family.Ice, Arrangement.Dials, new[] { "#7FE3FF", "#7FE3FF", "#3EE08F", "#C58BFF" }, "#000000"),
         new(WidgetStyle.AioPorthole, "Porthole", Family.Porthole, Arrangement.Dials, new[] { "#2AA7C9", "#3D8BFF", "#3EE08F", "#FFC247" }, "#000000"),
         new(WidgetStyle.AioWaterfall, "Waterfall", Family.Waterfall, Arrangement.Dials, new[] { "#2A9AD0", "#4DA3FF", "#3EE08F", "#FFC247" }, "#000000"),
+        new(WidgetStyle.AioOrbPodium, "Orb Podium", Family.Orbs, Arrangement.Dials, new[] { "#FF8A45", "#4DA3FF", "#3EE08F", "#C58BFF" }, "#000000"),
+        new(WidgetStyle.AioIndustrialTanks, "Industrial Tanks", Family.Tanks, Arrangement.Dials, new[] { "#FF9A3D", "#3FC8FF", "#5EE08F", "#FFC247" }, "#000000"),
+        new(WidgetStyle.AioGlassCards, "Glass Cards", Family.Cards, Arrangement.Dials, new[] { "#FF5A8A", "#3A7AFF", "#18C4A0", "#B04AFF" }, "#000000"),
+        new(WidgetStyle.AioLiquidChrome, "Liquid Chrome", Family.ChromeBlob, Arrangement.Dials, new[] { "#FF7A45", "#4D8BFF", "#3EE08F", "#C58BFF" }, "#000000"),
+        new(WidgetStyle.AioNeonColumns, "Neon Columns", Family.NeonCols, Arrangement.Dials, new[] { "#FF3FD0", "#3FE0FF", "#7DFF5A", "#FFD23F" }, "#000000"),
+        new(WidgetStyle.AioAquariumCube, "Aquarium Cube", Family.AquaCube, Arrangement.Dials, new[] { "#2AB8E0", "#3D8BFF", "#2AD0A0", "#5AA8FF" }, "#000000"),
+        new(WidgetStyle.AioLavaColumns, "Lava Columns", Family.LavaCols, Arrangement.Dials, new[] { "#FF6A1A", "#FF3F5A", "#FFB01A", "#FF8A3D" }, "#000000"),
+        new(WidgetStyle.AioGlassRings, "Glass Rings", Family.GlassRing, Arrangement.Dials, new[] { "#FF8A45", "#3F8CFF", "#3EE08F", "#C58BFF" }, "#000000"),
+        new(WidgetStyle.AioHoloGridBars, "Holo Grid Bars", Family.HoloGrid, Arrangement.Dials, new[] { "#3FF0FF", "#5A8CFF", "#3FFFB0", "#B07AFF" }, "#000000"),
+        new(WidgetStyle.AioSoftClay, "Soft Clay", Family.Clay, Arrangement.Dials, new[] { "#FF8A6A", "#6AA8FF", "#5ED6A0", "#F0B85A" }, "#000000"),
+        new(WidgetStyle.AioGlassBatteries, "Glass Batteries", Family.Batteries, Arrangement.Dials, new[] { "#FF8A45", "#3FA8FF", "#3EE08F", "#FFC247" }, "#000000"),
+        new(WidgetStyle.AioFloatingChip, "Floating Chip", Family.Chip, Arrangement.Dials, new[] { "#3FD0FF", "#5A8CFF", "#3EE08F", "#FFC247" }, "#000000"),
         // 5.8.0: full-screen desktop designs. Accents: processor, graphics, memory, drives.
         new(WidgetStyle.AioDeskBoard, "Desktop Mainboard", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#40DCC8", "#5AA9FF" }, "#05080B"),
         new(WidgetStyle.AioDeskBoardLeft, "Desktop Mainboard Left", Family.Desk, Arrangement.Dials, new[] { "#40DCC8", "#B57CFF", "#40DCC8", "#5AA9FF" }, "#05080B"),

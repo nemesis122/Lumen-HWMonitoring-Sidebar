@@ -604,7 +604,20 @@ public enum WidgetStyle
     AioGlassDrops,
     AioIceCubes,
     AioPorthole,
-    AioWaterfall
+    AioWaterfall,
+    // 6.3.1: twelve animated "3D & modern" designs from the drafts 31–42.
+    AioOrbPodium,
+    AioIndustrialTanks,
+    AioGlassCards,
+    AioLiquidChrome,
+    AioNeonColumns,
+    AioAquariumCube,
+    AioLavaColumns,
+    AioGlassRings,
+    AioHoloGridBars,
+    AioSoftClay,
+    AioGlassBatteries,
+    AioFloatingChip
 }
 
 
