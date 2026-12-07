@@ -146,9 +146,11 @@ public static class AioDesigns
     public static bool SensorDefault(WidgetStyle style,string key)
     {
         if (key is "aio.performance.fps" or "aio.performance.refresh") return false;
+        bool glassNew=NeoDesigns.GlassParts(style); // 6.3.1: the new animated designs and the Glass Editions
         style=Base(style); // a Red design starts with the sensors of its base design
-        // Per-part history charts (aio.cpu.history, aio.network.history …): on, except in the Panel designs, which show values only.
-        if(IsGraphSwitch(key)) return !Panel(style);
+        // Per-part history charts (aio.cpu.history, aio.network.history …): on, except in the Panel designs, which show values only,
+        // and (6.3.1, the user's choice) in the new animated designs of 6.3.1 and the Glass Editions, which start without them.
+        if(IsGraphSwitch(key)) return !Panel(style) && !glassNew;
         if (Instruments(style) && (key is "aio.cpu.power" or "aio.network.link" || key.StartsWith("aio.system.ram.") ||
             key.StartsWith("aio.system.disk.") || key.StartsWith("aio.drives.") && !key.EndsWith(".used"))) return false;
         if((CaseEditionDesigns.Contains(style)||DarkAioDesigns.Contains(style))&&key.StartsWith("aio.drives.")&&

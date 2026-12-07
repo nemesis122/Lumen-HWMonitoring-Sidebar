@@ -20,10 +20,18 @@ public sealed partial class AioTile
     /// <summary>6.3.1: cores as glass tubes in the designs with their own core bars (Glass Editions).</summary>
     private AioCoreBars GlassCores() => new(nInk, nLabel, nTrack) { Loads = lastCoreLoads, Tubes = true, Tint = GlassCoreTint, Tag = "graphic" };
 
+    /// <summary>6.3.1: a label and a large value (the glass lower part shows its values bigger, the user's wish).</summary>
+    private Control GKV(AioReading r, string? caption = null)
+    {
+        caption ??= Cyber ? PanelCaption(r) : RefLabel(r);
+        var row = Ui.Columns("Auto,*", NText(Upper ? caption.ToUpperInvariant() : caption, 12.5, nLabel), FitRight(NV(r, 17))); row.ColumnSpacing = 8;
+        return row;
+    }
+
     /// <summary>A label and value with a thin lying tube below that fills to the reading.</summary>
     private Control GlassKV(AioReading r, string? caption = null)
     {
-        var row = NKV(r, caption);
+        var row = GKV(r, caption);
         if (r.Fraction is not double) return row;
         var tube = new ArtThinTube(GlassTint(r)) { Height = 7, Margin = new Thickness(0, 2, 0, 1) };
         tube.Set(r.Fraction); watchers.Add((r.Key, x => tube.Set(x?.Fraction)));
@@ -83,14 +91,14 @@ public sealed partial class AioTile
         var blocks = new List<Control>();
         foreach (var d in drives)
         {
-            var name = NText(AioReadings.DriveName(snapshot, d.Id), 12, nInk, true); name.TextTrimming = TextTrimming.CharacterEllipsis;
+            var name = NText(AioReadings.DriveName(snapshot, d.Id), 13.5, nInk, true); name.TextTrimming = TextTrimming.CharacterEllipsis;
             var info = Stack(2, name);
             if (DriveModel(d.Id) is { Length: > 0 } m) { var model = NText(m, 9.5, nLabel); model.TextTrimming = TextTrimming.CharacterEllipsis; info.Children.Add(model); }
-            if (d.Temp != null && !top.Contains(d.Temp.Key)) info.Children.Add(NKV(d.Temp));
+            if (d.Temp != null && !top.Contains(d.Temp.Key)) info.Children.Add(GKV(d.Temp));
             var rates = d.Rows.Where(r => !r.Key.EndsWith(".used")).ToArray();
-            foreach (var r in rates) info.Children.Add(NKV(r));
+            foreach (var r in rates) info.Children.Add(GKV(r));
             var used = d.Rows.FirstOrDefault(r => r.Key.EndsWith(".used"));
-            if (used != null) info.Children.Add(FitLeft(NV(used, 13)));
+            if (used != null) info.Children.Add(FitLeft(NV(used, 17)));
             var bottle = new ArtShapeVessel(NAcc(3), blocks.Count, GlassShape.Bottle) { Width = 46 * g, Height = 64 * g, VerticalAlignment = VerticalAlignment.Top };
             if (used != null) { bottle.Set(used.Fraction); watchers.Add((used.Key, x => bottle.Set(x?.Fraction))); } else bottle.Set(.3);
             void Busy(AioReading? _) => bottle.Activity = Math.Clamp(rates.Sum(r => r.Number is double n && n > 0 ? Math.Log10(n + 1) / 8 : 0), .05, 1);
@@ -100,7 +108,7 @@ public sealed partial class AioTile
             blocks.Add(row);
         }
         if (blocks.Count == 0) return;
-        content.Children.Add(NPanel(T("STORAGE_ARRAY", "Storage"), NGrid(blocks, blocks.Count > 1 ? 2 : 1, 12), null, 3));
+        content.Children.Add(NPanel(T("STORAGE_ARRAY", "Storage"), NGrid(blocks, 1, 12), null, 3));   // one drive a row: room for large values
     }
 
     /// <summary>Network: download and upload as glass pipes in which the liquid runs faster with the traffic.</summary>
@@ -114,15 +122,15 @@ public sealed partial class AioTile
         foreach (var r in net.Where(r => r != link))
         {
             string caption = r == down ? (Upper ? "DL" : L.T("Download")) : r == up ? (Upper ? "UP" : L.T("Upload")) : RefLabel(r);
-            var label = NText(Upper ? caption.ToUpperInvariant() : caption, 11, nLabel); label.Width = Upper ? 30 : 66; label.VerticalAlignment = VerticalAlignment.Center;
+            var label = NText(Upper ? caption.ToUpperInvariant() : caption, 12.5, nLabel); label.Width = Upper ? 32 : 72; label.VerticalAlignment = VerticalAlignment.Center;
             var pipe = new ArtFlowPipe(r == up ? NAcc(2) : NAcc(1), body.Children.Count) { Height = 14, VerticalAlignment = VerticalAlignment.Center };
             void Rate(AioReading? x) { double f = Flow(x); pipe.Activity = f; pipe.Set(f); }
             Rate(r); watchers.Add((r.Key, Rate));
-            var value = FitRight(NV(r, 13)); value.Width = 92; value.VerticalAlignment = VerticalAlignment.Center;
+            var value = FitRight(NV(r, 17)); value.Width = 112; value.VerticalAlignment = VerticalAlignment.Center;
             var line = Ui.Columns("Auto,*,Auto", label, new Border { Child = pipe, Tag = "graphic" }, value); line.ColumnSpacing = 8;
             body.Children.Add(line);
         }
-        if (link != null) body.Children.Add(NKV(link, Upper ? "LINK" : L.T("Link")));
+        if (link != null) body.Children.Add(GKV(link, Upper ? "LINK" : L.T("Link")));
         var first = down ?? up;
         if (first != null && AioReadings.Graphs(settings, first.Key))
             body.Children.Add(GlassTank(HistoryPlot(first, 36, "area", NB, first == down ? up : null)));
